@@ -1,0 +1,554 @@
+# Stats Playground: project plan
+
+Status: A0 approved. No site code written yet. Nothing below is built until you approve that step.
+Read with `DESIGN_PLAN.md` (look and feel) and `ARCHITECTURE_PLAN.md` (stack and folders). Where this file disagrees with them, this file wins, and the change is logged in section 7.
+
+---
+
+## 0. Working agreement (build phase)
+
+1. **One step at a time.** Before a step: I state the plan for it (files, approach, what I will not touch). You say "go" or change it.
+2. **Stop after each step.** I tell you the exact check to run. You run it, commit, and tick the box here. I do not start the next step until you say so.
+3. **Never rewrite files outside the current step.** If a step needs a change in an earlier file, I stop and show the exact edit I want. You approve it, or we split it into its own step.
+4. **If something breaks:** diagnose first. I list the likely causes, ranked, with the one command or look that would confirm each. I change code only after you pick a cause (or tell me to try the likeliest).
+5. **Math protocol (steps marked MATH).** You said you want to understand and write the math yourself. So:
+   - I write the *test file* first, from the reference values in section 4, which were computed independently with scipy (not from any implementation).
+   - You write the implementation. I explain failures, I do not fix them for you unless you ask.
+   - I review your implementation for correctness and edge cases before you commit.
+   - Golden values copied from our own output are labelled "regression guard", never "correctness".
+6. **Statistics choices are never silent.** Anything in section 4 marked **CHOICE** is decided with you and logged in section 7.
+7. **Opus plans, Sonnet builds.** Before a step is built, Opus writes its brief to `docs/steps/<ID>.md` (template: `docs/steps/TEMPLATE.md`): goal, preconditions, exact files (and files not to touch), commands, signatures and props, pitfalls, the "done when" checks with expected output, and a commit message. Briefs are written in batches just before they are needed (a brief written too early goes stale once real code and versions exist). Project commands pin the model, so you never switch by hand (see `CLAUDE.md`).
+8. **Approval loop per step:**
+   `/go` or `/go-opus` (starts the next step; the command finds it, you never type a step ID) → checks run and shown → you look → `/fix <feedback>` as often as needed → `/done` (ticks the box, commits, pushes, and names the next command). Rules: `docs/steps/WORKFLOW.md`; current state: `docs/steps/STATUS.md`. Typing the wrong one of `/go` and `/go-opus` is harmless: it refuses and names the right one. Lost: `/next`.
+
+---
+
+## 1. What I found when I read the repo
+
+Things you should know before approving anything:
+
+| # | Finding | Consequence |
+|---|---|---|
+| 1 | ~~`.claude/skills/` did not exist.~~ Resolved in A0: six skills installed from their GitHub repos (see `CLAUDE.md`). Minimalist UI and Anthropic's frontend-design, both named in DESIGN_PLAN.md, are not installed (D16). | Skills are ready for every frontend step. |
+| 2 | Local Node is v25.8.2, an odd-numbered "Current" release. Vercel runs LTS versions. | A1 installs Node 26 (Active LTS since Oct 2026, Vercel's default) through fnm and pins it (D19). |
+| 3 | Repo has one commit, an empty `README.md`, remote `origin` = github.com/dhruvtantia/stats-playground, branch `main`. | Good: A2 can connect Vercel straight to it. `create-next-app` may refuse a non-empty folder; A1 handles that. |
+| 4 | Contrast check of your palette (computed, WCAG formula): Ink/Paper 16.0, Graphite/Paper 5.3, Captured/Surface 5.1, Captured/Paper 4.6, Control/Paper 5.0, **Missed/Paper 4.32 (fails 4.5)**, Missed/Surface 4.78. | Missed red is fine on white (figure panel) but not as small text on Paper. Fix in A3: a darker text-only red, or never set Missed text on Paper. |
+| 5 | Captured teal vs Missed red have a contrast ratio of only 1.06 between each other (nearly identical lightness). | Color-blind users cannot tell them apart by color. Your plan already adds heavier stroke + cap mark for misses. A3/A8 make that a tested requirement, not a nicety. |
+| 6 | Hairline `#DCE1E0` on Paper is 1.2:1. | Fine for decorative rules. Not fine for input borders or slider tracks (WCAG wants 3:1 for UI boundaries). Controls use Graphite for their outline. |
+| 7 | ARCHITECTURE sets weekend targets (Fri/Sat/Sun). Your brief says approve-each-step and learn the math. | I dropped day targets. Order is kept. Cut order from the architecture plan still applies if you want a minimal launch: CLT first, then Projects. |
+| 8 | Your brief lists Papers as a page; the milestone order ends at About and Projects. | Papers is a stub-later item (section 6). Open question Q4. |
+| 9 | ARCHITECTURE says "shadcn/ui as a base". We need roughly three controls (slider, segmented, number field). | Recommend skipping shadcn in v1 (fewer moving parts, no Lucide issue). Open question Q3. |
+| 10 | The design's controls strip is `n | confidence | play +1 +1000 reset`. Your brief adds population size N, sampling with/without replacement, interval type. | The strip becomes two rows (primary + "assumptions"). Needs a phone layout decision, made in A5 and B3. |
+
+---
+
+## 2. Milestone checklist
+
+Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5), **O** = Opus 5.5. Reasoning is in section 5.
+`MATH` = you write the implementation (working agreement #5).
+
+### Phase A: scaffolding
+- [x] **A0** Design skills, project commands, `CLAUDE.md`, batch 1 briefs (no site code). `O`
+- [ ] **A1** Repo and tooling: Node 26, Next.js 16, TypeScript, lint, Vitest, scripts, GitHub Actions check `S`
+- [ ] **A2** Empty Vercel deploy from GitHub `S`
+- [ ] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
+- [ ] **A3** Design tokens, fonts, token specimen page, contrast test `S`
+- [ ] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
+- [ ] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
+- [ ] **A4.2** `lib/stats/descriptive.ts`: mean, variance, sd. MATH `S`
+- [ ] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
+- [ ] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `O`
+- [ ] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
+- [ ] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
+- [ ] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
+- [ ] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
+- [ ] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
+- [ ] **A8** Figure components: `Axis`, `IntervalStack`, `Histogram` (with pure scale and bin functions tested) `S`
+- [ ] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
+
+### Phase B: confidence interval tool
+- [ ] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `O`
+- [ ] **B2** `model.ts`: state, reducer, validation of N and n, with tests `O`
+- [ ] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
+- [ ] **B4** `explainer.mdx`: prose, common errors, math, try-this prompts `S` draft, you edit, `O` fact-check
+- [ ] **B5** Review pass (critique, audit, Vercel guidelines), phone and keyboard check, deploy `S`
+
+### Phase C: CLT tool
+- [ ] **C1** Source distributions: uniform, exponential, Bernoulli, lognormal, with theory moments and tests. MATH `O`
+- [ ] **C2** Sampling-distribution simulation, exact enumeration tests, "how normal" measure (KS distance). MATH `O`
+- [ ] **C3** `model.ts` for the CLT tool, with tests `S`
+- [ ] **C4** Tool UI: source histogram, sample-mean histogram with normal overlay, readouts `S`
+- [ ] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
+- [ ] **C6** Review pass, phone and keyboard check, deploy `S`
+
+### Phase D: About and Projects
+- [ ] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
+- [ ] **D2** `content/projects.ts` and `/projects` `H`
+
+### Phase E: launch
+- [ ] **E1** Home page: live autoplaying figure plus tool index `S`
+- [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
+
+### Later (not scheduled)
+Papers section (MDX), hypothesis test tool, gradient descent (Plotly), URL-shareable state, analytics, custom domain.
+
+---
+
+## 3. Step details
+
+Format: **Builds** (what) / **Files** (exactly which, nothing else is touched) / **Done when** (check you run).
+
+### A0. Design skills and working agreement
+- **Builds:** `.claude/skills/` with `impeccable`, `web-design-guidelines`, `ui-ux-pro-max`, `design-system`, `ui-styling`, `brand` (copied unchanged from their GitHub repos, cloned 12 Dec 2026). `CLAUDE.md`: read order, how a step runs, hard rules, and which skill is used at which step.
+- **Files:** `.claude/skills/*`, `CLAUDE.md`.
+- **Done when:** see `docs/steps/A0.md`: 11 skills (6 design, 5 commands), the batch 1 briefs exist, and a new Claude Code session **opened in the `stats-playground` folder** shows `/go`, `/go-opus`, `/fix`, `/done` and `/next` in the `/` menu (project skills load only when the session starts in this folder).
+
+### A1. Repo and tooling
+- **Builds:** Node LTS installed through a version manager (needs your OK, Q12). Next.js (App Router) + TypeScript strict + Tailwind + ESLint. Vitest. `.nvmrc` and `engines` pinned to the LTS Vercel supports (checked against Vercel's docs when the brief is written). Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, and `check` (runs lint, typecheck, test). `.gitignore` sane. README with the commands. A GitHub Actions workflow that runs `npm run check` on every push and pull request (Vercel's build does not run the tests).
+- **Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.*`, `eslint.config.*`, `postcss.config.*`, `vitest.config.ts`, `.nvmrc`, `.gitignore`, `README.md`, `app/layout.tsx`, `app/page.tsx` (default), `app/globals.css` (default), `.github/workflows/check.yml`, one trivial test `lib/stats/smoke.test.ts` (deleted in A4.1).
+- **Likely snag:** `create-next-app` refuses a folder containing our `.md` files. Fix: scaffold in a scratch folder and copy in, after I list what will be copied.
+- **Done when:** `node -v` matches `.nvmrc`, then `npm install && npm run check` exits 0, and `npm run dev` shows the default page at http://localhost:3000. After your push, the GitHub Actions run on the commit is green.
+
+### A2. Empty Vercel deploy
+- **Builds:** Vercel project linked to the GitHub repo, production branch `main`, Node version matching `.nvmrc`. Page content is still the default or "Coming soon".
+- **Files:** none in the repo (this is Vercel settings). I can drive Vercel via its connector or give you the click path, your choice (Q2).
+- **Done when:** the `*.vercel.app` URL loads. Pushing a branch produces a preview URL. Both URLs recorded in section 7.
+- **Note:** Vercel Hobby is non-commercial. Fine for a learning site, revisit before ads or paid features.
+
+### A2.5. Product brief (Impeccable `shape`, `init`)
+- **Builds:** Impeccable's `shape` run against DESIGN_PLAN.md, then `init` to write `PRODUCT.md` (who it is for, the job, surface modes, constraints). This is step 1 of DESIGN_PLAN's own build order and was missing here. Impeccable's `init` never writes `DESIGN.md`; that comes from `document` in A3.5, once tokens exist in code. Where Impeccable proposes something that contradicts DESIGN_PLAN.md, DESIGN_PLAN.md wins and the difference is listed for you.
+- **Files:** `PRODUCT.md`, plus any `.impeccable/` file Impeccable writes (listed in the report).
+- **Done when:** see `docs/steps/A2.5.md`. You answer up to three rounds of questions and approve `PRODUCT.md`.
+- **Needs from you:** Q13.
+
+### A3.5. Design record (Impeccable `document`)
+- **Builds:** `DESIGN.md`, recorded from `app/globals.css`, the layout and the specimen page, with the rules from DESIGN_PLAN.md that code cannot show (motion, the one memorable element, copy rules). Every later `critique`, `audit` and `polish` reads it.
+- **Files:** `DESIGN.md`.
+- **Done when:** see `docs/steps/A3.5.md`. Every value in it matches the code; you approve it.
+
+### A3. Design tokens, fonts, specimen
+- **Builds:** all tokens from DESIGN_PLAN.md as CSS variables, mapped into Tailwind's theme. Newsreader and IBM Plex Sans via `next/font` (tabular numerals on). Type scale 14/16/18/24/36/56. A temporary `/dev/tokens` page showing every swatch, the type scale, and a number readout that does not jitter. Fix for finding #4 (text-safe red). Control outlines use Graphite (finding #6).
+- **Files:** `app/globals.css`, `app/layout.tsx`, `tailwind` theme file if used, `lib/design/contrast.ts` and `lib/design/contrast.test.ts`, `app/dev/tokens/page.tsx`.
+- **Done when:** `npm run test` includes a contrast test that fails if any text pair drops below 4.5:1 (UI boundary pairs 3:1). Browser: `/dev/tokens` shows both fonts rendering, swatches labelled with their contrast, and no layout shift on reload.
+- **Reference values for the test:** Ink on Paper 16.01, Graphite on Paper 5.31, Control on Paper 5.00, Captured on Surface 5.06, Missed on Surface 4.78. Missed on Paper 4.32 must be rejected as text.
+
+### A4. `lib/stats` math core
+All six sub-steps follow section 0 #5. The math and the numbers are in section 4.1. Every sub-step ends with `npm run test -- <file>` green plus `npm run check` green.
+
+- **A4.1 `rng.ts`.** Seeded generator (a small, well-known one such as mulberry32 or sfc32; choose together). `createRng(seed)` returns `next()` in [0,1). Also `normal(rng)` draws. Tests: same seed gives same sequence; different seeds differ; uniform moments and bin counts (section 4.1.1).
+  Done when: `npm run test -- rng` passes.
+- **A4.2 `descriptive.ts`.** `mean`, `variance(xs, ddof)`, `sd`. Tests: the 8-number dataset in section 4.1.2. Edge cases: empty array and n=1 for sample variance must throw a clear error (not return NaN silently).
+  Done when: `npm run test -- descriptive` passes.
+- **A4.3 `distributions.ts` normal.** `normalPdf`, `normalCdf`, `normalQuantile`. Method is a learning choice (CHOICE, section 4.1.3). Tests: table in 4.1.3, plus the round trip `cdf(quantile(p)) = p`.
+  Done when: `npm run test -- distributions` passes, tolerance 1e-9.
+- **A4.4 `distributions.ts` t.** `tCdf(x, df)`, `tQuantile(p, df)`. Needs the regularized incomplete beta function. This is the hardest numerical piece in v1. Tests: the t-critical table in 4.1.3, symmetry, `tQuantile` to `normalQuantile` as df grows.
+  Done when: tests pass at tolerance 1e-8.
+- **A4.5 `sampling.ts`.** `sampleWithReplacement(n, popSize | values, rng)`, `sampleWithoutReplacement(...)` costing O(n) per sample (not O(N): no copying the whole population per draw), `fpc` helpers. `makePopulation(dist, N, seed)` builds a fixed finite population. Tests: exact enumeration in 4.1.5, no repeated indices, `n > N` rejected without replacement.
+  Done when: `npm run test -- sampling` passes.
+- **A4.6 `intervals.ts`.** `meanInterval({ xbar, n, method, level, sigma | s, N?, replace })` returning `{ lo, hi, halfWidth, se, crit }`. Tests: worked examples in 4.2.3. The seeded coverage tests (4.2.4) live in B1, not here, to keep this step pure formulas.
+  Done when: `npm run test -- intervals` passes and `npm run check` is green.
+
+### A5. ToolLayout, SiteNav, footer
+- **Builds:** `ToolLayout` with named slots: title (a question), one-line promise, controls strip, figure, readouts, prose, callouts, math, try-this. Prose at 62ch, figure wider. `SiteNav` (name, Lab, Papers, Projects) and footer. Phone behaviour for the two-row controls strip decided here (collapsible "Assumptions" panel is my recommendation). Static placeholder content only.
+- **Files:** `components/layout/ToolLayout.tsx`, `SiteNav.tsx`, `Footer.tsx`, `app/layout.tsx` (nav wired in), `app/dev/layout-preview/page.tsx`.
+- **Done when:** `/dev/layout-preview` in the browser at 1280px and 375px shows every slot, no horizontal scroll at 375px, Tab key reaches every nav link with a visible focus ring.
+
+### A6. Registry, Lab, tool route
+- **Builds:** `tools/registry.ts` (slug, title as a question, category, status, component, date). `/lab` grouped by category as a ruled list. `/lab/[slug]` looks up the registry, 404s on unknown slugs, statically generated. `RuledList` row component (reused later by About and Projects). `sitemap.xml` and `robots.txt` generated from the registry. One placeholder tool entry.
+- **Files:** `tools/registry.ts`, `tools/placeholder/index.tsx`, `app/lab/page.tsx`, `app/lab/[slug]/page.tsx`, `components/layout/RuledList.tsx`, `app/sitemap.ts`, `app/robots.ts`, `lib/registry.test.ts` (slugs unique, kebab-case, every entry has a title and date).
+- **Done when:** `npm run test -- registry` passes. `npm run build` lists `/lab/placeholder` as static. Browser: `/lab` shows the row, the row opens the page, `/lab/nope` shows 404, `/sitemap.xml` contains `/lab/placeholder`.
+
+### A7. Controls and playback
+- **Builds:** `Slider` (labelled, 44px target, readout in tabular numerals), `Segmented` (radio-group semantics), `NumberField` (typed integer entry with min, max, step, inline error; needed because N and n must be typeable, not only draggable), `PlaybackBar` (Play/Pause, +1, +1000, Reset), `usePlayback` (single requestAnimationFrame loop, speed, reduced-motion aware). Pure playback reducer is tested.
+- **Files:** `components/controls/*.tsx`, `lib/hooks/usePlayback.ts`, `lib/hooks/playbackReducer.ts`, `lib/hooks/playbackReducer.test.ts`, `app/dev/controls/page.tsx`.
+- **Done when:** `npm run test -- playbackReducer` passes. `/dev/controls`: each control works by mouse, thumb (375px), and keyboard (arrow keys on slider and segmented, typing in NumberField, invalid entry shows an error and does not break state). With the OS "reduce motion" setting on, Play jumps to the end state.
+
+### A8. Figure components
+- **Builds:** `Axis` (ticks from a scale; "nice" tick values), `IntervalStack` (one horizontal interval per row, true-mean line in Ink, captured vs missed differ by color AND stroke weight AND end-cap mark), `Histogram` (bars from precomputed bins, optional overlaid density curve). Pure helpers `scaleLinear`, `niceTicks`, `binCounts` are tested. SVG now; canvas path stays a documented later option.
+- **Files:** `components/figures/Axis.tsx`, `IntervalStack.tsx`, `Histogram.tsx`, `lib/figures/scale.ts`, `lib/figures/bins.ts` plus their tests, `app/dev/figures/page.tsx`.
+- **Reference values for tests:** `binCounts([1,2,2,3,3,3,4,4,4,4], edges [0.5,1.5,2.5,3.5,4.5])` returns `[1,2,3,4]`. Counts always sum to the input length. Value on a bin edge goes to exactly one bin (rule documented in the test). `niceTicks(0, 97, 5)` returns `[0,20,40,60,80,100]`, covering the domain.
+- **Done when:** tests pass. `/dev/figures` renders fixed data: the missed intervals are distinguishable in a greyscale screenshot (browser devtools: emulate vision deficiency "achromatopsia").
+
+### A9. Content components and MDX
+- **Builds:** `Callout` (variants "common misreading" pale red, "correct reading" pale green, with icon + text label so color is never the only signal), `MathBlock` (KaTeX, server-rendered), MDX configured so a tool folder's `explainer.mdx` imports as a component.
+- **Files:** `components/content/Callout.tsx`, `MathBlock.tsx`, `next.config.*` (MDX), `mdx-components.tsx`, `app/dev/content/page.tsx`, `tools/placeholder/explainer.mdx`.
+- **Done when:** `/dev/content` shows both callouts, an inline and a display equation (`\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}`), and view-source shows the math already rendered as HTML (server-rendered). `npm run build` passes.
+
+### B1. CI simulation core (MATH)
+- **Builds:** in `lib/stats/simulate-ci.ts`: `drawInterval(source, n, level, method, replace, rng)` returns `{ lo, hi, xbar, captured }`, and `runIntervals(m, ...)` returns the running tallies. Source is either a distribution (N = infinite) or a stored finite population (truth = that population's actual mean). Tests are the seeded calibration tests in 4.2.4.
+- **Files:** `lib/stats/simulate-ci.ts`, `lib/stats/simulate-ci.test.ts`.
+- **Done when:** `npm run test -- simulate-ci` passes. Test thresholds are fixed in this document before the implementation exists (section 4.2.4). If a test fails, we diagnose; we do not widen a threshold to make it pass.
+
+### B2. CI tool state and reducer
+- **Builds:** `tools/confidence-intervals/model.ts`: state `{ popMode, N, n, level, method, replace, seed, intervals[], tallies }`, actions (set field, add k, reset, reseed), validation (4.2.2). Changing any assumption resets the run (stale intervals from other settings must never stay on screen). Keeps only the last 100 intervals for drawing but counts all.
+- **Files:** `tools/confidence-intervals/model.ts`, `model.test.ts`.
+- **Done when:** `npm run test -- confidence-intervals` passes, including: n greater than N without replacement is rejected with a message; changing n clears intervals and tallies; same seed and same actions reproduce identical state.
+
+### B3. CI tool UI
+- **Builds:** `tools/confidence-intervals/index.tsx` inside `ToolLayout`. Controls: N (with "very large / infinite" toggle), n, confidence level, interval type, with/without replacement, seed, playback. Figure: `IntervalStack` of the last 100. Readouts under the axes: captured, missed, observed %, promised %, the ± band from simulation error (4.2.5), mean interval width vs theory. Registry entry flips from placeholder to this tool.
+- **Files:** `tools/confidence-intervals/index.tsx`, `tools/registry.ts` (one entry changed).
+- **Done when:** browser: press "Add 1,000 samples" with defaults (n=30, 95%, t interval, N infinite): observed % lands within 93 to 97 (three standard errors at 1,000 intervals) and the readout says whether that is inside the expected band. Switch to "z with s" and n=5: observed lands near 87.8%. Set N=50, n=40, without replacement, FPC off: observed is near or above 99%, and the readout points out why (4.2.4). Works at 375px. No layout shift while numbers update.
+
+### B4. CI explainer
+- **Builds:** `explainer.mdx`: "What you are seeing", the common-errors section (4.2.6, each as a misreading/correct reading pair), the math (4.2.1), three try-this prompts that change one control each.
+- **Files:** `tools/confidence-intervals/explainer.mdx`.
+- **Done when:** you have read every claim and edited the wording. I list each factual statement with its source row in this document so you can check it. Copy follows DESIGN_PLAN principle 4 (plain, specific, no marketing words).
+
+### B5. CI review and deploy
+- **Builds:** nothing new. Impeccable `critique` then `audit`, then the Vercel guidelines review, on the changed files only. Fixes limited to findings you accept.
+- **Done when:** `npm run check` and `npm run build` green. Lighthouse (Chrome devtools) on `/lab/confidence-intervals`: accessibility 95+ and performance 90+ on mobile profile. Keyboard-only run-through completes. Preview URL reviewed, then merge to `main`.
+
+### C1. Source distributions (MATH)
+- **Builds:** `lib/stats/sources.ts`: sampler plus theoretical mean, variance, skewness, excess kurtosis for uniform(0,1), exponential(1), Bernoulli(p), lognormal(0,1). Tests in 4.3.2.
+- **Done when:** `npm run test -- sources` passes.
+
+### C2. Sampling-distribution simulation (MATH)
+- **Builds:** `lib/stats/clt.ts`: `sampleMeans(source, n, k, rng, { N, replace })`, `ksDistanceToNormal(xs, mu, sd)`, `skewness`, `excessKurtosis`. Tests: exact enumeration (4.3.3), exact gamma comparison for exponential (4.3.4).
+- **Done when:** `npm run test -- clt` passes.
+
+### C3. CLT state and reducer
+- **Builds:** `tools/central-limit-theorem/model.ts` with tests, same pattern as B2. Source choice, n, number of samples, N and replace options, seed.
+- **Done when:** `npm run test -- central-limit` passes; changing source or n clears the run.
+
+### C4. CLT tool UI
+- **Builds:** `index.tsx`: top panel is the source distribution (population histogram or exact density), bottom is the histogram of sample means with the N(μ, σ²/n) curve overlaid. Readouts: simulated vs theoretical mean, SD of the means vs σ/√n (with FPC when applicable), skewness vs γ/√n, KS distance. Registry entry added.
+- **Done when:** browser: exponential, n=1: the sample-mean histogram matches the skewed source. n=30, 2,000 means: skewness readout near 0.365 and SD near 0.183. Set N=10, n=4, without replacement: SD of means near 1.173 (4.3.3), not 1.436. Works at 375px.
+
+### C5. CLT explainer
+- **Done when:** like B4, with the common errors in 4.3.5.
+
+### C6. CLT review and deploy
+- **Done when:** same gate as B5 for `/lab/central-limit-theorem`.
+
+### D1. About
+- **Builds:** `content/about.ts` typed (`intro`, `building[]`, `reading[]`, `studied[]`, `links`), `/about` page using `RuledList`. Every placeholder is visibly marked `[PLACEHOLDER]`. No invented claims.
+- **Files:** `content/about.ts`, `app/about/page.tsx`, `public/resume.pdf` (only when you provide it).
+- **Done when:** `/about` renders in 62ch reading mode at 375px and 1280px. A test (or `grep`) fails the build if the literal `[PLACEHOLDER]` remains in a page flagged as launch-ready (a gate for E2, not a gate now).
+
+### D2. Projects
+- **Builds:** `content/projects.ts` (name, summary, status: live | building | planned, link?), `/projects`. First rows from DESIGN_PLAN.md: p-insight, sports analytics engine, strategy backtesting engine (status: building). Summaries marked placeholder until you write them.
+- **Done when:** `/projects` renders three ruled rows with statuses. A row with no link has no dead anchor.
+
+### E1. Home
+- **Builds:** live autoplaying interval figure (reusing B-phase components and `usePlayback`; static end state under reduced motion), headline, one-line promise, "Open the lab" button, ruled tool index from the registry, one line about who made it.
+- **Done when:** home loads at 375px with no horizontal scroll; the figure animates on load; with reduced motion on it shows the end state plus a Play button.
+
+### E2. Launch checks
+- **Builds:** per-page metadata (title, description), favicon and app icon, a simple social share image (Open Graph) for home and each tool, sitemap includes all routes, `/dev` pages removed or blocked, no `[PLACEHOLDER]` left on launch pages, 404 page.
+- **Done when:** `npm run check`, `npm run build` green; Lighthouse accessibility 95+ on home, a tool page, About; every page reviewed at 375px; production URL live.
+
+---
+
+## 4. The math and reference values
+
+All reference values below were computed with scipy 1.18.1 (independent of anything we will write) and rounded to 9 decimals. Tests use absolute tolerance 1e-9 (normal) and 1e-8 (t), unless stated. I will save the generating script in the repo in step A4.1 so every number can be regenerated.
+
+### 4.1 Shared building blocks
+
+**Notation.** A finite population has values x₁…x_N. μ = (1/N)Σxᵢ. σ² = (1/N)Σ(xᵢ−μ)² (divisor N). S² = (1/(N−1))Σ(xᵢ−μ)² (divisor N−1), so S² = σ²·N/(N−1). A sample of size n has x̄ and s² = (1/(n−1))Σ(xᵢ−x̄)².
+
+**CHOICE: which "population variance" is the truth depends on how you sample.**
+- Sampling **with** replacement (draws are iid from the population): E[s²] = σ² (divisor N). Var(x̄) = σ²/n.
+- Sampling **without** replacement: E[s²] = S² (divisor N−1). Var(x̄) = (S²/n)(1 − n/N) = (σ²/n)·(N−n)/(N−1).
+Both are tested by exact enumeration (4.1.5). This is the single most common place for an off-by-one error in finite-population work.
+
+#### 4.1.1 RNG tests (no external reference exists for our own generator)
+- Same seed gives the identical first 1,000 draws; two different seeds differ within the first 5 draws.
+- All draws in [0, 1), never 1.
+- 1,000,000 uniform draws: mean 0.5 within 5 standard errors (SE = √(1/12)/√n = 0.000289, so ±0.00144); variance 1/12 = 0.083333 within ±0.0005.
+- 10 equal bins, chi-square statistic below 27.877 (the 99.9th percentile with 9 df, so a correct generator almost never fails).
+- Standard normal draws (1,000,000): mean within ±0.005, variance within ±0.007, skewness within ±0.012 (about 5 SE: SE of mean = 0.001, of variance = √(2/n) = 0.0014, of skewness = √(6/n) = 0.0024).
+- A pinned "first five numbers for seed 12345" test is allowed, but is labelled **regression guard**: it proves the generator did not change, not that it is right.
+
+#### 4.1.2 Descriptive statistics
+Dataset `[2, 4, 4, 4, 5, 5, 7, 9]`: mean = 5; variance with divisor n = 4; sd (divisor n) = 2; variance with divisor n−1 = 32/7 = 4.571428571; sd (n−1) = 2.138089935. `variance` of one value with ddof=1 must throw.
+
+#### 4.1.3 Normal and t
+Normal CDF Φ: Φ(0)=0.5, Φ(1)=0.841344746, Φ(1.96)=0.975002105, Φ(−1.96)=0.024997895, Φ(3)=0.998650102.
+
+Two-sided critical values z₁₋α/₂:
+
+| Level | z |
+|---|---|
+| 80% | 1.281551566 |
+| 90% | 1.644853627 |
+| 95% | 1.959963985 |
+| 99% | 2.575829304 |
+
+Student t critical values t₁₋α/₂, df:
+
+| df | 90% | 95% | 99% |
+|---|---|---|---|
+| 1 | 6.313751515 | 12.706204736 | 63.656741163 |
+| 2 | 2.919985580 | 4.302652730 | 9.924843201 |
+| 4 | 2.131846786 | 2.776445105 | 4.604094871 |
+| 9 | 1.833112933 | 2.262157163 | 3.249835542 |
+| 14 | 1.761310136 | 2.144786688 | 2.976842734 |
+| 19 | 1.729132812 | 2.093024054 | 2.860934606 |
+| 24 | 1.710882080 | 2.063898562 | 2.796939505 |
+| 29 | 1.699127027 | 2.045229642 | 2.756385904 |
+| 49 | 1.676550893 | 2.009575237 | 2.679951974 |
+| 99 | 1.660391156 | 1.984216952 | 2.626405457 |
+| 999 | 1.646380345 | 1.962341461 | 2.580759637 |
+
+t CDF: `tCdf(0,5)=0.5`, `tCdf(1,1)=0.75` (Cauchy: ½ + arctan(1)/π, checkable by hand), `tCdf(2,5)=0.949030261`, `tCdf(−2.262157163, 9)=0.025`. Property tests: symmetry `tCdf(−x)=1−tCdf(x)`; `tQuantile(p, 10⁶)` equals `normalQuantile(p)` to 1e-5; invalid p (≤0 or ≥1) and df ≤ 0 throw.
+
+**CHOICE (learning, Q5):** how to implement. Normal CDF: erf-based series, or a published rational approximation. Normal quantile: Acklam's algorithm plus one Newton/Halley refinement step, or bisection on the CDF. t CDF: the regularized incomplete beta function via continued fraction. t quantile: bisection or Newton on `tCdf`. Alternative: use the `jstat` package instead of writing these. We decide in A4.3; whichever we choose, the tests are the same.
+
+#### 4.1.4 Finite population correction (FPC)
+Population of N, sample n without replacement, sampling distribution of x̄:
+- Var(x̄) = (σ²/n)·(N−n)/(N−1), with σ² the divisor-N population variance.
+- Same thing in terms of S²: (S²/n)(1 − n/N).
+- FPC on the standard error: √((N−n)/(N−1)) when you use σ; √(1−n/N) when you use S or its estimate s.
+- n=1 gives factor 1 (σ-form); n=N gives 0 (the sample is the population, no uncertainty).
+- Rule of thumb people quote: ignore FPC if n/N < 5%. That is a convention, not a theorem. The tool lets you see the cost.
+
+| N | n | √((N−n)/(N−1)) | √(1−n/N) |
+|---|---|---|---|
+| 100 | 25 | 0.870388280 | 0.866025404 |
+| 1000 | 100 | 0.949157996 | 0.948683298 |
+| 50 | 25 | 0.714285714 | 0.707106781 |
+| 20 | 19 | 0.229415734 | 0.223606798 |
+
+**CHOICE (logged D4):** the tool uses the σ-form when σ is treated as known, and the s-form when s is used, because that is the form that is correct for each case. The two differ only by √((N−1)/N), which matters for small N (e.g. 20 vs 19 above).
+
+#### 4.1.5 Exact enumeration tests (no randomness at all)
+Population {1,2,3,4,5}: μ=3, σ²=2, S²=2.5.
+- n=2 **without** replacement: C(5,2)=10 samples. Means: 1.5, 2, 2.5, 3, 2.5, 3, 3.5, 3.5, 4, 4.5. Mean of means = 3. Var of means = 0.75 = (2/2)·(3/4). E[s²] = 2.5 = S².
+- n=2 **with** replacement: 25 ordered samples. Var of means = 1.0 = σ²/n. E[s²] = 2.0 = σ².
+
+Population {1,…,10}: μ=5.5, σ²=8.25.
+- n=4 without replacement: 210 samples, Var of means = 1.375 (SD 1.173), versus 2.0625 (SD 1.436) with replacement over all 10,000 ordered samples.
+
+These can be checked by hand for the 5-element case. They protect against the mistakes that simulations hide.
+
+### 4.2 Confidence interval tool
+
+#### 4.2.1 Formulas
+Three interval types (the third is offered as a demonstration of a common error):
+
+| Type | Interval | Use when |
+|---|---|---|
+| z, σ known | x̄ ± z₁₋α/₂ · (σ/√n) · f | σ is known (rare; a teaching case) |
+| t, σ unknown | x̄ ± t₁₋α/₂,n−1 · (s/√n) · f | the standard case |
+| z with s (shortcut) | x̄ ± z₁₋α/₂ · (s/√n) · f | what people do when they skip t; undercovers at small n |
+
+f = 1 with replacement or N infinite. Without replacement from finite N: f = √((N−n)/(N−1)) for the σ-known row, √(1−n/N) for rows that use s (4.1.4).
+Half-width = crit·SE. Width ∝ 1/√n, so halving the width needs four times the sample (z check: width at n=5 is 1.753045081, at n=20 it is 0.876522541).
+
+**Strictly speaking:** the t interval is exact only if the population is normal. For other populations it is approximate, and the FPC version is approximate even for normal ones because x̄ without replacement from a stored finite population is not exactly normal. The explainer says this.
+
+#### 4.2.2 Custom inputs and validation
+- **N** (population size): integer from 2 up to 100,000, or "very large (treat as infinite)". Default: infinite.
+- **n** (sample size): integer from 2 (t needs s) up to 500. Without replacement and finite N: n ≤ N. If you change N below n the tool sets n = N and says so, never silently.
+- **Confidence level:** 80, 90, 95, 99 (segmented; free entry later).
+- **With/without replacement:** only meaningful when N is finite. When N is infinite the control is disabled and says why.
+- **FPC on/off** (finite N, without replacement): on by default. Turning it off is how the "ignored the correction" error is demonstrated.
+- **Source population shape:** normal, skewed (exponential), uniform. Finite populations are generated from this with the seed, then fixed.
+- n=N without replacement: the interval has zero width with FPC, and the tool shows "the sample is the whole population" instead of a degenerate picture.
+- The "truth" line is μ of the stored population (finite mode) or the distribution mean (infinite mode).
+
+#### 4.2.3 Worked examples (formula tests for `intervals.ts`)
+Given x̄ = 100, s = 15 (and σ = 15 for the known case), n = 25:
+
+| Case | Half-width | Interval |
+|---|---|---|
+| t, 95% (t=2.063898562) | 6.191695685 | [93.808304315, 106.191695685] |
+| z σ-known, 95% | 5.879891954 | [94.120108046, 105.879891954] |
+| t, 99% (t=2.796939505) | 8.390818514 | [91.609181486, 108.390818514] |
+| z σ-known, 99% | 7.727487911 | [92.272512089, 107.727487911] |
+| t, 95%, N=100 FPC (s-form 0.866025404) | 5.362165756 | [94.637834244, 105.362165756] |
+| z σ-known, 95%, N=100 FPC (σ-form 0.870388280) | 5.117789043 | [94.882210957, 105.117789043] |
+
+Hand check for the first row: SE = 15/√25 = 3; 2.063898562 × 3 = 6.191695686. A zero-width case: n = N with FPC gives half-width 0.
+
+#### 4.2.4 Calibration tests for the simulation (B1)
+Seeded, so deterministic, but the thresholds are derived from theory below, written before the code exists, and must not be tuned to pass. Binomial standard error of an observed coverage proportion p over m intervals is √(p(1−p)/m): for p=0.95, m=10,000 it is 0.00218. Band = ±3 SE.
+
+| Scenario (normal population, infinite N, 10,000 intervals) | Expected coverage | Accept |
+|---|---|---|
+| t interval, n=10, 95% | 0.95 | 0.9435 to 0.9565 |
+| z σ-known, n=10, 95% | 0.95 | 0.9435 to 0.9565 |
+| z with s, n=5, 95% | 0.878440340 (= 2·tCdf(1.959964, 4) − 1) | 0.8686 to 0.8882 |
+| z with s, n=10, 95% | 0.918350868 | within ±3 SE of this |
+| z with s, n=30, 95% | 0.940327796 | within ±3 SE of this |
+
+Exact coverage of the "z with s" shortcut by n (the common error, computed as 2·tCdf(1.959964, n−1) − 1):
+
+| n | 2 | 3 | 5 | 10 | 20 | 30 | 50 |
+|---|---|---|---|---|---|---|---|
+| Coverage | 0.699652372 | 0.810937589 | 0.878440340 | 0.918350868 | 0.935166523 | 0.940327796 | 0.944300060 |
+
+Finite population, without replacement, stored population, 10,000 intervals:
+- With FPC on: coverage within ±3 SE of 0.95 (approximate, because the population is finite and not exactly normal; if it misses we diagnose, we do not widen).
+- With FPC **off** (the error): coverage rises above nominal because intervals are too wide. Expected under a normal approximation for σ-known intervals: N=100, n=25 → 0.9757; N=100, n=50 → 0.9942; N=100, n=90 → about 0.9999999; N=1000, n=100 → 0.9611. Test: coverage with FPC off is greater than coverage with FPC on, and for N=100, n=50 it exceeds 0.985.
+
+The width readout compares to theory: z known, σ=1, 95%: width 1.753045081 (n=5), 1.239590065 (n=10), 0.715677657 (n=30). For t, expected width is 2·t·σ·c₄(n)/√n with c₄(n) = √(2/(n−1))·Γ(n/2)/Γ((n−1)/2): 2.334292564 (n=5), 1.391597058 (n=10), 0.740403170 (n=30). The t interval is wider on average, which is the price of not knowing σ.
+
+#### 4.2.5 Readouts
+Captured k of m; observed % = k/m; promised % (the level); a "simulation error band" ±1.96·√(p(1−p)/m) with p the promised level. Example: after 100 intervals expect 95% ± 4.3 points about 95% of the time; after 1,000, ± 1.4; after 10,000, ± 0.4. Showing the band stops the visitor from concluding that 92 of 100 means the method is broken.
+
+#### 4.2.6 Common errors (each becomes a "common misreading / correct reading" callout)
+1. **"There is a 95% probability the true mean is in this interval."** Correct: 95% of intervals built this way capture the mean; this one either does or does not. The figure shows it directly: the mean never moves, the intervals do.
+2. **"95% of the data lies inside the interval."** Correct: the interval is about the mean. Data spread is σ, the interval width is about 2·1.96·σ/√n. A prediction interval is a different object.
+3. **"A new sample's mean will fall in this interval 95% of the time."** Correct: about 83.4% (σ known: 2Φ(1.96/√2) − 1 = 0.834223727), because the new mean has its own error. Offered as a try-this.
+4. **Using z when σ is estimated.** Shown by the "z with s" option: at n=5 only 87.8% coverage, at n=10 91.8%.
+5. **Forgetting FPC when sampling a large share of a small population** (intervals too wide, coverage near 100%), and the reverse error of applying FPC to a sample drawn with replacement (intervals too narrow, coverage below nominal).
+6. **Dividing by n instead of n−1 for s** (intervals too narrow; test data above).
+7. **"Higher confidence is just better."** The width grows with the critical value; 99% intervals at n=25 are 8.39 half-width versus 6.19 at 95% (table 4.2.3).
+8. **"Doubling n halves the width."** It takes four times n.
+9. **Wrong population:** a convenience sample, or non-independent draws, breaks the guarantee for any n. The tool cannot show this, but the explainer says it.
+
+### 4.3 Central limit theorem tool
+
+#### 4.3.1 Statement and what is checked
+For iid draws with mean μ and variance σ² (finite), the distribution of x̄ approaches N(μ, σ²/n) as n grows; equivalently √n(x̄−μ)/σ approaches N(0,1). Moments of x̄ for iid draws: mean μ, SD σ/√n, skewness γ/√n, excess kurtosis κ/n, where γ and κ are the source's skewness and excess kurtosis. The tool shows the simulated values next to these.
+
+#### 4.3.2 Source distributions and reference moments (tests for C1)
+
+| Source | Mean | Variance | SD | Skewness | Excess kurtosis |
+|---|---|---|---|---|---|
+| Uniform(0,1) | 0.5 | 1/12 = 0.083333333 | 0.288675135 | 0 | −1.2 |
+| Exponential(1) | 1 | 1 | 1 | 2 | 6 |
+| Bernoulli(p=0.1) | 0.1 | 0.09 | 0.3 | 2.666666667 | 5.111111111 |
+| Lognormal(0,1) | 1.648721271 | 4.670774270 | 2.161197 | 6.184877139 | 110.936392176 |
+
+Sampler tests: 1,000,000 draws, mean and variance within 5 SE of the table (SE of mean = SD/√m). Skewness of heavy-tailed sources is **not** tested by simulation (lognormal sample skewness converges very slowly); only the formulas are tested. Bernoulli: observed proportion of ones within 5 SE of p.
+
+**CHOICE / flag:** lognormal(0,1) is included to show n=30 is not magic: its source skewness is 6.18, so x̄ at n=30 still has skewness 1.13. Q6: whether to also offer a bimodal source (nice picture, adds a mixture sampler and its moments) or Cauchy (the case where the CLT fails: infinite variance; no theory line to compare).
+
+#### 4.3.3 Custom inputs and the finite-population cases
+- **N** (population size): integer 2 to 100,000, or infinite (draw from the distribution). In finite mode a population of N values is drawn once from the chosen source with the seed and then fixed; the "truth" is that population's own μ and σ (divisor N).
+- **n** (sample size): 1 to 500. n=1 shows the source shape itself. Without replacement: n ≤ N.
+- **Number of samples (means)** per run: 100 to 10,000, with add-more.
+- **With/without replacement** (finite N only).
+- The theory curve uses SD(x̄) = σ/√n, or σ/√n · √((N−n)/(N−1)) without replacement.
+
+Reference values, exact (enumeration): population {1,…,10}, n=4:
+
+| Scheme | Samples | Var of x̄ | SD of x̄ |
+|---|---|---|---|
+| Without replacement | 210 | 1.375 | 1.172604 |
+| With replacement | 10,000 | 2.0625 | 1.436141 |
+
+Population {1,…,5}, n=2: without 0.75 (10 samples), with 1.0 (25 samples). Mean of x̄ is μ in every case (unbiased in both schemes).
+
+**Where the CLT is delicate with finite N:** the finite-population version needs both n and N−n large (Hájek). When n is close to N the sampling distribution is not normal at all: at n=N it is a single point. The tool lets you see this by pushing n toward N.
+
+#### 4.3.4 Exact sampling distribution for one check (C2)
+For Exponential(1), x̄ of n draws is exactly Gamma(shape n, scale 1/n). Use it as the "answer key" for the simulation and for how close the normal curve is:
+
+| n | P(x̄ ≤ 1) | P(x̄ ≤ 1.5) | normal approx of P(x̄ ≤ 1.5) | Exact 2.5% / 97.5% points |
+|---|---|---|---|---|
+| 2 | 0.593994150 | 0.800851727 | 0.760249939 | 0.121104639 / 2.785821695 |
+| 5 | 0.559506715 | 0.867938144 | 0.868223761 | 0.324697278 / 2.048317735 |
+| 30 | 0.524283014 | 0.992662801 | 0.996915050 | 0.674695801 / 1.388294581 |
+
+Note the median-side error: even at n=30 the exact P(x̄ ≤ 1) is 0.524, not 0.5, because the distribution is still skewed (skewness 2/√30 = 0.365148372).
+
+Skewness and kurtosis of x̄ for Exponential(1): n=5: skewness 0.894427191, excess kurtosis 1.2, SD 0.447213595; n=30: 0.365148372, 0.2, 0.182574186; n=100: 0.2, 0.06, 0.1.
+Simulation tests: 20,000 means at n=30: mean within 5 SE of 1 (SE = 0.1826/√20,000 = 0.00129), SD within 3% of 0.182574. Simulated CDF at 1.5 within 3 SE of 0.992663 (SE = √(p(1−p)/20,000) = 0.0006).
+
+**"How normal is it" readout:** Kolmogorov distance between the empirical CDF of the m means and the normal CDF. Test the function itself on a case computed by hand: data [0.1, 0.4, 0.7] against the Uniform(0,1) CDF F(x)=x gives D = 0.3 (the largest gap is at 0.7, where the empirical CDF jumps from 2/3 to 1). Interpretation caution in the explainer: with m = 1,000 means, a KS distance under 0.043 is statistically indistinguishable from normal at the 5% level (1.358/√m); that does not mean the CLT "has kicked in", only that the visible error is smaller than the simulation noise.
+
+#### 4.3.5 Common errors
+1. **"The CLT says large samples make the data normal."** Correct: the data stay exactly as skewed; only the distribution of the sample mean approaches normal. The tool draws both panels so the visitor sees the source never changes.
+2. **"n = 30 is always enough."** It depends on the source: Exponential at n=30 still has skewness 0.37, and the chance of landing below the true mean is 52.4%, not 50% (table in 4.3.4); lognormal(0,1) has skewness 1.13 at n=30.
+3. **Confusing SD of the data with SD of the mean (standard error).** The tool shows both numbers: σ and σ/√n.
+4. **"The CLT works for any distribution."** It needs finite variance. Cauchy is the counterexample (Q6).
+5. **Applying it to non-independent data** (time series, clusters). The tool draws iid by construction and says that is the assumption.
+6. **Ignoring the finite population correction** when a big share of a small population is sampled (SD of means 1.436 vs correct 1.173 at N=10, n=4).
+7. **"More simulated samples means the CLT is more accurate."** More simulated means reduce simulation noise only. n controls the CLT approximation; the number of repetitions controls how clearly you see it.
+
+---
+
+## 5. Which model for which step
+
+Principle: use Opus where a mistake is silent (wrong statistics that still look right), where numerical analysis is involved, or where a failure needs real diagnosis. Use a cheaper model for standard UI work, config, and anything the check catches loudly.
+
+| Tier | Steps | Why |
+|---|---|---|
+| **Cheap (Haiku 5.5)** | A2, D2 | Copying files, clicking through Vercel, a ruled list from a typed data file. Check is visible. |
+| **Mid (Sonnet 5.5)** | A1, A3, A4.2, A5, A6, A7, A8, A9, B3, B5, C3, C4, C6, D1, E1, E2, first drafts of B4 and C5 | Well-trodden patterns with a runnable or visible check. |
+| **Opus 5.5** | A0, A2.5, A4.1, A4.3, A4.4, A4.5, A4.6 (reviewing your code and writing the tests), B1, B2, C1, C2, fact-check of B4 and C5, and any "something broke" diagnosis that survives one round | Numerical methods (incomplete beta, quantile inversion), the with/without replacement and FPC distinctions, tolerance reasoning for simulation tests, reducer invariants (stale data), claims about statistics in prose. |
+
+Notes:
+- With the section 0 rule 7 workflow, Opus writes **every** brief, and the table above says who **executes** it. Steps marked Opus are both briefed and done by Opus (math review, test writing, statistical fact-checks, A2.5 design docs). All others are built by Sonnet from the brief. Haiku steps can also run on Sonnet if you prefer one fewer switch.
+- In math steps the "model" is mostly a reviewer and test-writer. Who writes the implementation is Q5.
+- Switching model mid-step is not necessary: pick per step in the table.
+- Any step that fails its check twice goes back to Opus for diagnosis.
+
+Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
+
+| Batch | Steps | Why grouped |
+|---|---|---|
+| 1 | A1, A2, A2.5, A3, A3.5 | Tooling, deploy, design documents and tokens (briefs written 12 Dec 2026) |
+| 2 | A4.1 to A4.6 | All the math core, one set of tests |
+| 3 | A5 to A9 | Layout, registry, controls, figures, content: shared components |
+| 4 | B1 to B5 | Confidence interval tool |
+| 5 | C1 to C6 | CLT tool |
+| 6 | D1, D2, E1, E2 | Content pages and launch |
+
+---
+
+## 6. Out of scope for v1
+
+Papers section, hypothesis test tool, gradient descent and Plotly, URL-shared state, analytics, custom domain, Web Workers, canvas rendering (only if a tool stutters), Playwright tests, dark mode, accounts or any backend.
+
+---
+
+## 7. Decisions log
+
+Format: ID, decision, why. Update as we go.
+
+| ID | Decision | Why |
+|---|---|---|
+| D1 | Static site, no database in v1 | From ARCHITECTURE_PLAN |
+| D2 | Phosphor icons, Plotly only for 3D and lazy loaded, Vercel Hobby for now (non-commercial) | From ARCHITECTURE_PLAN |
+| D3 | Statistical formulas hand-written and tested. You write the implementation in MATH steps; I write tests and review | Your brief: you want to understand and write the math. (Proposed here; confirm in Q5) |
+| D4 | FPC: σ-form `√((N−n)/(N−1))` when σ is known, s-form `√(1−n/N)` when s is used | Each is the correct variance for its case; see 4.1.4 |
+| D5 | Finite-population mode builds a fixed stored population from a seeded source; the "truth" is that population's own mean | The honest definition of what is being captured when N is finite |
+| D6 | Sampling without replacement costs O(n) per sample (no copying the population) | Needed to run thousands of samples at N up to 100,000 |
+| D7 | Simulation test thresholds derived from theory (binomial SE bands) and written before the code. Never widened to pass | Keeps tests meaningful |
+| D8 | Golden values from our own output are labelled "regression guard" | They prove stability, not correctness |
+| D9 | Day-based targets dropped; order kept | Your brief asks for approval per step |
+| D10 | Added to the architecture: `lib/stats/descriptive.ts`, `sampling.ts`, `sources.ts`, `simulate-ci.ts`, `clt.ts`; `lib/figures/`; `lib/design/contrast.ts`; `NumberField` control; dev preview pages under `/dev` | Needed by the steps above. `/dev` pages are removed or excluded from the sitemap before E2 |
+| D11 | Pin Node to an LTS via `.nvmrc` and `engines` | Local Node is v25 (non-LTS); Vercel runs LTS |
+| D12 | Interval types offered: z (σ known), t, and "z with s" shown as a deliberate error demo | Teaches the common error by showing its coverage |
+| D13 | Text-safe red needed: Missed `#CF3F2A` is 4.32:1 on Paper | Fails 4.5:1; resolved in A3 |
+| D14 | Control outlines use Graphite, not Hairline | Hairline is 1.2:1, below the 3:1 UI-boundary minimum |
+
+| D15 | Skills installed in the project: impeccable, web-design-guidelines, ui-ux-pro-max, design-system, ui-styling, brand. Spare copies (plus taste-skill, design, slides, banner-design) in `~/Documents/skills` | Your choice, 12 Dec. Project-level so they load only in this repo |
+| D16 | Minimalist UI and Anthropic frontend-design (named in DESIGN_PLAN.md) are not used. taste-skill is not installed in the project | Minimalist UI was not supplied; taste-skill targets marketing sites (photos, shaders, one section per screen) and adds a Stop hook. DESIGN_PLAN's own rules already carry what we wanted from Minimalist UI |
+| D17 | Opus writes a brief per step in `docs/steps/`; Sonnet builds from it; briefs written in batches just before use | Your model plan; batches avoid stale briefs |
+| D18 | Added steps A2.5 (Impeccable `shape`, `init` → PRODUCT.md) and A3.5 (`document` → DESIGN.md), and in A1 a GitHub Actions check | Both were in DESIGN_PLAN or needed for safe deploys but missing from the step list. `init` cannot write DESIGN.md; `document` needs real tokens |
+| D19 | Node 26 (Active LTS, Vercel default) through fnm; `.nvmrc` `26`, `engines.node` `26.x` | Q12 yes, 12 Dec 2026. Checked against nodejs.org and Vercel docs the same day |
+| D20 | Project commands `/go` (Sonnet), `/go-opus` (Opus), `/fix` (Sonnet), `/done` (Sonnet), `/next` (Haiku). No step IDs typed: order comes from section 2, state from `docs/steps/STATUS.md`, rules from `docs/steps/WORKFLOW.md`. Wrong command refuses and names the right one | Your role is to review and give feedback; removes the chance of skipping, repeating or approving the wrong step |
+| D21 | Text-safe red `missedText #C23B27` (4.81:1 on Paper) for missed-related text; `missed #CF3F2A` stays for marks on the white figure panel | Resolves finding #4 (D13) without changing the figure colour |
+| D22 | Q2 (you click through Vercel) and Q14 (commit to `main` per step in phase A) adopted as defaults | Your recommendation-accepting answer of 12 Dec; change any time |
+
+Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
+
+---
+
+## 8. Open questions for you
+
+Answers needed before the step shown. Recommendation first.
+
+| # | Question | Needed by | My recommendation |
+|---|---|---|---|
+| Q1 | ~~Where do the skills come from?~~ Answered: four GitHub repos, installed in A0. | | |
+| Q2 | Vercel setup: you click through the dashboard while I give the steps, or I drive it? The Vercel connector is not connected in this app right now, so "I drive it" would need it reconnected. | A2 | You click once (sign in with GitHub, Import the repo), so you learn where settings live. I then check the live URL in the browser. |
+| Q3 | Use shadcn/ui, or hand-build three controls? | A5 | Hand-build. Fewer dependencies, no Lucide conflict, you read every line. |
+| Q4 | Papers: stub page in v1, or later? | D2 | Later. A nav link to an empty page looks unfinished. Remove the "Papers" nav item until it exists. |
+| Q5 | Who writes the `lib/stats` code? (a) You write it, Opus writes the tests and reviews (slowest, most learning). (b) Sonnet writes it against Opus's tests, then Opus walks you through each function line by line before you commit (fast, you still read and understand every formula). (c) Mixed: you write rng, descriptive, sampling, intervals; Sonnet writes the numerical parts (normal quantile, t via incomplete beta). | A4.1 | (c). You own the statistics, and the numerical-analysis code (which is not statistics) does not block the build. Tests are identical in every option. |
+| Q6 | CLT sources for v1: uniform, exponential, Bernoulli, lognormal. Add bimodal and/or Cauchy (the failure case)? | C1 | Add Cauchy as a clearly labelled "when it fails" source later, not v1. Bimodal if you want a prettier picture. |
+| Q7 | Default for population size: infinite (draw from the distribution) or a finite default such as N=1,000? | B2 | Infinite default; one click to switch to finite. |
+| Q8 | Is confidence level typed freely (e.g. 92.5%) or only 80/90/95/99? | B3 | Four presets in v1. |
+| Q9 | Phone layout of the two-row controls strip (N, n, level, type, replacement, seed): collapsible "Assumptions" panel? | A5 | Yes: n, level, Play always visible; the rest in the panel. |
+| Q10 | Name, resume PDF, bio text, project blurbs: when do you provide them? | D1 | Placeholders until then; launch is blocked on them (E2 check). |
+| Q11 | Domain name (affects metadata and sitemap base URL) | E2 | Use the `vercel.app` URL until decided; the base URL is one config value. |
+| Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
+| Q13 | OK to let Impeccable download its engine binary (23.8 MB, `impeccable-darwin-arm64` v0.1.42 from github.com/pbakaus/impeccable releases, SHA-256 checked against the file shipped in the skill)? | A2.5 | Yes. Without it, `shape`, `critique` and `audit` run in a reduced fallback mode and screenshots are not available. |
+| Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? | A2 | `main` per step through phase A (nothing is public yet). A branch per tool from phase B, so you review the preview URL before it goes live. |
+| Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
