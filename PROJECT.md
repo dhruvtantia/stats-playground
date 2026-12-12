@@ -529,6 +529,8 @@ Format: ID, decision, why. Update as we go.
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
+**Recorded in A1 (12 Dec 2026):** Node v26.15.0 (`.nvmrc` 26, `engines.node` 26.x); next 16.5.1; react 19.3.1; typescript 5.9.3; tailwindcss 4.3.3 (via @tailwindcss/turbopack 4.3.3); eslint 10.17.0; vitest 5.1.2; @types/node ^26.6.12. Scaffold command: `npx --yes create-next-app@16.5.1 "$SCRATCH/app" --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --disable-git --yes`.
+
 ---
 
 ## 8. Open questions for you
