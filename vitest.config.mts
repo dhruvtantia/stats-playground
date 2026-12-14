@@ -6,8 +6,8 @@ export default defineConfig({
     alias: [{ find: /^@\//, replacement: fileURLToPath(new URL('./', import.meta.url)) }],
   },
   test: {
-    include: ['**/*.test.ts'],
-    exclude: ['node_modules/**', '.next/**'],
+    include: ['**/*.test.{ts,tsx}'],
+    exclude: ['node_modules/**', '.next/**', '.claude/**'],
     environment: 'node',
   },
 })

@@ -121,7 +121,7 @@ A cool, near-neutral ground with three meaningful hues and two pale callout fill
 
 **Interface font:** IBM Plex Sans (weights 400, 500, 600), fallback ui-sans-serif, system-ui, sans-serif. Set on `body`; used for headings, controls, labels and every live number.
 **Reading font:** Newsreader (normal and italic), fallback Georgia, Times New Roman, serif. Used for explanations, Papers and About.
-**Math:** KaTeX (not yet installed; arrives with the first tool page).
+**Math:** KaTeX 0.19.1, rendered on the server through `<MathBlock>` and `<InlineMath>` (A9, D43).
 
 ### Hierarchy
 - **Display** (600, 3.5rem, line-height 1.05, tracking -0.01em): the home page title only.
@@ -161,7 +161,7 @@ Flat. No shadows anywhere. Structure comes from hairline rules, the white figure
 
 ## Components
 
-Only one component exists in code so far (the counting button on `/dev/tokens`). The rest are recorded from DESIGN_PLAN.md and are built in later steps.
+Built so far: layout and nav (A5), the Lab ruled list (A6), controls (A7), figures (A8), callouts and math (A9), all under `components/` with previews under `/dev`. The rules below were recorded from DESIGN_PLAN.md before those steps and still describe them.
 
 - **Button.** Plain and labelled by what it does ("Add 1,000 samples", "Reset"). Surface fill, Ink text, Graphite 1px border, 6px radius, 1rem horizontal padding, at least 44px tall, UI type. Focus: the Control Blue ring.
 - **Slider and number field.** Hand-built (no shadcn/ui, D26). Track and outline in Graphite; thumb, filled track and selected state in Control Blue. Always labelled, value shown in tabular figures.

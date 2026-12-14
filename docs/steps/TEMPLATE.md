@@ -1,6 +1,6 @@
 # <ID>. <Title>
 
-Executor: Sonnet (`/go`) | Opus (`/go-opus`)
+Executor: Sonnet (`/go`) | Opus (`/go-opus`)   (who executes: PROJECT.md section 5; no step executes on Haiku)
 Depends on: <step IDs that must be ticked in PROJECT.md section 2>
 User actions during this step: none | <what the user does, and when>
 Approvals already given: <question IDs and dates, or none>
@@ -15,7 +15,7 @@ Commands to run first, with the expected result. Stop if one fails.
 - Create: ...
 - Modify: ...
 - Delete: ...
-- Must not touch: every other file.
+- Must not touch: every other file. (`/done` still ticks `PROJECT.md` and updates `docs/steps/STATUS.md`.)
 
 ## Steps
 Numbered, in order. Exact commands. Where a tool may have changed, the fallback to use.

@@ -7,11 +7,13 @@ Read with `DESIGN_PLAN.md` (look and feel) and `ARCHITECTURE_PLAN.md` (stack and
 
 ## 0. Working agreement (build phase)
 
+**Since 14 Dec 2026 the build runs under the `/auto` autopilot (D24, D25).** An independent reviewer agent replaces your per-step approval, failures are fixed by the loop (rule 4 is how its diagnosis works), open questions take their recommendation and are logged (rule 6), and in MATH steps Opus writes the tests and Sonnet the code (D24 replaces rule 5). Rules 1-8 below describe the manual loop, still available through `/go`, `/fix` and `/done`.
+
 1. **One step at a time.** Before a step: I state the plan for it (files, approach, what I will not touch). You say "go" or change it.
 2. **Stop after each step.** I tell you the exact check to run. You run it, commit, and tick the box here. I do not start the next step until you say so.
 3. **Never rewrite files outside the current step.** If a step needs a change in an earlier file, I stop and show the exact edit I want. You approve it, or we split it into its own step.
 4. **If something breaks:** diagnose first. I list the likely causes, ranked, with the one command or look that would confirm each. I change code only after you pick a cause (or tell me to try the likeliest).
-5. **Math protocol (steps marked MATH).** (Under autopilot, D24 replaces this rule.) You said you want to understand and write the math yourself. So:
+5. **Math protocol (steps marked MATH).** (Replaced by D24 while the autopilot runs; the last bullet still applies.) You said you want to understand and write the math yourself. So:
    - I write the *test file* first, from the reference values in section 4, which were computed independently with scipy (not from any implementation).
    - You write the implementation. I explain failures, I do not fix them for you unless you ask.
    - I review your implementation for correctness and edge cases before you commit.
@@ -19,7 +21,7 @@ Read with `DESIGN_PLAN.md` (look and feel) and `ARCHITECTURE_PLAN.md` (stack and
 6. **Statistics choices are never silent.** Anything in section 4 marked **CHOICE** is decided with you and logged in section 7.
 7. **Opus plans, Sonnet builds.** Before a step is built, Opus writes its brief to `docs/steps/<ID>.md` (template: `docs/steps/TEMPLATE.md`): goal, preconditions, exact files (and files not to touch), commands, signatures and props, pitfalls, the "done when" checks with expected output, and a commit message. Briefs are written in batches just before they are needed (a brief written too early goes stale once real code and versions exist). Project commands pin the model, so you never switch by hand (see `CLAUDE.md`).
 8. **Approval loop per step** (when run by hand; `/auto` runs the same loop unattended with an independent reviewer, D25):
-   `/go` or `/go-opus` (starts the next step; the command finds it, you never type a step ID) → checks run and shown → you look → `/fix <feedback>` as often as needed → `/done` (ticks the box, commits, pushes, and names the next command). Rules: `docs/steps/WORKFLOW.md`; current state: `docs/steps/STATUS.md`. Typing the wrong one of `/go` and `/go-opus` is harmless: it refuses and names the right one. Lost: `/next`.
+   `/go` or `/go-opus` (starts the next step; the command finds it, you never type a step ID) → checks run and shown → you look → `/fix <feedback>` as often as needed → `/done` (ticks the box, commits, pushes, and names the next command). Rules: `docs/steps/WORKFLOW.md`; current state: `docs/steps/STATUS.md`. Typing the wrong one of `/go` and `/go-opus` is harmless: it refuses and names the right one. Lost: `/next`. Unattended: `/auto` (`.claude/skills/auto/SKILL.md`).
 
 ---
 
@@ -35,17 +37,17 @@ Things you should know before approving anything:
 | 4 | Contrast check of your palette (computed, WCAG formula): Ink/Paper 16.0, Graphite/Paper 5.3, Captured/Surface 5.1, Captured/Paper 4.6, Control/Paper 5.0, **Missed/Paper 4.32 (fails 4.5)**, Missed/Surface 4.78. | Missed red is fine on white (figure panel) but not as small text on Paper. Fix in A3: a darker text-only red, or never set Missed text on Paper. |
 | 5 | Captured teal vs Missed red have a contrast ratio of only 1.06 between each other (nearly identical lightness). | Color-blind users cannot tell them apart by color. Your plan already adds heavier stroke + cap mark for misses. A3/A8 make that a tested requirement, not a nicety. |
 | 6 | Hairline `#DCE1E0` on Paper is 1.2:1. | Fine for decorative rules. Not fine for input borders or slider tracks (WCAG wants 3:1 for UI boundaries). Controls use Graphite for their outline. |
-| 7 | ARCHITECTURE sets weekend targets (Fri/Sat/Sun). Your brief says approve-each-step and learn the math. | I dropped day targets. Order is kept. Cut order from the architecture plan still applies if you want a minimal launch: CLT first, then Projects. |
-| 8 | Your brief lists Papers as a page; the milestone order ends at About and Projects. | Papers is a stub-later item (section 6). Open question Q4. |
-| 9 | ARCHITECTURE says "shadcn/ui as a base". We need roughly three controls (slider, segmented, number field). | Recommend skipping shadcn in v1 (fewer moving parts, no Lucide issue). Open question Q3. |
-| 10 | The design's controls strip is `n | confidence | play +1 +1000 reset`. Your brief adds population size N, sampling with/without replacement, interval type. | The strip becomes two rows (primary + "assumptions"). Needs a phone layout decision, made in A5 and B3. |
+| 7 | ~~ARCHITECTURE sets weekend targets (Fri/Sat/Sun). Your brief says approve-each-step and learn the math.~~ | Resolved: D9 (order kept, days dropped) and D25 (autopilot). |
+| 8 | ~~Your brief lists Papers as a page; the milestone order ends at About and Projects.~~ | Resolved: D34, no Papers until it exists. |
+| 9 | ~~ARCHITECTURE says "shadcn/ui as a base". We need roughly three controls (slider, segmented, number field).~~ | Resolved: D26, hand-built controls. |
+| 10 | ~~The design's controls strip is n, confidence, play +1 +1000 reset; your brief adds population size N, with/without replacement and interval type.~~ | Resolved: D26, collapsible Assumptions panel. |
 
 ---
 
 ## 2. Milestone checklist
 
-Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5), **O** = Opus 5.5. Reasoning is in section 5.
-`MATH` = you write the implementation (working agreement #5).
+Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes every brief. Reasoning is in section 5.
+`MATH` = statistics code with reference-value tests: Opus writes the tests and reviews, Sonnet writes the code (D24). The letter after each step is who executes it. Step IDs D1 and D2 are steps; decisions in section 7 are also numbered D1, D2, so write "step D1" or "decision D1" where it matters.
 
 ### Phase A: scaffolding
 - [x] **A0** Design skills, project commands, `CLAUDE.md`, batch 1 briefs (no site code). `O`
@@ -54,12 +56,12 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
 - [x] **A3** Design tokens, fonts, token specimen page, contrast test `S`
 - [x] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
-- [x] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
+- [x] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `S`
 - [x] **A4.2** `lib/stats/descriptive.ts`: mean, variance, sd. MATH `S`
-- [x] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
-- [x] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `O`
-- [x] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
-- [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
+- [x] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `S`
+- [x] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `S`
+- [x] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `S`
+- [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean (coverage simulation tests are in B1). MATH `S`
 - [x] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
 - [x] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
 - [x] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
@@ -67,15 +69,15 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
 
 ### Phase B: confidence interval tool
-- [ ] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `O`
+- [ ] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `S`
 - [ ] **B2** `model.ts`: state, reducer, validation of N and n, with tests `O`
 - [ ] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
 - [ ] **B4** `explainer.mdx`: prose, common errors, math, try-this prompts `S` draft, you edit, `O` fact-check
 - [ ] **B5** Review pass (critique, audit, Vercel guidelines), phone and keyboard check, deploy `S`
 
 ### Phase C: CLT tool
-- [ ] **C1** Source distributions: uniform, exponential, Bernoulli, lognormal, with theory moments and tests. MATH `O`
-- [ ] **C2** Sampling-distribution simulation, exact enumeration tests, "how normal" measure (KS distance). MATH `O`
+- [ ] **C1** Source distributions: uniform, exponential, Bernoulli, lognormal, with theory moments and tests. MATH `S`
+- [ ] **C2** Sampling-distribution simulation, exact enumeration tests, "how normal" measure (KS distance). MATH `S`
 - [ ] **C3** `model.ts` for the CLT tool, with tests `S`
 - [ ] **C4** Tool UI: source histogram, sample-mean histogram with normal overlay, readouts `S`
 - [ ] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
@@ -83,7 +85,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 
 ### Phase D: About and Projects
 - [ ] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
-- [ ] **D2** `content/projects.ts` and `/projects` `H`
+- [ ] **D2** `content/projects.ts` and `/projects` `S`
 
 ### Phase E: launch
 - [ ] **E1** Home page: live autoplaying figure plus tool index `S`
@@ -101,11 +103,11 @@ Format: **Builds** (what) / **Files** (exactly which, nothing else is touched) /
 ### A0. Design skills and working agreement
 - **Builds:** `.claude/skills/` with `impeccable`, `web-design-guidelines`, `ui-ux-pro-max`, `design-system`, `ui-styling`, `brand` (copied unchanged from their GitHub repos, cloned 12 Dec 2026). `CLAUDE.md`: read order, how a step runs, hard rules, and which skill is used at which step.
 - **Files:** `.claude/skills/*`, `CLAUDE.md`.
-- **Done when:** see `docs/steps/A0.md`: 11 skills (6 design, 5 commands), the batch 1 briefs exist, and a new Claude Code session **opened in the `stats-playground` folder** shows `/go`, `/go-opus`, `/fix`, `/done` and `/next` in the `/` menu (project skills load only when the session starts in this folder).
+- **Done when:** see `docs/steps/A0.md`: 11 skills (6 design, 5 commands; `/auto` and the `step-reviewer` agent were added after A0), the batch 1 briefs exist, and a new Claude Code session **opened in the `stats-playground` folder** shows `/go`, `/go-opus`, `/fix`, `/done` and `/next` in the `/` menu (project skills load only when the session starts in this folder).
 
 ### A1. Repo and tooling
 - **Builds:** Node LTS installed through a version manager (needs your OK, Q12). Next.js (App Router) + TypeScript strict + Tailwind + ESLint. Vitest. `.nvmrc` and `engines` pinned to the LTS Vercel supports (checked against Vercel's docs when the brief is written). Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, and `check` (runs lint, typecheck, test). `.gitignore` sane. README with the commands. A GitHub Actions workflow that runs `npm run check` on every push and pull request (Vercel's build does not run the tests).
-- **Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.*`, `eslint.config.*`, `postcss.config.*`, `vitest.config.ts`, `.nvmrc`, `.gitignore`, `README.md`, `app/layout.tsx`, `app/page.tsx` (default), `app/globals.css` (default), `.github/workflows/check.yml`, one trivial test `lib/stats/smoke.test.ts` (deleted in A4.1).
+- **Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.*`, `eslint.config.*`, `vitest.config.mts` (Tailwind runs through `@tailwindcss/turbopack`, so there is no `postcss.config.*`), `.nvmrc`, `.gitignore`, `README.md`, `app/layout.tsx`, `app/page.tsx` (default), `app/globals.css` (default), `.github/workflows/check.yml`, one trivial test `lib/stats/smoke.test.ts` (deleted in A4.1).
 - **Likely snag:** `create-next-app` refuses a folder containing our `.md` files. Fix: scaffold in a scratch folder and copy in, after I list what will be copied.
 - **Done when:** `node -v` matches `.nvmrc`, then `npm install && npm run check` exits 0, and `npm run dev` shows the default page at http://localhost:3000. After your push, the GitHub Actions run on the commit is green.
 
@@ -133,7 +135,7 @@ Format: **Builds** (what) / **Files** (exactly which, nothing else is touched) /
 - **Reference values for the test:** Ink on Paper 16.01, Graphite on Paper 5.31, Control on Paper 5.00, Captured on Surface 5.06, Missed on Surface 4.78. Missed on Paper 4.32 must be rejected as text.
 
 ### A4. `lib/stats` math core
-All six sub-steps follow section 0 #5. The math and the numbers are in section 4.1. Every sub-step ends with `npm run test -- <file>` green plus `npm run check` green.
+All six sub-steps follow D24 (Opus tests in the brief, Sonnet code, Opus review). The math and the numbers are in section 4.1. Every sub-step ends with `npm run test -- <file>` green plus `npm run check` green.
 
 - **A4.1 `rng.ts`.** Seeded generator (a small, well-known one such as mulberry32 or sfc32; choose together). `createRng(seed)` returns `next()` in [0,1). Also `normal(rng)` draws. Tests: same seed gives same sequence; different seeds differ; uniform moments and bin counts (section 4.1.1).
   Done when: `npm run test -- rng` passes.
@@ -149,18 +151,18 @@ All six sub-steps follow section 0 #5. The math and the numbers are in section 4
   Done when: `npm run test -- intervals` passes and `npm run check` is green.
 
 ### A5. ToolLayout, SiteNav, footer
-- **Builds:** `ToolLayout` with named slots: title (a question), one-line promise, controls strip, figure, readouts, prose, callouts, math, try-this. Prose at 62ch, figure wider. `SiteNav` (name, Lab, Papers, Projects) and footer. Phone behaviour for the two-row controls strip decided here (collapsible "Assumptions" panel is my recommendation). Static placeholder content only.
-- **Files:** `components/layout/ToolLayout.tsx`, `SiteNav.tsx`, `Footer.tsx`, `app/layout.tsx` (nav wired in), `app/dev/layout-preview/page.tsx`.
+- **Builds:** `ToolLayout` with named slots: title (a question), one-line promise, controls strip, figure, readouts, prose, callouts, math, try-this. Prose at 62ch, figure wider. `SiteNav` (name, then links to pages that exist: Lab now, Projects and About when steps D2 and D1 ship; D34, D44) and footer. Phone behaviour for the two-row controls strip decided here (collapsible "Assumptions" panel is my recommendation). Static placeholder content only.
+- **Files:** `components/layout/ToolLayout.tsx`, `AssumptionsPanel.tsx`, `SiteNav.tsx`, `Footer.tsx`, `app/layout.tsx` (nav wired in), `app/dev/layout-preview/page.tsx`.
 - **Done when:** `/dev/layout-preview` in the browser at 1280px and 375px shows every slot, no horizontal scroll at 375px, Tab key reaches every nav link with a visible focus ring.
 
 ### A6. Registry, Lab, tool route
 - **Builds:** `tools/registry.ts` (slug, title as a question, category, status, component, date). `/lab` grouped by category as a ruled list. `/lab/[slug]` looks up the registry, 404s on unknown slugs, statically generated. `RuledList` row component (reused later by About and Projects). `sitemap.xml` and `robots.txt` generated from the registry. One placeholder tool entry.
-- **Files:** `tools/registry.ts`, `tools/placeholder/index.tsx`, `app/lab/page.tsx`, `app/lab/[slug]/page.tsx`, `components/layout/RuledList.tsx`, `app/sitemap.ts`, `app/robots.ts`, `lib/registry.test.ts` (slugs unique, kebab-case, every entry has a title and date).
-- **Done when:** `npm run test -- registry` passes. `npm run build` lists `/lab/placeholder` as static. Browser: `/lab` shows the row, the row opens the page, `/lab/nope` shows 404, `/sitemap.xml` contains `/lab/placeholder`.
+- **Files:** `lib/site.ts`, `tools/registry.ts`, `tools/placeholder/index.tsx`, `app/lab/page.tsx`, `app/lab/[slug]/page.tsx`, `components/layout/RuledList.tsx`, `app/sitemap.ts`, `app/robots.ts`, `lib/registry.test.ts` (slugs unique, kebab-case, every entry has a title and date).
+- **Done when:** `npm run test -- registry` passes. `npm run build` lists `/lab/placeholder` as static. Browser: `/lab` shows the row, the row opens the page, `/lab/nope` shows the not-found page (status 404 in dev, 200 in production: D37), `/sitemap.xml` contains `/lab/placeholder`.
 
 ### A7. Controls and playback
 - **Builds:** `Slider` (labelled, 44px target, readout in tabular numerals), `Segmented` (radio-group semantics), `NumberField` (typed integer entry with min, max, step, inline error; needed because N and n must be typeable, not only draggable), `PlaybackBar` (Play/Pause, +1, +1000, Reset), `usePlayback` (single requestAnimationFrame loop, speed, reduced-motion aware). Pure playback reducer is tested.
-- **Files:** `components/controls/*.tsx`, `lib/hooks/usePlayback.ts`, `lib/hooks/playbackReducer.ts`, `lib/hooks/playbackReducer.test.ts`, `app/dev/controls/page.tsx`.
+- **Files:** `components/controls/*.tsx`, `lib/controls/parseInteger.ts` and its test, `lib/hooks/usePlayback.ts`, `lib/hooks/usePrefersReducedMotion.ts`, `lib/hooks/playbackReducer.ts`, `lib/hooks/playbackReducer.test.ts`, `app/dev/controls/page.tsx`, `app/dev/controls/ControlsDemo.tsx`.
 - **Done when:** `npm run test -- playbackReducer` passes. `/dev/controls`: each control works by mouse, thumb (375px), and keyboard (arrow keys on slider and segmented, typing in NumberField, invalid entry shows an error and does not break state). With the OS "reduce motion" setting on, Play jumps to the end state.
 
 ### A8. Figure components
@@ -466,17 +468,23 @@ Simulation tests: 20,000 means at n=30: mean within 5 SE of 1 (SE = 0.1826/√20
 
 Principle: use Opus where a mistake is silent (wrong statistics that still look right), where numerical analysis is involved, or where a failure needs real diagnosis. Use a cheaper model for standard UI work, config, and anything the check catches loudly.
 
-| Tier | Steps | Why |
+| Job | Model | Steps and notes |
 |---|---|---|
-| **Cheap (Haiku 5.5)** | A2, D2 | Copying files, clicking through Vercel, a ruled list from a typed data file. Check is visible. |
-| **Mid (Sonnet 5.5)** | A1, A3, A4.2, A5, A6, A7, A8, A9, B3, B5, C3, C4, C6, D1, E1, E2, first drafts of B4 and C5 | Well-trodden patterns with a runnable or visible check. |
-| **Opus 5.5** | A0, A2.5, A4.1, A4.3, A4.4, A4.5, A4.6 (reviewing your code and writing the tests), B1, B2, C1, C2, fact-check of B4 and C5, and any "something broke" diagnosis that survives one round | Numerical methods (incomplete beta, quantile inversion), the with/without replacement and FPC distinctions, tolerance reasoning for simulation tests, reducer invariants (stale data), claims about statistics in prose. |
+| Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
+| Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2 |
+| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and B4/C5 fact-checks; Sonnet 5.5 otherwise | |
+| Approve, commit, push (`/done`) | Sonnet 5.5 | |
+| Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
+| Supervise `/auto` | Sonnet 5.5 (start `/auto` in a Sonnet session) | |
+| Quick status (`/next`) | Haiku 5.5 | No step executes on Haiku: briefs name Sonnet or Opus only |
+
+This table is the single source for model routing. `CLAUDE.md`, `docs/steps/WORKFLOW.md` and `.claude/skills/auto/SKILL.md` point here.
 
 Notes:
-- With the section 0 rule 7 workflow, Opus writes **every** brief, and the table above says who **executes** it. Steps marked Opus are both briefed and done by Opus (math review, test writing, statistical fact-checks, A2.5 design docs). All others are built by Sonnet from the brief. Haiku steps can also run on Sonnet if you prefer one fewer switch.
-- In math steps the "model" is mostly a reviewer and test-writer. Who writes the implementation is Q5.
+- Opus writes **every** brief; the table says who **executes** it.
 - Switching model mid-step is not necessary: pick per step in the table.
-- Any step that fails its check twice goes back to Opus for diagnosis.
+- A step whose Sonnet fix still fails goes to Opus for diagnosis; if that fails too, the loop stops for you.
 
 Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 
@@ -505,19 +513,18 @@ Format: ID, decision, why. Update as we go.
 |---|---|---|
 | D1 | Static site, no database in v1 | From ARCHITECTURE_PLAN |
 | D2 | Phosphor icons, Plotly only for 3D and lazy loaded, Vercel Hobby for now (non-commercial) | From ARCHITECTURE_PLAN |
-| D3 | Statistical formulas hand-written and tested. You write the implementation in MATH steps; I write tests and review | Your brief: you want to understand and write the math. (Proposed here; confirm in Q5) |
+| D3 | (Superseded by D24 under the autopilot.) Statistical formulas hand-written and tested. You write the implementation in MATH steps; I write tests and review | Your brief: you want to understand and write the math. (Proposed here; confirm in Q5) |
 | D4 | FPC: σ-form `√((N−n)/(N−1))` when σ is known, s-form `√(1−n/N)` when s is used | Each is the correct variance for its case; see 4.1.4 |
 | D5 | Finite-population mode builds a fixed stored population from a seeded source; the "truth" is that population's own mean | The honest definition of what is being captured when N is finite |
 | D6 | Sampling without replacement costs O(n) per sample (no copying the population) | Needed to run thousands of samples at N up to 100,000 |
 | D7 | Simulation test thresholds derived from theory (binomial SE bands) and written before the code. Never widened to pass | Keeps tests meaningful |
 | D8 | Golden values from our own output are labelled "regression guard" | They prove stability, not correctness |
-| D9 | Day-based targets dropped; order kept | Your brief asks for approval per step |
+| D9 | (Approval per step superseded by D25: an independent reviewer approves.) Day-based targets dropped; order kept | Your brief asks for approval per step |
 | D10 | Added to the architecture: `lib/stats/descriptive.ts`, `sampling.ts`, `sources.ts`, `simulate-ci.ts`, `clt.ts`; `lib/figures/`; `lib/design/contrast.ts`; `NumberField` control; dev preview pages under `/dev` | Needed by the steps above. `/dev` pages are removed or excluded from the sitemap before E2 |
 | D11 | Pin Node to an LTS via `.nvmrc` and `engines` | Local Node is v25 (non-LTS); Vercel runs LTS |
 | D12 | Interval types offered: z (σ known), t, and "z with s" shown as a deliberate error demo | Teaches the common error by showing its coverage |
 | D13 | Text-safe red needed: Missed `#CF3F2A` is 4.32:1 on Paper | Fails 4.5:1; resolved in A3 |
 | D14 | Control outlines use Graphite, not Hairline | Hairline is 1.2:1, below the 3:1 UI-boundary minimum |
-
 | D15 | Skills installed in the project: impeccable, web-design-guidelines, ui-ux-pro-max, design-system, ui-styling, brand. Spare copies (plus taste-skill, design, slides, banner-design) in `~/Documents/skills` | Your choice, 12 Dec. Project-level so they load only in this repo |
 | D16 | Minimalist UI and Anthropic frontend-design (named in DESIGN_PLAN.md) are not used. taste-skill is not installed in the project | Minimalist UI was not supplied; taste-skill targets marketing sites (photos, shaders, one section per screen) and adds a Stop hook. DESIGN_PLAN's own rules already carry what we wanted from Minimalist UI |
 | D17 | Opus writes a brief per step in `docs/steps/`; Sonnet builds from it; briefs written in batches just before use | Your model plan; batches avoid stale briefs |
@@ -547,6 +554,8 @@ Format: ID, decision, why. Update as we go.
 | D41 | Figures: SVG with no viewBox, x positions in percent, y in px, fixed height, non-scaling strokes; missed = 3px stroke plus two end caps, captured = 1.5px; newest interval at the top | Text stays 14px at 375px, no layout shift, misses readable in greyscale |
 | D42 | `binCounts`: bins are [left, right) and the last is closed; values outside the edges throw (callers build edges with `equalWidthEdges`) | Keeps "counts sum to input length" true and edge handling explicit |
 | D43 | Math in MDX via `<MathBlock>`/`<InlineMath>` (`katex.renderToString` on the server, `throwOnError`); no remark-math/rehype-katex. Links in prose are underlined ink, not Control blue | rehype-katex 7.0.1 pins katex ^0.16 (two copies); Turbopack needs serialisable plugin options; blue is reserved for controls |
+| D44 | Nav and footer link only to pages that exist (Lab now; Projects and About added by steps D2 and D1). Dev pages under `/dev` stay public with `noindex` and a robots `Disallow` until E2 removes or excludes them (D10); `/lab/placeholder` stays in the sitemap until B3 replaces it | Audit of 14 Dec 2026: `/projects` and `/about` returned 404 from every page |
+| D45 | No d3: `scaleLinear`, `niceTicks` and `binCounts` are hand-written in `lib/figures/` and tested (A8) | Three small pure functions; avoids a dependency. Was implicit in the A8 brief, logged after the 14 Dec audit |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -556,13 +565,15 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 
 **Recorded in A2.5 (13 Dec 2026):** Impeccable engine installed, v0.1.42 (`impeccable-darwin-arm64`, SHA-256 checked against the pinned manifest), stored in `~/.impeccable/`. `PRODUCT.md` written; no `.impeccable/` files in the repo.
 
-**Recorded in A4.1 (14 Dec 2026):** RNG (A4.1): sfc32 (PractRand), seeded a=0, b=seed, c=0, counter=1, 12 outputs discarded; next() = u32 / 2^32; nextInt by rejection; normal by Box-Muller (cosine branch, 2 uniforms per draw). Seed 12345 first output 235160590.
+**Recorded in A4.1 (14 Dec 2026):** see D28.
 
-**Recorded in A4.3 (14 Dec 2026):** Normal (A4.3): erfc by series (|x| < 1.5, 25 terms) and continued fraction (50 terms) as in CPython 3.2-3.12; Phi(x) = erfc(-x/sqrt 2)/2; quantile by Wichura AS241 PPND16, no refinement (D29).
+**Recorded in A4.3 (14 Dec 2026):** see D29.
 
-**Recorded in A4.4 (14 Dec 2026):** t (A4.4): ln Γ by Lanczos g=7 n=9; I_x(a,b) by continued fraction (A&S 26.5.8) with modified Lentz, EPS 1e-15; tCdf from P(T > t) = I_x(df/2, 1/2)/2; tQuantile by doubling bracket and bisection to adjacent doubles (D30).
+**Recorded in A4.4 (14 Dec 2026):** see D30.
 
 **Recorded in A5 (14 Dec 2026):** `@phosphor-icons/react` 2.1.10 (exact).
+
+**Recorded in A6 (14 Dec 2026):** A6: /lab/<unknown> shows the not-found UI with noindex; HTTP 404 under `next dev`, 200 under `next start` (production build), as D37 allows.
 
 **Recorded in A9 (14 Dec 2026):** katex 0.19.1, @next/mdx 16.5.1, @mdx-js/loader 3.1.1, @mdx-js/react 3.1.1, @types/mdx 2.0.14 (all exact). Math in MDX via components, no remark-math/rehype-katex.
 
@@ -575,7 +586,7 @@ Answers needed before the step shown. Recommendation first.
 | # | Question | Needed by | My recommendation |
 |---|---|---|---|
 | Q1 | ~~Where do the skills come from?~~ Answered: four GitHub repos, installed in A0. | | |
-| Q2 | Vercel setup: you click through the dashboard while I give the steps, or I drive it? The Vercel connector is not connected in this app right now, so "I drive it" would need it reconnected. | A2 | You click once (sign in with GitHub, Import the repo), so you learn where settings live. I then check the live URL in the browser. |
+| Q2 | ~~Vercel setup: you click through, or I drive it?~~ Answered: you clicked through (D22, A2). | | |
 | Q3 | ~~Use shadcn/ui, or hand-build three controls?~~ Adopted: hand-build (D26). | | |
 | Q4 | ~~Papers: stub page in v1, or later?~~ Adopted: later; no Papers nav item until it exists (D34). | | |
 | Q5 | ~~Who writes the `lib/stats` code?~~ Adopted under autopilot: (b), Sonnet writes it against Opus's tests, Opus reviews (D24). You can switch back to (a) or (c) any time. | | |
@@ -583,11 +594,9 @@ Answers needed before the step shown. Recommendation first.
 | Q7 | Default for population size: infinite (draw from the distribution) or a finite default such as N=1,000? | B2 | Infinite default; one click to switch to finite. |
 | Q8 | Is confidence level typed freely (e.g. 92.5%) or only 80/90/95/99? | B3 | Four presets in v1. |
 | Q9 | ~~Phone layout of the controls strip?~~ Adopted: collapsible "Assumptions" panel (D26). | | |
-| Q10 | Name, resume PDF, bio text, project blurbs: when do you provide them? | D1 | Placeholders until then; launch is blocked on them (E2 check). |
+| Q10 | ~~Name, resume, bio, blurbs: when?~~ Merged into Q15. | | |
 | Q11 | Domain name (affects metadata and sitemap base URL) | E2 | Use the `vercel.app` URL until decided; the base URL is one config value. |
 | Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
 | Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
-| Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? | A2 | `main` per step through phase A (nothing is public yet). A branch per tool from phase B, so you review the preview URL before it goes live. |
+| Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? Phase A answered: `main` per step (D22). Phase B onward: still open. | B1 | A branch per tool from phase B, so you review the preview URL before it goes live; under `/auto` the reviewer agent can stand in for that review if you prefer speed. |
 | Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
-
-**Recorded in A6 (14 Dec 2026):** A6: /lab/<unknown> shows the not-found UI with noindex; HTTP 404 under `next dev`, 200 under `next start` (production build), as D37 allows.

@@ -1,6 +1,6 @@
 # Workflow rules for the project commands
 
-The user types only `/go`, `/go-opus`, `/fix <feedback>`, `/done` and `/next`. They never type a step ID. Every command follows this file.
+The user types only `/go`, `/go-opus`, `/fix <feedback>`, `/done`, `/next` and `/auto`. They never type a step ID. Every command follows this file. Which model does which job: `PROJECT.md` section 5 (the single source).
 
 ## The status file
 
@@ -62,12 +62,12 @@ Each command first prints `Model: <model you are running as>`. Then:
 
 ## Briefing (`/go-opus` when the next step has no brief)
 
-Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE.md`, to the standard in `PROJECT.md` section 0 rule 7: Sonnet must not have to make any decision. First read the current code and installed versions so briefs match reality. Ask any open `PROJECT.md` section 8 question the batch needs; if unanswered, stop before writing the briefs that depend on it. Briefing changes no site code and leaves `state: none`. Report the briefs written, then: "Type `/go` (or `/go-opus`) to start <first step ID>." The new briefs are committed with the first step of the batch.
+Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE.md`, to the standard in `PROJECT.md` section 0 rule 7: Sonnet must not have to make any decision. First read the current code and installed versions so briefs match reality. Ask any open `PROJECT.md` section 8 question the batch needs; if unanswered, stop before writing the briefs that depend on it. Briefing changes no site code and leaves `state: none`. Report the briefs written, then: "Type `/go` (or `/go-opus`) to start <first step ID>." The new briefs (and any section 7 decision rows they add) are committed on their own, by name, with message `Briefs batch <N> (<first>-<last>)`, and pushed.
 
 ## Feedback (`/fix`, `/go-opus <feedback>`)
 
 - `/fix` needs `state` `built` or `checks-failed` and `executor: Sonnet`. For an Opus step say "Type `/go-opus <your feedback>`." For `state: none` say "No step is waiting for feedback. Type `/next`."
-- In scope (inside the brief's files, no change to DESIGN_PLAN.md, PROJECT.md decisions or section 4 statistics): make the change, add a line to the brief's `## Change log` (date, the user's words, what changed), re-run all checks, update the status file, report as above with a first line **Feedback applied:**.
+- In scope (inside the brief's files, no change to DESIGN_PLAN.md, PROJECT.md decisions or section 4 statistics): make the change, add a line to the brief's `## Change log` (date, the feedback in the user's or reviewer's words, what changed), re-run all checks, update the status file, report as above with a first line **Feedback applied:**.
 - Out of scope: change nothing, explain in two lines, and say "This changes the plan. Type `/go-opus <your feedback>`."
 - `/go-opus <feedback>` on a built Sonnet step: update the brief (and later briefs if affected), log the decision in `PROJECT.md` section 7, then say "Type `/fix apply the updated brief`."
 
@@ -75,7 +75,7 @@ Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE
 
 1. Needs `state: built`. Otherwise: `checks-failed` → "Checks are failing. `/fix` or `/go-opus` first."; `waiting-for-input` → repeat what the step is waiting for; `none` → "Nothing to approve. Type `/next`."
 2. Re-run the brief's command checks (not browser or user checks). Any failure: stop, set `checks-failed`.
-3. Every file in `git status --short` must be in the brief's file list, `docs/steps/` or `PROJECT.md`. Anything else: stop and list it.
+3. Every file in `git status --short` must be in the brief's file list, `docs/steps/` or `PROJECT.md`. Anything else: stop and list it. (`/done` always edits `PROJECT.md` and `docs/steps/STATUS.md`, even when a brief's "Must not touch" names them; that line binds the builder, not approval.)
 4. Tick the step in `PROJECT.md` section 2. Write the brief's "Record" values into section 7 "Recorded values".
 5. Set the status file to `step: none`, `state: none`, `executor: -`, with a note naming the approved step.
 6. Stage those files by name (never `git add -A` or `git add .`), commit with the brief's commit message, push to `origin`.
@@ -86,7 +86,7 @@ Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE
 
 `/auto` runs the loop above without the user typing between steps (D24, D25). The full loop, model routing and stop conditions are in `.claude/skills/auto/SKILL.md`. In short:
 
-- Every action runs in a subagent on the cheapest safe model: Opus for briefs, diagnosis and MATH review; Sonnet for builds, non-MATH review and approval. The supervisor writes and reads no site code.
+- Every action runs in a subagent on the model `PROJECT.md` section 5 names for that job. The supervisor writes and reads no site code.
 - A step is never approved on the builder's word. The `step-reviewer` agent re-runs the checks and returns `VERDICT: PASS` or `FAIL`. Only `PASS` leads to Approving.
 - Failures are fixed, not handed to the user: one fix by the builder's model, then one Opus diagnosis that may also correct a brief when a check contradicts the plan or a measured fact (logged in `PROJECT.md` section 7). Only then does the loop stop.
 - Under autopilot, Briefing does not stop on an open section 8 question that has a recommendation: it adopts the recommendation and logs it. Steps marked MATH: Opus writes the complete test file into the brief from section 4, Sonnet implements, Opus reviews (D24).

@@ -2,6 +2,8 @@
 
 Goal: launch two tools plus a minimal About page by the weekend, then add tools, papers and projects without restructuring.
 
+> **Status, 14 Dec 2026.** This is the original architecture brief. Where it differs from what is built, `PROJECT.md` section 7 wins, in particular: no shadcn/ui, controls hand-built on native elements (D26, D39); no d3, scales, ticks and bins hand-written and tested in `lib/figures/` (D45); tests sit next to their code as `*.test.ts`, not in `lib/stats/tests/`; Papers (route and folder) is later, not v1 (D34); day targets dropped (D9); math is written by Sonnet against tests Opus writes from reference values, and reviewed by Opus (D24). Folders added since: `lib/controls/`, `lib/content/`, `lib/hooks/`, `lib/design/`, `lib/figures/`, `lib/site.ts`, `mdx-components.tsx`, `scripts/` (D10).
+
 ## Principles
 
 1. Static first. No backend, no database, no accounts in v1. Every page is pre-rendered, so hosting is cheap and the site is fast.

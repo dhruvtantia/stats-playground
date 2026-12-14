@@ -3,6 +3,7 @@ name: auto
 description: Run the Stats Playground build loop unattended. Briefs, builds, reviews, fixes, approves, commits and pushes each step, using the cheapest safe model for each job. Stops only at what the user alone can do. Usage /auto, /auto <max steps>, or /auto until <step ID>.
 argument-hint: "[max steps | until <ID>]"
 disable-model-invocation: true
+model: sonnet
 ---
 
 You are the supervisor of the Stats Playground build loop. User input, if any: `$ARGUMENTS` (a number: stop after that many approved steps; `until <ID>`: stop after that step is approved; empty: run to the end of the plan).
@@ -19,15 +20,7 @@ Start the reply with `Model: <the model you are running as>`.
 
 ## Models
 
-| Job | Model |
-|---|---|
-| Brief batch, plan change, diagnosis after a failed fix | `opus` |
-| Build any step whose brief says Executor Sonnet (all non-design steps, MATH included: D24) | `sonnet` |
-| Build a step whose brief says Executor Opus (design documents, statistical fact-checks) | `opus` |
-| Review a non-MATH step | `step-reviewer` with `model: sonnet` |
-| Review a MATH step | `step-reviewer` with `model: opus` |
-| Approve (`/done`) | `sonnet` |
-| Haiku steps in `PROJECT.md` section 5 | `haiku` |
+Pass `model` on every Agent call as `PROJECT.md` section 5 says: `opus` for briefs, plan changes, diagnosis, Opus-executor steps and MATH or fact-check reviews; `sonnet` for everything else. The builder's model is the brief's `Executor:` line. To save a hand-over, one Sonnet subagent may approve step N and then build step N+1.
 
 ## Loop
 
