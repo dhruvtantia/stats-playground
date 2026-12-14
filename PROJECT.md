@@ -56,7 +56,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
 - [x] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
 - [x] **A4.2** `lib/stats/descriptive.ts`: mean, variance, sd. MATH `S`
-- [ ] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
+- [x] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
 - [ ] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `O`
 - [ ] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
 - [ ] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
@@ -557,6 +557,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in A2.5 (13 Dec 2026):** Impeccable engine installed, v0.1.42 (`impeccable-darwin-arm64`, SHA-256 checked against the pinned manifest), stored in `~/.impeccable/`. `PRODUCT.md` written; no `.impeccable/` files in the repo.
 
 **Recorded in A4.1 (14 Dec 2026):** RNG (A4.1): sfc32 (PractRand), seeded a=0, b=seed, c=0, counter=1, 12 outputs discarded; next() = u32 / 2^32; nextInt by rejection; normal by Box-Muller (cosine branch, 2 uniforms per draw). Seed 12345 first output 235160590.
+
+**Recorded in A4.3 (14 Dec 2026):** Normal (A4.3): erfc by series (|x| < 1.5, 25 terms) and continued fraction (50 terms) as in CPython 3.2-3.12; Phi(x) = erfc(-x/sqrt 2)/2; quantile by Wichura AS241 PPND16, no refinement (D29).
 
 ---
 
