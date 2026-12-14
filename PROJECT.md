@@ -59,7 +59,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
 - [x] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `O`
 - [x] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
-- [ ] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
+- [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
 - [ ] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
 - [ ] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
 - [ ] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
