@@ -1,8 +1,9 @@
 import Link from 'next/link'
 
-// Only routes that exist. D2 adds Projects and D1 adds About when their pages ship (D44).
+// Only routes that exist (D44). Step D2 adds Projects between Lab and About when its page ships.
 export const siteLinks = [
   { href: '/lab', label: 'Lab' },
+  { href: '/about', label: 'About' },
 ] as const
 
 export function SiteNav() {

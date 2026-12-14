@@ -52,10 +52,11 @@ describe('sitemap and robots', () => {
     expect(SITE_URL).toBe('https://stats-playground-woad.vercel.app')
   })
 
-  it('sitemap lists home, the lab and every tool, once each, on SITE_URL, and no /dev pages', () => {
+  it('sitemap lists home, the lab, every tool and every content page, once each, on SITE_URL, and no /dev pages', () => {
     const urls = sitemap().map((e) => e.url)
     expect(urls).toContain(`${SITE_URL}/`)
     expect(urls).toContain(`${SITE_URL}/lab`)
+    expect(urls).toContain(`${SITE_URL}/about`)
     for (const t of tools) expect(urls).toContain(`${SITE_URL}/lab/${t.slug}`)
     expect(urls.every((u) => u.startsWith(SITE_URL))).toBe(true)
     expect(urls.some((u) => u.includes('/dev'))).toBe(false)

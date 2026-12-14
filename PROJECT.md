@@ -84,7 +84,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **C6** Review pass, phone and keyboard check, deploy `S`
 
 ### Phase D: About and Projects
-- [ ] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
+- [x] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
 - [ ] **D2** `content/projects.ts` and `/projects` `S`
 
 ### Phase E: launch
