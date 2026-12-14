@@ -12,7 +12,12 @@ export type HistogramProps = {
   xLabel?: string
   curveLabel?: string
   showYAxis?: boolean
+  /** Denominator for density mode; default the sum of counts. Pass the full count when some values lie beyond the edges. */
+  total?: number
 }
+
+/** SVG coordinates rounded to 0.01, so server and browser render identical attributes (no hydration mismatch). */
+const px = (v: number) => v.toFixed(2)
 
 const TOP = 16
 const BOTTOM = 44
@@ -28,6 +33,7 @@ export function Histogram({
   xLabel,
   curveLabel,
   showYAxis = false,
+  total: totalProp,
 }: HistogramProps) {
   if (counts.length !== edges.length - 1) {
     throw new Error(`Histogram: counts has ${counts.length} entries, expected ${edges.length - 1}`)
@@ -37,7 +43,7 @@ export function Histogram({
   }
   const mode = normalize ?? (density ? 'density' : 'count')
   const H = TOP + height + BOTTOM
-  const total = counts.reduce((a, b) => a + b, 0)
+  const total = totalProp ?? counts.reduce((a, b) => a + b, 0)
   const heights = counts.map((c, i) =>
     mode === 'count' ? c : total === 0 ? 0 : c / (total * (edges[i + 1] - edges[i])),
   )
@@ -72,8 +78,8 @@ export function Histogram({
             data-bin={i}
             x={pct(x(edges[i]))}
             width={pct(x(edges[i + 1]) - x(edges[i]))}
-            y={y(h)}
-            height={y(0) - y(h)}
+            y={px(y(h))}
+            height={px(y(0) - y(h))}
             className="fill-graphite/25 stroke-surface"
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
@@ -91,7 +97,7 @@ export function Histogram({
           >
             <path
               data-testid="density-curve"
-              d={density.xs.map((xv, i) => `${i === 0 ? 'M' : 'L'} ${x(xv)} ${y(density.ys[i])}`).join(' ')}
+              d={density.xs.map((xv, i) => `${i === 0 ? 'M' : 'L'} ${px(x(xv))} ${px(y(density.ys[i]))}`).join(' ')}
               fill="none"
               className="stroke-ink"
               strokeWidth={2}
@@ -103,7 +109,7 @@ export function Histogram({
           <text
             x={pct(x(density.xs[peakIndex]))}
             dx={8}
-            y={y(density.ys[peakIndex])}
+            y={px(y(density.ys[peakIndex]))}
             className="fill-ink font-sans text-small"
           >
             {curveLabel}

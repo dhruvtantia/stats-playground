@@ -34,6 +34,15 @@ export const tools: readonly ToolEntry[] = [
     date: '2026-12-14',
     load: () => import('./confidence-intervals'),
   },
+  {
+    slug: 'central-limit-theorem',
+    title: 'When does the mean of a sample look normal?',
+    summary: 'Draw many samples from a population you choose, plot their means, and compare that histogram with the normal curve the central limit theorem predicts.',
+    category: 'distributions',
+    status: 'live',
+    date: '2026-12-14',
+    load: () => import('./central-limit-theorem'),
+  },
 ]
 
 export function getTool(slug: string): ToolEntry | undefined {

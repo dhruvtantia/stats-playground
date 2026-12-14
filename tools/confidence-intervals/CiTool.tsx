@@ -1,7 +1,8 @@
 'use client'
 
-import { useId, useReducer, type ReactNode } from 'react'
+import { useReducer, type ReactNode } from 'react'
 import { ShuffleIcon } from '@phosphor-icons/react'
+import { Checkbox } from '@/components/controls/Checkbox'
 import { NumberField } from '@/components/controls/NumberField'
 import { PlaybackBar } from '@/components/controls/PlaybackBar'
 import { Segmented } from '@/components/controls/Segmented'
@@ -47,34 +48,8 @@ const SAMPLING_OPTIONS = [
   { value: 'with', label: 'With replacement' },
 ] as const
 
-const CHECK = 'inline-flex min-h-11 cursor-pointer items-center gap-2 text-ui has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50'
 const SECONDARY =
   'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink'
-
-function Checkbox(props: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; reason?: string }) {
-  const reasonId = useId()
-  const showReason = props.disabled && !!props.reason
-  return (
-    <div className="flex flex-col">
-      <label className={CHECK}>
-        <input
-          type="checkbox"
-          checked={props.checked}
-          disabled={props.disabled}
-          aria-describedby={showReason ? reasonId : undefined}
-          onChange={(e) => props.onChange(e.currentTarget.checked)}
-          className="size-5 accent-control"
-        />
-        {props.label}
-      </label>
-      {showReason ? (
-        <p id={reasonId} className="text-small text-graphite">
-          {props.reason}
-        </p>
-      ) : null}
-    </div>
-  )
-}
 
 export function CiTool({ title, summary, explainer }: { title: string; summary: string; explainer: ReactNode }) {
   const [state, dispatch] = useReducer(ciReducer, undefined, () => createInitialState())
