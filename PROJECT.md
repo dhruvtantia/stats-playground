@@ -61,7 +61,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
 - [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
 - [x] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
-- [ ] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
+- [x] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
 - [ ] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
 - [ ] **A8** Figure components: `Axis`, `IntervalStack`, `Histogram` (with pure scale and bin functions tested) `S`
 - [ ] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
@@ -587,3 +587,5 @@ Answers needed before the step shown. Recommendation first.
 | Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
 | Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? | A2 | `main` per step through phase A (nothing is public yet). A branch per tool from phase B, so you review the preview URL before it goes live. |
 | Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
+
+**Recorded in A6 (14 Dec 2026):** A6: /lab/<unknown> shows the not-found UI with noindex; HTTP 404 under `next dev`, 200 under `next start` (production build), as D37 allows.
