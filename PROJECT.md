@@ -52,7 +52,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A1** Repo and tooling: Node 26, Next.js 16, TypeScript, lint, Vitest, scripts, GitHub Actions check `S`
 - [x] **A2** Empty Vercel deploy from GitHub `S`
 - [x] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
-- [ ] **A3** Design tokens, fonts, token specimen page, contrast test `S`
+- [x] **A3** Design tokens, fonts, token specimen page, contrast test `S`
 - [ ] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
 - [ ] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
 - [ ] **A4.2** `lib/stats/descriptive.ts`: mean, variance, sd. MATH `S`
