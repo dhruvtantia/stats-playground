@@ -60,7 +60,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A4.4** `lib/stats/distributions.ts` part 2: Student t cdf and quantile. MATH `O`
 - [x] **A4.5** `lib/stats/sampling.ts`: with/without replacement, finite population, FPC. MATH `O`
 - [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
-- [ ] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
+- [x] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
 - [ ] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
 - [ ] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
 - [ ] **A8** Figure components: `Axis`, `IntervalStack`, `Histogram` (with pure scale and bin functions tested) `S`
@@ -561,6 +561,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in A4.3 (14 Dec 2026):** Normal (A4.3): erfc by series (|x| < 1.5, 25 terms) and continued fraction (50 terms) as in CPython 3.2-3.12; Phi(x) = erfc(-x/sqrt 2)/2; quantile by Wichura AS241 PPND16, no refinement (D29).
 
 **Recorded in A4.4 (14 Dec 2026):** t (A4.4): ln Γ by Lanczos g=7 n=9; I_x(a,b) by continued fraction (A&S 26.5.8) with modified Lentz, EPS 1e-15; tCdf from P(T > t) = I_x(df/2, 1/2)/2; tQuantile by doubling bracket and bisection to adjacent doubles (D30).
+
+**Recorded in A5 (14 Dec 2026):** `@phosphor-icons/react` 2.1.10 (exact).
 
 ---
 

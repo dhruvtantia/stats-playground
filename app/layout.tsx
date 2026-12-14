@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { IBM_Plex_Sans, Newsreader } from 'next/font/google'
 import './globals.css'
+import { SiteNav } from '@/components/layout/SiteNav'
+import { Footer } from '@/components/layout/Footer'
 
 const newsreader = Newsreader({
   subsets: ['latin'],
@@ -24,7 +26,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${newsreader.variable} ${plexSans.variable}`}>
-      <body className="bg-paper text-ink font-sans antialiased">{children}</body>
+      <body className="flex min-h-dvh flex-col bg-paper text-ink font-sans antialiased">
+        <SiteNav />
+        <div className="flex-1">{children}</div>
+        <Footer />
+      </body>
     </html>
   )
 }
