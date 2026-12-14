@@ -64,7 +64,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
 - [x] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
 - [x] **A8** Figure components: `Axis`, `IntervalStack`, `Histogram` (with pure scale and bin functions tested) `S`
-- [ ] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
+- [x] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
 
 ### Phase B: confidence interval tool
 - [ ] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `O`
@@ -563,6 +563,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in A4.4 (14 Dec 2026):** t (A4.4): ln Γ by Lanczos g=7 n=9; I_x(a,b) by continued fraction (A&S 26.5.8) with modified Lentz, EPS 1e-15; tCdf from P(T > t) = I_x(df/2, 1/2)/2; tQuantile by doubling bracket and bisection to adjacent doubles (D30).
 
 **Recorded in A5 (14 Dec 2026):** `@phosphor-icons/react` 2.1.10 (exact).
+
+**Recorded in A9 (14 Dec 2026):** katex 0.19.1, @next/mdx 16.5.1, @mdx-js/loader 3.1.1, @mdx-js/react 3.1.1, @types/mdx 2.0.14 (all exact). Math in MDX via components, no remark-math/rehype-katex.
 
 ---
 

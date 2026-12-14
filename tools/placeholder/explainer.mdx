@@ -1,0 +1,20 @@
+## What you are seeing
+
+This explainer is a placeholder. It shows how a tool's explanation is written: plain paragraphs, callouts that name a common misreading next to the correct reading, and math rendered on the server. The confidence interval tool replaces it in step B4.
+
+<CalloutPair>
+  <Callout kind="misreading">There is a 95% probability that the true mean is in this interval.</Callout>
+  <Callout kind="correct">95% of intervals built this way capture the true mean. This one either does or does not.</Callout>
+</CalloutPair>
+
+## The math
+
+With the population standard deviation <InlineMath tex="\sigma" /> known, the interval for the mean of a sample of size <InlineMath tex="n" /> is
+
+<MathBlock tex="\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}" />
+
+## Try this
+
+- Raise the sample size and watch the intervals get narrower.
+- Switch the confidence level from 95% to 99% and compare the widths.
+- Add 1,000 samples and compare the observed share with the promised 95%.
