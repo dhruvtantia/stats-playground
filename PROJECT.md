@@ -51,7 +51,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A0** Design skills, project commands, `CLAUDE.md`, batch 1 briefs (no site code). `O`
 - [x] **A1** Repo and tooling: Node 26, Next.js 16, TypeScript, lint, Vitest, scripts, GitHub Actions check `S`
 - [x] **A2** Empty Vercel deploy from GitHub `S`
-- [ ] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
+- [x] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
 - [ ] **A3** Design tokens, fonts, token specimen page, contrast test `S`
 - [ ] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
 - [ ] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
@@ -533,6 +533,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 
 **Recorded in A2 (12 Dec 2026):** production URL https://stats-playground-woad.vercel.app; preview URL seen (for `check/preview`, behind Vercel sign-in) https://stats-playground-kgthx3rgs-tantiadhruv02-9902s-projects.vercel.app; Vercel runtime Node.js 26.x (from `engines.node`, not checked in the dashboard).
 
+**Recorded in A2.5 (13 Dec 2026):** Impeccable engine installed, v0.1.42 (`impeccable-darwin-arm64`, SHA-256 checked against the pinned manifest), stored in `~/.impeccable/`. `PRODUCT.md` written; no `.impeccable/` files in the repo.
+
 ---
 
 ## 8. Open questions for you
@@ -553,6 +555,6 @@ Answers needed before the step shown. Recommendation first.
 | Q10 | Name, resume PDF, bio text, project blurbs: when do you provide them? | D1 | Placeholders until then; launch is blocked on them (E2 check). |
 | Q11 | Domain name (affects metadata and sitemap base URL) | E2 | Use the `vercel.app` URL until decided; the base URL is one config value. |
 | Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
-| Q13 | OK to let Impeccable download its engine binary (23.8 MB, `impeccable-darwin-arm64` v0.1.42 from github.com/pbakaus/impeccable releases, SHA-256 checked against the file shipped in the skill)? | A2.5 | Yes. Without it, `shape`, `critique` and `audit` run in a reduced fallback mode and screenshots are not available. |
+| Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
 | Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? | A2 | `main` per step through phase A (nothing is public yet). A branch per tool from phase B, so you review the preview URL before it goes live. |
 | Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
