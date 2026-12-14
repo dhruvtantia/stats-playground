@@ -537,6 +537,16 @@ Format: ID, decision, why. Update as we go.
 | D31 | Section 4.2.4 "z with s" coverage values use the unrounded z = 1.959963984540054; the printed 1.959964 is a display rounding | Checked with R: the rounded z gives values about 2e-9 off, failing the 1e-8 tests |
 | D32 | Sampling without replacement: Floyd's algorithm, O(n) with a Set. `makePopulation(draw, N, seed)` takes a caller-supplied draw function | Meets D6; leaves distribution choices to B1 and C1 |
 | D33 | `meanInterval` API: `level` a fraction in (0,1); `method` 'z' (sigma), 't' or 'z-with-s' (s); `N` defaults to Infinity, `replace` false, `fpc` true (false demonstrates the error); FPC form per D4; invalid input throws RangeError | Fixes the API before B1 and B3; `fpc: false` needed for the 4.2.4 FPC-off tests |
+| D34 | Q4 adopted: no Papers nav item until Papers exists. Nav is site name, Lab, Projects, About; About added because PRODUCT.md's hiring readers look for About and the resume | A link to an empty page looks unfinished (Q4 recommendation, under D25) |
+| D35 | SiteNav and Footer are server components with no `usePathname`/`aria-current`; footer reads "Made by [PLACEHOLDER]." | Avoids a client path hook in the root layout under cacheComponents; maker's name not supplied (Q10). Revisit in E2 |
+| D36 | ToolLayout adds no headings to its lower slots (prose, callouts, math, try-this); the content brings its own. Assumptions row collapses below 768px only (`md`) | Explainer MDX has its own headings; stops duplicate headings |
+| D37 | Registry entries load tools lazily (`load: () => import('./<slug>')`); `/lab/[slug]` uses `generateStaticParams` plus `notFound()` with no `dynamicParams`; unknown slugs may return status 200 with noindex | cacheComponents forbids `dynamicParams` and streams the shell first (Next docs); lazy loading keeps the registry importable in Vitest |
+| D38 | `lib/site.ts` `SITE_URL = https://stats-playground-woad.vercel.app` drives sitemap and robots; robots disallows `/dev/` | Q11 default until a domain is chosen |
+| D39 | Controls use native elements: range input, radio fieldset, `type="text" inputMode="numeric"`; `NumberField` validation in tested `lib/controls/parseInteger.ts`; invalid entry shows text plus icon and never calls onChange | Native keyboard behaviour and accessibility; `type="number"` accepts `e`, `.` and wheel changes |
+| D40 | `usePlayback`: one rAF loop driven by a pure tested reducer, ticks capped at 100 ms, optional step limit; reduced motion makes Play jump to the limit (or one second of steps when there is no limit); `reducedMotion` override for the dev page | PROJECT A7 asks for a tested reducer; built-in browser cannot emulate the OS reduced-motion setting |
+| D41 | Figures: SVG with no viewBox, x positions in percent, y in px, fixed height, non-scaling strokes; missed = 3px stroke plus two end caps, captured = 1.5px; newest interval at the top | Text stays 14px at 375px, no layout shift, misses readable in greyscale |
+| D42 | `binCounts`: bins are [left, right) and the last is closed; values outside the edges throw (callers build edges with `equalWidthEdges`) | Keeps "counts sum to input length" true and edge handling explicit |
+| D43 | Math in MDX via `<MathBlock>`/`<InlineMath>` (`katex.renderToString` on the server, `throwOnError`); no remark-math/rehype-katex. Links in prose are underlined ink, not Control blue | rehype-katex 7.0.1 pins katex ^0.16 (two copies); Turbopack needs serialisable plugin options; blue is reserved for controls |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -559,7 +569,7 @@ Answers needed before the step shown. Recommendation first.
 | Q1 | ~~Where do the skills come from?~~ Answered: four GitHub repos, installed in A0. | | |
 | Q2 | Vercel setup: you click through the dashboard while I give the steps, or I drive it? The Vercel connector is not connected in this app right now, so "I drive it" would need it reconnected. | A2 | You click once (sign in with GitHub, Import the repo), so you learn where settings live. I then check the live URL in the browser. |
 | Q3 | ~~Use shadcn/ui, or hand-build three controls?~~ Adopted: hand-build (D26). | | |
-| Q4 | Papers: stub page in v1, or later? | D2 | Later. A nav link to an empty page looks unfinished. Remove the "Papers" nav item until it exists. |
+| Q4 | ~~Papers: stub page in v1, or later?~~ Adopted: later; no Papers nav item until it exists (D34). | | |
 | Q5 | ~~Who writes the `lib/stats` code?~~ Adopted under autopilot: (b), Sonnet writes it against Opus's tests, Opus reviews (D24). You can switch back to (a) or (c) any time. | | |
 | Q6 | CLT sources for v1: uniform, exponential, Bernoulli, lognormal. Add bimodal and/or Cauchy (the failure case)? | C1 | Add Cauchy as a clearly labelled "when it fails" source later, not v1. Bimodal if you want a prettier picture. |
 | Q7 | Default for population size: infinite (draw from the distribution) or a finite default such as N=1,000? | B2 | Infinite default; one click to switch to finite. |
