@@ -50,7 +50,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 ### Phase A: scaffolding
 - [x] **A0** Design skills, project commands, `CLAUDE.md`, batch 1 briefs (no site code). `O`
 - [x] **A1** Repo and tooling: Node 26, Next.js 16, TypeScript, lint, Vitest, scripts, GitHub Actions check `S`
-- [ ] **A2** Empty Vercel deploy from GitHub `S`
+- [x] **A2** Empty Vercel deploy from GitHub `S`
 - [ ] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
 - [ ] **A3** Design tokens, fonts, token specimen page, contrast test `S`
 - [ ] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
@@ -530,6 +530,8 @@ Format: ID, decision, why. Update as we go.
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
 **Recorded in A1 (12 Dec 2026):** Node v26.15.0 (`.nvmrc` 26, `engines.node` 26.x); next 16.5.1; react 19.3.1; typescript 5.9.3; tailwindcss 4.3.3 (via @tailwindcss/turbopack 4.3.3); eslint 10.17.0; vitest 5.1.2; @types/node ^26.6.12. Scaffold command: `npx --yes create-next-app@16.5.1 "$SCRATCH/app" --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --disable-git --yes`.
+
+**Recorded in A2 (12 Dec 2026):** production URL https://stats-playground-woad.vercel.app; preview URL seen (for `check/preview`, behind Vercel sign-in) https://stats-playground-kgthx3rgs-tantiadhruv02-9902s-projects.vercel.app; Vercel runtime Node.js 26.x (from `engines.node`, not checked in the dashboard).
 
 ---
 
