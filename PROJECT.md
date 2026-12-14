@@ -85,7 +85,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase D: About and Projects
 - [x] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
-- [ ] **D2** `content/projects.ts` and `/projects` `S`
+- [x] **D2** `content/projects.ts` and `/projects` `S`
 
 ### Phase E: launch
 - [ ] **E1** Home page: live autoplaying figure plus tool index `S`

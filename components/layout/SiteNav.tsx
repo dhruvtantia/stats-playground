@@ -1,8 +1,9 @@
 import Link from 'next/link'
 
-// Only routes that exist (D44). Step D2 adds Projects between Lab and About when its page ships.
+// Only routes that exist (D44). Order: Lab, Projects, About (D34).
 export const siteLinks = [
   { href: '/lab', label: 'Lab' },
+  { href: '/projects', label: 'Projects' },
   { href: '/about', label: 'About' },
 ] as const
 
