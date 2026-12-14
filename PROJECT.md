@@ -78,7 +78,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Phase C: CLT tool
 - [x] **C1** Source distributions: uniform, exponential, Bernoulli, lognormal, with theory moments and tests. MATH `S`
 - [x] **C2** Sampling-distribution simulation, exact enumeration tests, "how normal" measure (KS distance). MATH `S`
-- [ ] **C3** `model.ts` for the CLT tool, with tests `S`
+- [x] **C3** `model.ts` for the CLT tool, with tests `S`
 - [ ] **C4** Tool UI: source histogram, sample-mean histogram with normal overlay, readouts `S`
 - [ ] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
 - [ ] **C6** Review pass, phone and keyboard check, deploy `S`
