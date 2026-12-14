@@ -109,6 +109,7 @@ export function Histogram({
           <text
             x={pct(x(density.xs[peakIndex]))}
             dx={8}
+            dy={-8}
             y={px(y(density.ys[peakIndex]))}
             className="fill-ink font-sans text-small"
           >

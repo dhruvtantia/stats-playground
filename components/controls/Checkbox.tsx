@@ -21,6 +21,7 @@ export function Checkbox(props: CheckboxProps) {
       <label className={CHECK}>
         <input
           type="checkbox"
+          name={props.label.toLowerCase().replace(/\W+/g, '-')}
           checked={props.checked}
           disabled={props.disabled}
           aria-describedby={showReason ? reasonId : undefined}

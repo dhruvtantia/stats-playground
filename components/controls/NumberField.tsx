@@ -55,6 +55,7 @@ export function NumberField({ label, value, min, max, step = 1, onChange, descri
       </label>
       <input
         id={id}
+        name={label.toLowerCase().replace(/\W+/g, '-')}
         type="text"
         inputMode="numeric"
         autoComplete="off"

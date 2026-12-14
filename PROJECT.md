@@ -81,7 +81,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **C3** `model.ts` for the CLT tool, with tests `S`
 - [x] **C4** Tool UI: source histogram, sample-mean histogram with normal overlay, readouts `S`
 - [x] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
-- [ ] **C6** Review pass, phone and keyboard check, deploy `S`
+- [x] **C6** Review pass, phone and keyboard check, deploy `S`
 
 ### Phase D: About and Projects
 - [ ] **D1** `content/about.ts` (typed, marked placeholders) and `/about` `S`
@@ -594,6 +594,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 
 **Recorded in B5 (14 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/confidence-intervals: performance [unverified] (pending, run by the user), accessibility [unverified] (pending, run by the user); phase-b preview built for caf4f4b (`Vercel – stats-playground` success: to be confirmed for the B5 head).
 
+**Recorded in C6 (14 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/central-limit-theorem: performance [unverified] (pending, run by the user), accessibility [unverified] (pending, run by the user); phase-c preview built for 9b5513b (`Vercel – stats-playground` status: see the C6 report).
+
 ---
 
 ## 8. Open questions for you
@@ -617,3 +619,5 @@ Answers needed before the step shown. Recommendation first.
 | Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
 | Q14 | ~~Commit straight to `main`, or a branch per phase with a Vercel preview?~~ Answered 14 Dec 2026: `main` for phase A (D22); a separate branch per phase from phase B (D46). | | |
 | Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
+| Q16 | Histogram bar fill contrast (C6 review finding F3): the bar fill is lighter than the 3:1 non-text contrast a reader may expect against the paper background. Keep the current fill, or darken it (a token change in `app/globals.css`)? | Before E2 | Decide after looking at the preview on a real phone. A token change affects both tools, so it needs your word. |
+| Q17 | Hover states (C6 review finding F4): controls have focus and active styles but no hover styles. Add a subtle hover state to buttons, segmented options and links, or keep the site hover-free? | Before E2 | Add a subtle hover (border or ink shift, no motion), as a small token step in phase E. |
