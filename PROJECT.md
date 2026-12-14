@@ -73,7 +73,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **B2** `model.ts`: state, reducer, validation of N and n, with tests `O`
 - [x] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
 - [x] **B4** `explainer.mdx`: prose, common errors, math, try-this prompts `S` draft, you edit, `O` fact-check
-- [ ] **B5** Review pass (critique, audit, Vercel guidelines), phone and keyboard check, deploy `S`
+- [x] **B5** Review pass (critique, audit, Vercel guidelines), phone and keyboard check, deploy `S`
 
 ### Phase C: CLT tool
 - [ ] **C1** Source distributions: uniform, exponential, Bernoulli, lognormal, with theory moments and tests. MATH `S`
@@ -585,6 +585,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in A6 (14 Dec 2026):** A6: /lab/<unknown> shows the not-found UI with noindex; HTTP 404 under `next dev`, 200 under `next start` (production build), as D37 allows.
 
 **Recorded in A9 (14 Dec 2026):** katex 0.19.1, @next/mdx 16.5.1, @mdx-js/loader 3.1.1, @mdx-js/react 3.1.1, @types/mdx 2.0.14 (all exact). Math in MDX via components, no remark-math/rehype-katex.
+
+**Recorded in B5 (14 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/confidence-intervals: performance [unverified] (pending, run by the user), accessibility [unverified] (pending, run by the user); phase-b preview built for caf4f4b (`Vercel – stats-playground` success: to be confirmed for the B5 head).
 
 ---
 

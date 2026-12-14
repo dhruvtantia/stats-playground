@@ -88,7 +88,7 @@ export function NumberField({ label, value, min, max, step = 1, onChange, descri
         </p>
       ) : null}
       {error ? (
-        <p id={errId} className="flex items-center gap-1 text-small text-missed-text">
+        <p id={errId} role="alert" className="flex items-center gap-1 text-small text-missed-text">
           <WarningCircleIcon weight="bold" aria-hidden="true" className="size-4 shrink-0" />
           {error}
         </p>
