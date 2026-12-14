@@ -81,3 +81,13 @@ Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE
 6. Stage those files by name (never `git add -A` or `git add .`), commit with the brief's commit message, push to `origin`.
    If the push is refused for a missing `workflow` token scope, tell the user to run `git push` in their own terminal and follow any browser sign-in. The commit is already made.
 7. Report the commit hash, files and push result; if `.github/workflows/check.yml` exists, link https://github.com/dhruvtantia/stats-playground/actions. Then work out the next action (above) and end with exactly one line: "Next: <ID> <title>. Type `/go`." or "... Type `/go-opus`."
+
+## Autopilot (`/auto`)
+
+`/auto` runs the loop above without the user typing between steps. It changes who types the commands, not the rules:
+
+- Every action runs in a subagent on the model the brief names. The supervisor writes no site code.
+- A step is never approved on the builder's word. The `step-reviewer` agent (`.claude/agents/step-reviewer.md`) re-runs the checks and returns `VERDICT: PASS` or `FAIL`. Only `PASS` leads to the Approving section; `/done` commits and pushes as usual.
+- A `FAIL` gets at most two fix attempts, then the loop stops.
+- The loop stops, and tells the user what to type, on: `waiting-for-input`; any need the brief did not decide (dependency, plan change, statistics choice, file outside the brief); open questions in `PROJECT.md` section 8; downloads, global installs and Impeccable's first run; a refused push or failing CI; a dirty tree that belongs to no step.
+- Checks only a human can make (how a page looks, Vercel dashboard values) are listed as `unverified` in the final report; they do not block approval.
