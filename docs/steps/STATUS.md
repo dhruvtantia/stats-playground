@@ -2,4 +2,4 @@ step: none
 state: none
 executor: -
 updated: 2026-12-14
-note: B5 approved; Lighthouse (check 7) unverified, pending the user
+note: briefs batch 5 (C1-C6) written; next C1 (Sonnet). B5 Lighthouse still unverified, pending the user
