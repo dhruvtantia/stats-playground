@@ -78,7 +78,7 @@ Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE
 3. Every file in `git status --short` must be in the brief's file list, `docs/steps/` or `PROJECT.md`. Anything else: stop and list it. (`/done` always edits `PROJECT.md` and `docs/steps/STATUS.md`, even when a brief's "Must not touch" names them; that line binds the builder, not approval.)
 4. Tick the step in `PROJECT.md` section 2. Write the brief's "Record" values into section 7 "Recorded values".
 5. Set the status file to `step: none`, `state: none`, `executor: -`, with a note naming the approved step.
-6. Stage those files by name (never `git add -A` or `git add .`), commit with the brief's commit message, push to `origin`.
+6. Stage those files by name (never `git add -A` or `git add .`), commit with the brief's commit message, push the current branch to `origin`. Phase A ran on `main`; from phase B each phase has its own branch (D46): never commit a phase B-E step on `main`, and never merge a phase branch into `main` without the user's word.
    If the push is refused for a missing `workflow` token scope, tell the user to run `git push` in their own terminal and follow any browser sign-in. The commit is already made.
 7. Report the commit hash, files and push result; if `.github/workflows/check.yml` exists, link https://github.com/dhruvtantia/stats-playground/actions. Then work out the next action (above) and end with exactly one line: "Next: <ID> <title>. Type `/go`." or "... Type `/go-opus`."
 

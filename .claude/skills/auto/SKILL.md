@@ -40,7 +40,11 @@ Repeat until a stop condition fires:
 | still failing after the Opus attempt | none | stop |
 | `waiting-for-input` | none | decide whether only the user can supply it (see stop conditions). If not, answer it from the plan documents, log the answer, and continue the step. |
 
-3. After approval, verify `git status --short` is empty and `git rev-parse HEAD origin/main` match. Count the step. Continue.
+3. After approval, verify `git status --short` is empty and `git rev-parse HEAD origin/<branch>` match. Count the step. Continue.
+
+## Branches (D46)
+
+Phase A ran on `main`. From phase B, before the first step of a phase (its briefs included), switch to the branch `phase-<letter>` (create it from `main` if missing, push with `-u`). Every brief, build and approval of that phase lands on that branch. CI checks in step 1 use `actions/runs?branch=<branch>&per_page=1`. When the phase's last step is approved, stop: report the branch and its Vercel preview URL (from the GitHub commit status or deployments API for the branch head; if it cannot be found, say "open the latest Preview deployment for `phase-<letter>` in the Vercel dashboard"), and wait. Merge into `main` only when the user says so.
 
 ## Decide, do not ask
 
@@ -55,6 +59,7 @@ The user asked not to be asked anything they are not the only one able to answer
 - Only the user can do it: a sign-in, a click in a dashboard, a secret or key, money, personal facts about the user (name, bio, résumé, projects: Q10), a domain (Q11), or a design taste call the plan leaves open with no recommendation.
 - A step still fails after the Opus attempt.
 - A push is refused, or CI still fails after one repair attempt.
+- The last step of a phase is approved on its branch (D46: the user reviews the preview, then says whether to merge).
 - A global install, or a download that is not an npm package.
 - The tree is dirty with files no step or brief accounts for.
 - The cap from the input is reached, or the usage limit stops the session.

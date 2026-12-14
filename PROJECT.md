@@ -556,6 +556,7 @@ Format: ID, decision, why. Update as we go.
 | D43 | Math in MDX via `<MathBlock>`/`<InlineMath>` (`katex.renderToString` on the server, `throwOnError`); no remark-math/rehype-katex. Links in prose are underlined ink, not Control blue | rehype-katex 7.0.1 pins katex ^0.16 (two copies); Turbopack needs serialisable plugin options; blue is reserved for controls |
 | D44 | Nav and footer link only to pages that exist (Lab now; Projects and About added by steps D2 and D1). Dev pages under `/dev` stay public with `noindex` and a robots `Disallow` until E2 removes or excludes them (D10); `/lab/placeholder` stays in the sitemap until B3 replaces it | Audit of 14 Dec 2026: `/projects` and `/about` returned 404 from every page |
 | D45 | No d3: `scaleLinear`, `niceTicks` and `binCounts` are hand-written in `lib/figures/` and tested (A8) | Three small pure functions; avoids a dependency. Was implicit in the A8 brief, logged after the 14 Dec audit |
+| D46 | From phase B, each phase is built on its own branch (`phase-b`, `phase-c`, ...). Steps are approved, committed and pushed to that branch; Vercel builds a preview for it. After the phase's last step the loop stops and gives you the preview URL; it merges into `main` (which deploys production) only when you say so | Q14, your answer of 14 Dec 2026: review the tool on a preview before it goes live |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -598,5 +599,5 @@ Answers needed before the step shown. Recommendation first.
 | Q11 | Domain name (affects metadata and sitemap base URL) | E2 | Use the `vercel.app` URL until decided; the base URL is one config value. |
 | Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
 | Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
-| Q14 | Commit straight to `main` per step, or a branch per phase with a Vercel preview before merging? Phase A answered: `main` per step (D22). Phase B onward: still open. | B1 | A branch per tool from phase B, so you review the preview URL before it goes live; under `/auto` the reviewer agent can stand in for that review if you prefer speed. |
+| Q14 | ~~Commit straight to `main`, or a branch per phase with a Vercel preview?~~ Answered 14 Dec 2026: `main` for phase A (D22); a separate branch per phase from phase B (D46). | | |
 | Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | D1, D2 (blocks E2 launch) | Send them whenever; placeholders are used until then. |
