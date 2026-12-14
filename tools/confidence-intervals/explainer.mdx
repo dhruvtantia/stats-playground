@@ -1,20 +1,98 @@
 ## What you are seeing
 
-This explainer is a placeholder. It shows how a tool's explanation is written: plain paragraphs, callouts that name a common misreading next to the correct reading, and math rendered on the server. The confidence interval tool replaces it in step B4.
+Each horizontal line in the figure is one confidence interval, built from one sample of <InlineMath tex="n" /> values drawn from the population. The vertical ink line is the true mean, the number every interval is trying to capture. A thin teal line captured it. A thicker red line with an end cap on each side missed it. The newest interval is at the top, and the figure keeps the last 100.
+
+The true mean never moves. The intervals do: every sample has its own mean <InlineMath tex="\bar{x}" /> and its own standard deviation <InlineMath tex="s" />, so every interval lands somewhere new. A confidence level is a statement about this whole stream of intervals. At 95%, when the method's assumptions hold, 95% of intervals capture the mean in the long run.
+
+The numbers under the figure count every interval since the last reset, not only the 100 on screen. Observed is the share that captured the mean; promised is the confidence level. They rarely match exactly. The simulation error band shows how far apart chance alone usually puts them: about 4.3 percentage points either side after 100 intervals, 1.4 after 1,000 and 0.4 after 10,000. Seeing 92 of 100 is not evidence that the method is broken.
+
+## Common misreadings
 
 <CalloutPair>
   <Callout kind="misreading">There is a 95% probability that the true mean is in this interval.</Callout>
-  <Callout kind="correct">95% of intervals built this way capture the true mean. This one either does or does not.</Callout>
+  <Callout kind="correct">95% of intervals built this way capture the true mean. Once an interval is drawn, it either contains the mean or it does not. In the figure the mean stays put and the intervals move.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">95% of the data lies inside the interval.</Callout>
+  <Callout kind="correct">The interval is about the mean, not the data. Its width is about 2 × 1.96 × σ/√n, so it shrinks as n grows, while the spread of the data does not. With σ = 10 and n = 30, a 95% interval is about 7.2 wide when σ is known, but the middle 95% of a normal population with mean 50 and σ = 10 spans about 39, from 30.4 to 69.6. An interval meant to hold a new observation is a prediction interval, a different object.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The mean of a new sample will fall inside this interval 95% of the time.</Callout>
+  <Callout kind="correct">Over repeated pairs of samples, about 83.4% of the time, for a normal population with σ known. The new sample's mean has its own error, so the gap between the two means varies more than one mean does, and it is larger than the half-width in about 16.6% of pairs.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">With s in place of σ, the z critical value still gives a 95% interval.</Callout>
+  <Callout kind="correct">With s in place of σ the interval needs the t critical value. For a normal population, z with s captures the mean 87.8% of the time at n = 5 and 91.8% at n = 10. At n = 30 the shortfall is smaller: 94.0%.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Sampling without replacement needs no change to the formula, whatever share of the population the sample is.</Callout>
+  <Callout kind="correct">Without replacement from a finite population, the standard error shrinks by the finite population correction. Leaving it out makes the intervals too wide: with N = 100 and n = 50, intervals with σ known capture the mean about 99.4% of the time instead of 95%. Applying the correction to a sample drawn with replacement is the reverse error: intervals too narrow, coverage below the promise.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Dividing by n or by n − 1 when computing s makes no real difference.</Callout>
+  <Callout kind="correct">Dividing by n makes s too small: the squared result averages (n − 1)/n of the true variance, which is 80% at n = 5. The intervals come out too narrow and capture the mean less often than promised.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A higher confidence level is simply better.</Callout>
+  <Callout kind="correct">Higher confidence costs width. With x̄ = 100, s = 15 and n = 25, the t interval's half-width is 6.19 at 95% and 8.39 at 99%.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Doubling the sample size halves the width of the interval.</Callout>
+  <Callout kind="correct">The width shrinks with √n, so halving it takes four times the sample. With σ = 1 and σ known, the 95% width is 1.75 at n = 5 and 0.88 at n = 20.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">With a large enough sample, any data give a valid interval.</Callout>
+  <Callout kind="correct">The promise assumes a random sample from the population you want to describe. A convenience sample, or draws that depend on each other, can miss the mean at any n. This tool always samples at random, so it cannot show that failure; real data can.</Callout>
 </CalloutPair>
 
 ## The math
 
-With the population standard deviation <InlineMath tex="\sigma" /> known, the interval for the mean of a sample of size <InlineMath tex="n" /> is
+The level is written <InlineMath tex="1 - \alpha" />, so a 95% interval has <InlineMath tex="\alpha = 0.05" />. The tool offers three interval types. The first is for a known population standard deviation <InlineMath tex="\sigma" />, which is rare outside teaching:
 
-<MathBlock tex="\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}" />
+<MathBlock tex="\bar{x} \pm z_{1-\alpha/2}\,\frac{\sigma}{\sqrt{n}}\,f" />
+
+The standard case estimates the standard deviation from the sample and uses Student's t with <InlineMath tex="n - 1" /> degrees of freedom:
+
+<MathBlock tex="\bar{x} \pm t_{1-\alpha/2,\,n-1}\,\frac{s}{\sqrt{n}}\,f" />
+
+<MathBlock tex="s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2}" />
+
+The third, z with s, is the shortcut people take when they skip t. It is offered to show that it captures the mean less often than promised at small <InlineMath tex="n" />:
+
+<MathBlock tex="\bar{x} \pm z_{1-\alpha/2}\,\frac{s}{\sqrt{n}}\,f" />
+
+At 95%, <InlineMath tex="z_{0.975} = 1.960" />, and with <InlineMath tex="n = 30" /> the t value is <InlineMath tex="t_{0.975,\,29} = 2.045" />. The factor <InlineMath tex="f" /> is 1 for an infinite population or sampling with replacement. Sampling without replacement from a population of <InlineMath tex="N" /> values, it is the finite population correction:
+
+<MathBlock tex="f = \sqrt{\frac{N-n}{N-1}} \text{ with } \sigma" />
+
+<MathBlock tex="f = \sqrt{1 - \frac{n}{N}} \text{ with } s" />
+
+The expected width is exact for the z interval with σ known, whose width never changes. For the t interval, with a normal population and <InlineMath tex="N" /> infinite, the average width is
+
+<MathBlock tex="\mathrm{E}[\text{width}] = 2\,t_{1-\alpha/2,\,n-1}\,c_4(n)\,\frac{\sigma}{\sqrt{n}}" />
+
+<MathBlock tex="c_4(n) = \sqrt{\frac{2}{n-1}}\,\frac{\Gamma(n/2)}{\Gamma((n-1)/2)}" />
+
+where <InlineMath tex="c_4(n)\,\sigma" /> is the average of <InlineMath tex="s" />. With <InlineMath tex="\sigma = 10" /> and <InlineMath tex="n = 30" /> that is 7.40. For other shapes and for finite populations the tool shows a version of the same formula as an approximation, and says so.
+
+The simulation error band around the promised level <InlineMath tex="p" /> after <InlineMath tex="m" /> intervals is
+
+<MathBlock tex="p \pm 1.96\sqrt{\frac{p\,(1-p)}{m}}" />
+
+and, for a normal population with σ known, a new sample's mean lands inside the first sample's 95% interval in about 83.4% of repeated pairs of samples (<InlineMath tex="2\,\Phi\!\left(1.96/\sqrt{2}\right) - 1 \approx 0.834" />), where <InlineMath tex="\Phi" /> is the standard normal distribution function.
+
+Strictly speaking, the t interval is exact only when the population is normal. For the skewed and uniform shapes it is an approximation, and so is every interval from a stored finite population, because the sample mean is then not exactly normal.
 
 ## Try this
 
-- Raise the sample size and watch the intervals get narrower.
-- Switch the confidence level from 95% to 99% and compare the widths.
-- Add 1,000 samples and compare the observed share with the promised 95%.
+- Change the confidence level from 95% to 99% and add 1,000 samples. About 1 interval in 100 misses now, and the expected width grows from 7.40 to 9.98.
+- Change n from 30 to 120, four times as many, and add 1,000 samples. The mean width falls from about 7.4 to about 3.6: a little under half, because the t critical value also shrinks as n grows.
+- Change the interval type to z with s and add 1,000 samples ten times. Theory says 94.0% at n = 30, and after 10,000 intervals the band is 0.4 points either side of 95%, narrow enough to show the shortfall.
