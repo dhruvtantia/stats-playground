@@ -69,7 +69,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
 
 ### Phase B: confidence interval tool
-- [ ] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `S`
+- [x] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `S`
 - [ ] **B2** `model.ts`: state, reducer, validation of N and n, with tests `O`
 - [ ] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
 - [ ] **B4** `explainer.mdx`: prose, common errors, math, try-this prompts `S` draft, you edit, `O` fact-check
