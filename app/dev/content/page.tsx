@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Callout, CalloutPair } from '@/components/content/Callout'
 import { InlineMath, MathBlock } from '@/components/content/MathBlock'
-import Explainer from '@/tools/placeholder/explainer.mdx'
+import Explainer from '@/tools/confidence-intervals/explainer.mdx'
 
 export const metadata: Metadata = { title: 'Content' }
 

@@ -26,13 +26,13 @@ export const statusLabels: Record<ToolStatus, string> = { live: 'Live', building
 
 export const tools: readonly ToolEntry[] = [
   {
-    slug: 'placeholder',
-    title: 'What will the first tool show?',
-    summary: 'A stand-in page that shows the tool layout until the confidence interval tool replaces it.',
+    slug: 'confidence-intervals',
+    title: 'What does a 95% confidence interval promise?',
+    summary: 'Draw sample after sample from a population you set, and count how many of the intervals capture the true mean.',
     category: 'estimation',
-    status: 'building',
+    status: 'live',
     date: '2026-12-14',
-    load: () => import('./placeholder'),
+    load: () => import('./confidence-intervals'),
   },
 ]
 

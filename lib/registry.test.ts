@@ -33,7 +33,8 @@ describe('tool registry', () => {
   })
 
   it('getTool finds a tool by slug and returns undefined for an unknown slug', () => {
-    expect(getTool('placeholder')?.slug).toBe('placeholder')
+    expect(getTool('confidence-intervals')?.slug).toBe('confidence-intervals')
+    expect(getTool('placeholder')).toBeUndefined() // retired in B3 (D44)
     expect(getTool('nope')).toBeUndefined()
   })
 

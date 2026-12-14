@@ -71,7 +71,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Phase B: confidence interval tool
 - [x] **B1** Simulation core in `lib/stats` (draw one interval, run many) plus calibration tests. MATH `S`
 - [x] **B2** `model.ts`: state, reducer, validation of N and n, with tests `O`
-- [ ] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
+- [x] **B3** Tool UI: controls, interval figure, readouts (theory vs simulated) `S`
 - [ ] **B4** `explainer.mdx`: prose, common errors, math, try-this prompts `S` draft, you edit, `O` fact-check
 - [ ] **B5** Review pass (critique, audit, Vercel guidelines), phone and keyboard check, deploy `S`
 
