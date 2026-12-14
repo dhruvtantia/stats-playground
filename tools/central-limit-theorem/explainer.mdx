@@ -1,3 +1,86 @@
 ## What you are seeing
 
-The top panel is the population; the bottom panel is the histogram of sample means, with the normal curve the central limit theorem predicts. The full explanation is written in the next step.
+The top panel is the population that samples are drawn from. For an infinite population it shows the exact probability of each bar; for a finite one, a histogram of the <InlineMath tex="N" /> values the tool drew once and kept. The bottom panel is built one sample at a time: draw <InlineMath tex="n" /> values from the population, take their mean <InlineMath tex="\bar{x}" />, and add that mean to the histogram. The ink curve is the normal distribution the central limit theorem predicts for those means: centred on the population mean <InlineMath tex="\mu" />, with standard deviation <InlineMath tex="\sigma/\sqrt{n}" />, or less when sampling without replacement from a finite population (see the math below).
+
+The population never changes. Only the bottom panel does: as n grows, the means crowd closer to μ and their histogram comes closer to the curve. That is all the central limit theorem claims. It is about the distribution of the sample mean, not about the data.
+
+The numbers under the figure put each simulated value beside its theory: the mean of the means beside μ, their standard deviation beside σ/√n, their skewness beside γ/√n. The KS distance is the largest gap, over all values x, between the share of means at or below x and the share the normal curve puts at or below x. Even when the means are exactly normal, chance alone pushes it above the noise line in about 5% of runs, so a distance under the line says only that what is left of the gap is smaller than the simulation noise, not that the gap is zero.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">The central limit theorem says that large samples make the data normal.</Callout>
+  <Callout kind="correct">The data keep their shape at every n: the top panel never changes. Only the distribution of the sample mean comes closer to the normal curve.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A sample of 30 is always enough for the normal curve.</Callout>
+  <Callout kind="correct">It depends on the population. For the exponential, means of 30 values still have skewness 0.37, and in the long run 52.4% of them fall below the population mean, not 50%. For the lognormal, the skewness at n = 30 is still 1.13.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The standard deviation of the data and the standard error of the mean are the same number.</Callout>
+  <Callout kind="correct">The data spread with standard deviation σ; the sample mean spreads with σ/√n, its standard error. For the exponential at n = 30 that is 1 for the data and 0.183 for the mean. The tool shows both.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The central limit theorem works for any population.</Callout>
+  <Callout kind="correct">It needs a finite variance. The Cauchy distribution has none, and the mean of n Cauchy values has the same Cauchy distribution as a single value, whatever n is. This tool does not offer it.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Values measured one after another, or in groups, average out like independent draws.</Callout>
+  <Callout kind="correct">The theorem shown here assumes independent draws. When values move together, as in a time series or among people in one household, the mean spreads more than σ/√n. This tool always draws independently, so it cannot show that.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Taking a large share of a small population leaves σ/√n unchanged.</Callout>
+  <Callout kind="correct">Without replacement the standard deviation of the mean shrinks by the finite population correction. For the numbers 1 to 10 and samples of 4, it is 1.173, not the 1.436 that σ/√n gives.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Drawing more samples makes the central limit theorem more accurate.</Callout>
+  <Callout kind="correct">More samples only make the histogram less noisy. How close the means are to normal is set by n and by the population. Adding samples shows the remaining gap more clearly; it never closes it.</Callout>
+</CalloutPair>
+
+## The math
+
+Take n independent values from a population with mean μ and finite variance σ². Their mean
+
+<MathBlock tex="\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i" />
+
+has mean μ and standard deviation σ/√n at every n. The central limit theorem adds that, as n grows, the distribution of the standardised mean approaches the standard normal:
+
+<MathBlock tex="\frac{\sqrt{n}\,(\bar{x} - \mu)}{\sigma} \to \mathcal{N}(0,\,1)" />
+
+How fast depends on the shape. If the population has skewness <InlineMath tex="\gamma" /> and excess kurtosis <InlineMath tex="\kappa" />, the mean of n independent values has
+
+<MathBlock tex="\text{skewness} = \gamma/\sqrt{n}" />
+
+<MathBlock tex="\text{excess kurtosis} = \kappa/n" />
+
+so a skewed population needs a larger n. The four populations here: uniform, γ = 0 and κ = −1.2; exponential, γ = 2 and κ = 6; Bernoulli with p = 0.1, γ = 2.67 and κ = 5.11; lognormal, γ = 6.18 and κ = 110.9.
+
+For the exponential the answer is known exactly: the mean of n values has a gamma distribution with shape n and scale 1/n. At n = 30 it puts 52.4% of the means below 1 in the long run, and its middle 95% runs from 0.675 to 1.388. The normal curve puts the middle 95% at 0.642 to 1.358.
+
+Sampling without replacement from a population of N values, the standard deviation of the mean is
+
+<MathBlock tex="\mathrm{SD}(\bar{x}) = \frac{\sigma}{\sqrt{n}}\sqrt{\frac{N-n}{N-1}}" />
+
+with σ computed with divisor N. The normal approximation then needs both n and N − n to be large: at n = N every sample is the whole population and every mean equals μ.
+
+The KS distance compares the m means with the curve:
+
+<MathBlock tex="D = \sup_x \left| F_m(x) - \Phi\!\left(\frac{x - \mu}{\sigma/\sqrt{n}}\right) \right|" />
+
+where <InlineMath tex="F_m(x)" /> is the share of the means at or below x and <InlineMath tex="\Phi" /> is the standard normal distribution function. The noise line is
+
+<MathBlock tex="1.358/\sqrt{m}" />
+
+which is 0.043 at m = 1,000. When the means are exactly normal, D exceeds it in about 5% of runs.
+
+## Try this
+
+- Set n to 1 and add 1,000 samples. The bottom panel now matches the top one: the mean of one value is the value itself, so the means have the population's shape and its skewness, 2.
+- Switch the population to Lognormal and add 1,000 samples. At n = 5 the means have skewness 2.77 in theory, more than the exponential population itself has: five values are far from enough for a population this skewed.
+- Set n to 30 and add 1,000 samples ten times. The theory skewness drops to 0.37, yet the exact distribution of the mean is still 0.024 from the normal one at its widest gap, more than the noise line at 10,000 means, 0.014. With the default seed the KS distance ends at 0.027, above the line: n = 30 still leaves a visible gap.

@@ -80,7 +80,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **C2** Sampling-distribution simulation, exact enumeration tests, "how normal" measure (KS distance). MATH `S`
 - [x] **C3** `model.ts` for the CLT tool, with tests `S`
 - [x] **C4** Tool UI: source histogram, sample-mean histogram with normal overlay, readouts `S`
-- [ ] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
+- [x] **C5** `explainer.mdx` with common errors `S` draft, `O` fact-check
 - [ ] **C6** Review pass, phone and keyboard check, deploy `S`
 
 ### Phase D: About and Projects
