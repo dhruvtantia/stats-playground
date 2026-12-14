@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: Stats Playground",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#F2F4F3" },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#FFFFFF" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#15191C" },
+      "graphite": { "role": "neutral", "displayName": "Graphite", "canonical": "#5B6670" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#DCE1E0" },
+      "captured": { "role": "data", "displayName": "Captured Teal", "canonical": "#0E7C74" },
+      "missed": { "role": "data", "displayName": "Missed Red", "canonical": "#CF3F2A" },
+      "missed-text": { "role": "data", "displayName": "Missed Text Red", "canonical": "#C23B27" },
+      "control": { "role": "primary", "displayName": "Control Blue", "canonical": "#2F5BEA" },
+      "misreading-fill": { "role": "callout", "displayName": "Misreading Fill", "canonical": "#FDEBEC" },
+      "correct-fill": { "role": "callout", "displayName": "Correct Fill", "canonical": "#EDF3EC" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The home page title only." },
+      "h2": { "displayName": "H2", "purpose": "Page titles." },
+      "h3": { "displayName": "H3", "purpose": "Section headings." },
+      "body": { "displayName": "Body", "purpose": "Reading prose, via the prose-read utility, 62ch." },
+      "ui": { "displayName": "UI", "purpose": "Controls, buttons, readouts. The body default." },
+      "small": { "displayName": "Small", "purpose": "Captions, axis labels, secondary notes." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce clamps animation and transition to 0.01ms", "purpose": "Show the end state and a Play button." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Plain action button, labelled by what it does.",
+      "html": "<button class=\"ds-btn\">Add 1,000 samples</button>",
+      "css": ".ds-btn { min-height: 44px; padding: 0 1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--graphite); border-radius: 6px; font: 400 1rem/1.5 var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-btn:hover { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--control); outline-offset: 2px; } .ds-btn:active { background: var(--paper); }"
+    },
+    {
+      "name": "Readout",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "Simulated value beside the theoretical one, in tabular figures.",
+      "html": "<div class=\"ds-readout\"><span class=\"ds-readout-label\">Captured</span><span class=\"ds-readout-value\">94.8% vs promised 95%</span></div>",
+      "css": ".ds-readout { display: flex; flex-direction: column; gap: 0.25rem; } .ds-readout-label { font-size: 0.875rem; line-height: 1.45; color: var(--graphite); } .ds-readout-value { font-size: 1rem; line-height: 1.5; color: var(--ink); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Misreading callout",
+      "kind": "card",
+      "refersTo": "callout-misreading",
+      "description": "Common misreading, on the pale red fill.",
+      "html": "<aside class=\"ds-callout ds-callout-misreading\"><strong>Common misreading</strong><p>There is a 95% chance this interval contains the mean.</p></aside>",
+      "css": ".ds-callout { padding: 1rem; color: var(--ink); font-size: 1rem; line-height: 1.5; } .ds-callout-misreading { background: var(--misreading-fill); }"
+    },
+    {
+      "name": "Correct callout",
+      "kind": "card",
+      "refersTo": "callout-correct",
+      "description": "Correct reading, on the pale green fill.",
+      "html": "<aside class=\"ds-callout ds-callout-correct\"><strong>Correct reading</strong><p>95% of intervals built this way capture the mean.</p></aside>",
+      "css": ".ds-callout { padding: 1rem; color: var(--ink); font-size: 1rem; line-height: 1.5; } .ds-callout-correct { background: var(--correct-fill); }"
+    },
+    {
+      "name": "Ruled row",
+      "kind": "custom",
+      "refersTo": "ruled-row",
+      "description": "One item per line between hairline rules: Lab index, Projects, About.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span>Confidence intervals</span><span class=\"ds-row-meta\">estimation</span><a href=\"#\">open</a></li><li class=\"ds-row\"><span>Central limit theorem</span><span class=\"ds-row-meta\">distribution</span><a href=\"#\">open</a></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); } .ds-row { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--hairline); color: var(--ink); } .ds-row-meta { color: var(--graphite); font-size: 0.875rem; } .ds-row a { color: var(--control); } .ds-row a:focus-visible { outline: 2px solid var(--control); outline-offset: 2px; }"
+    },
+    {
+      "name": "Interval figure",
+      "kind": "custom",
+      "refersTo": "figure-panel",
+      "description": "Signature element: intervals on the white panel; missed ones heavier with an end cap.",
+      "html": "<figure class=\"ds-figure\"><svg viewBox=\"0 0 200 80\" width=\"200\" height=\"80\" role=\"img\" aria-label=\"Three intervals, one missed\"><line x1=\"100\" y1=\"0\" x2=\"100\" y2=\"80\" stroke=\"#15191C\" stroke-width=\"1\"/><line x1=\"60\" y1=\"20\" x2=\"130\" y2=\"20\" stroke=\"#0E7C74\" stroke-width=\"1.5\"/><line x1=\"75\" y1=\"40\" x2=\"150\" y2=\"40\" stroke=\"#0E7C74\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"60\" x2=\"180\" y2=\"60\" stroke=\"#CF3F2A\" stroke-width=\"3\"/><line x1=\"110\" y1=\"54\" x2=\"110\" y2=\"66\" stroke=\"#CF3F2A\" stroke-width=\"3\"/><line x1=\"180\" y1=\"54\" x2=\"180\" y2=\"66\" stroke=\"#CF3F2A\" stroke-width=\"3\"/></svg></figure>",
+      "css": ".ds-figure { margin: 0; padding: 1rem; background: var(--surface); border-radius: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Textbook Plate",
+    "overview": "Every page is built around one figure drawn like a plate in a good statistics textbook: thin axes, direct labels on the data, a true value drawn in ink, and nothing decorative. The figure is the only bold thing on the page. Chrome recedes: a cool paper ground, hairline rules, plain sans-serif controls, and a serif reading column for the explanation that follows the figure.\n\nColour carries meaning, not brand. Teal means an interval captured the truth, red means it missed, blue means \"you can move this\". No other hue appears. Motion answers input; the one exception is the home figure, which starts raining intervals on load.\n\nRejected looks: a warm bone or cream ground with a serif display and one muted accent; grids of identical cards; uppercase tracked labels and pill tags; scroll-reveal animation on every section; heavy shadows.",
+    "keyCharacteristics": [
+      "One memorable element per page: the figure.",
+      "Colour is semantic: captured, missed, control. Never decoration.",
+      "Flat: structure from hairlines and spacing, no shadows.",
+      "Two type voices: Plex Sans to operate, Newsreader to read.",
+      "Live numbers never jitter (tabular figures)."
+    ],
+    "rules": [
+      { "name": "The Meaning Rule", "body": "Captured and Missed are only ever used for data that did or did not capture the truth. They are never a brand colour, a link colour or a button colour.", "section": "colors" },
+      { "name": "The Never Colour Alone Rule", "body": "Captured and Missed are 1.06:1 against each other. A missed interval also gets a heavier stroke and an end cap, so the figure reads in greyscale.", "section": "colors" },
+      { "name": "The Closed Palette Rule", "body": "Tailwind's default palette is switched off (`--color-*: initial`). Only the eleven colours above exist. Text pairs pass 4.5:1 and UI boundary or mark pairs pass 3:1, enforced by `lib/design/contrast.test.ts`.", "section": "colors" },
+      { "name": "The Steady Numbers Rule", "body": "Every number that changes while the visitor watches uses `tabular-nums` so the digits do not shift sideways.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Headings are sentence case with balanced wrapping. No uppercase labels, no eyebrow above every heading, no single word set in an accent colour.", "section": "typography" },
+      { "name": "The No Shadow Rule", "body": "No `box-shadow` on cards, panels, menus or buttons. If something needs separating, use a hairline or space.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do spend boldness only on the figure.",
+      "Do use Missed Text Red (#C23B27), not Missed Red, for any missed-related text on Paper.",
+      "Do outline every input and slider track in Graphite (#5B6670).",
+      "Do set live numbers in Plex Sans with `tabular-nums`.",
+      "Do keep reading prose at 1.125rem Newsreader, line-height 1.65, 62ch.",
+      "Do move only in response to a click or drag, except the home figure's opening rain.",
+      "Do honour `prefers-reduced-motion`: show the end state and a Play button.",
+      "Do write buttons as the action they perform, in sentence case."
+    ],
+    "donts": [
+      "Don't use any colour outside the eleven tokens.",
+      "Don't use Captured or Missed as brand, link or button colours.",
+      "Don't rely on colour alone to separate captured from missed.",
+      "Don't use Hairline (#DCE1E0) as a control border.",
+      "Don't add shadows, gradients, or a radius on the figure frame.",
+      "Don't use uppercase labels, pill tags, eyebrows, emoji, or marketing words (\"Elevate\", \"Seamless\", \"Unleash\").",
+      "Don't lay out tools or projects as a grid of identical cards.",
+      "Don't add scroll-reveal or decorative animation.",
+      "Don't use a warm bone or cream ground.",
+      "Don't use Lucide icons or shadcn/ui."
+    ]
+  }
+}

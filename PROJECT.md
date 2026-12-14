@@ -53,7 +53,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A2** Empty Vercel deploy from GitHub `S`
 - [x] **A2.5** Impeccable `shape` and `init`: write `PRODUCT.md` (no code) `O`
 - [x] **A3** Design tokens, fonts, token specimen page, contrast test `S`
-- [ ] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
+- [x] **A3.5** Impeccable `document`: write `DESIGN.md` from the tokens and DESIGN_PLAN.md (no code) `O`
 - [ ] **A4.1** `lib/stats/rng.ts`: seeded generator, uniform, normal draws. MATH `O` (review) / you
 - [ ] **A4.2** `lib/stats/descriptive.ts`: mean, variance, sd. MATH `S`
 - [ ] **A4.3** `lib/stats/distributions.ts` part 1: normal pdf, cdf, quantile. MATH `O`
