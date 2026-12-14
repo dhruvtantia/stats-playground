@@ -123,3 +123,128 @@ export function normalQuantile(p: number, mean = 0, sd = 1): number {
   if (q < 0) x = -x
   return mean + sd * x
 }
+
+// Student t. ln Γ: Lanczos g=7 n=9. I_x(a,b): continued fraction A&S 26.5.8, modified Lentz (Numerical Recipes 6.4).
+// tCdf via P(T > t) = I_x(df/2, 1/2)/2, x = df/(df+t^2). tQuantile: doubling bracket then bisection. Decision D30.
+
+const LANCZOS = [
+  0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+]
+const FPMIN = 1e-300
+const EPS = 1e-15
+const MAXIT = 10000
+
+/** ln Γ(x) for x > 0 (Lanczos, g = 7, 9 coefficients). */
+export function logGamma(x: number): number {
+  if (!Number.isFinite(x) || x <= 0) throw new RangeError(`x must be finite and > 0, got ${x}`)
+  return logGammaRaw(x)
+}
+
+function logGammaRaw(x: number): number {
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - logGammaRaw(1 - x)
+  const xm = x - 1
+  let s = LANCZOS[0]
+  for (let i = 1; i <= 8; i++) s += LANCZOS[i] / (xm + i)
+  const t = xm + 7.5
+  return 0.5 * Math.log(2 * Math.PI) + (xm + 0.5) * Math.log(t) - t + Math.log(s)
+}
+
+function betacf(x: number, a: number, b: number): number {
+  const qab = a + b
+  const qap = a + 1
+  const qam = a - 1
+  let c = 1
+  let d = 1 - (qab * x) / qap
+  if (Math.abs(d) < FPMIN) d = FPMIN
+  d = 1 / d
+  let h = d
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m
+    let aa = (m * (b - m) * x) / ((qam + m2) * (a + m2))
+    d = 1 + aa * d
+    if (Math.abs(d) < FPMIN) d = FPMIN
+    c = 1 + aa / c
+    if (Math.abs(c) < FPMIN) c = FPMIN
+    d = 1 / d
+    h = h * d * c
+    aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2))
+    d = 1 + aa * d
+    if (Math.abs(d) < FPMIN) d = FPMIN
+    c = 1 + aa / c
+    if (Math.abs(c) < FPMIN) c = FPMIN
+    d = 1 / d
+    const del = d * c
+    h = h * del
+    if (Math.abs(del - 1) <= EPS) return h
+  }
+  throw new Error('regIncBeta: continued fraction did not converge')
+}
+
+function ibeta(x: number, y: number, a: number, b: number): number {
+  if (x === 0) return 0
+  if (y === 0) return 1
+  const lnFront = logGammaRaw(a + b) - logGammaRaw(a) - logGammaRaw(b) + a * Math.log(x) + b * Math.log(y)
+  const front = Math.exp(lnFront)
+  if (x < (a + 1) / (a + b + 2)) return (front * betacf(x, a, b)) / a
+  return 1 - (front * betacf(y, b, a)) / b
+}
+
+/** Regularized incomplete beta I_x(a, b) for 0 <= x <= 1, a > 0, b > 0 (continued fraction, modified Lentz). */
+export function regIncBeta(x: number, a: number, b: number): number {
+  if (!(x >= 0 && x <= 1)) throw new RangeError(`x must be in [0, 1], got ${x}`)
+  if (!Number.isFinite(a) || a <= 0) throw new RangeError(`a must be finite and > 0, got ${a}`)
+  if (!Number.isFinite(b) || b <= 0) throw new RangeError(`b must be finite and > 0, got ${b}`)
+  return ibeta(x, 1 - x, a, b)
+}
+
+/** Upper tail P(T > t) for t >= 0. */
+function tTail(t: number, df: number): number {
+  if (t === 0) return 0.5
+  const s = t / Math.sqrt(df)
+  let x: number
+  let y: number
+  if (s <= 1) {
+    const s2 = s * s
+    x = 1 / (1 + s2)
+    y = s2 / (1 + s2)
+  } else {
+    const r = 1 / s
+    const r2 = r * r
+    x = r2 / (1 + r2)
+    y = 1 / (1 + r2)
+  }
+  return 0.5 * ibeta(x, y, df / 2, 0.5)
+}
+
+function checkDf(df: number) {
+  if (!Number.isFinite(df) || df <= 0) throw new RangeError(`df must be finite and > 0, got ${df}`)
+}
+
+/** P(T <= t) for Student t with df > 0 degrees of freedom (df may be non-integer). */
+export function tCdf(t: number, df: number): number {
+  checkDf(df)
+  if (Number.isNaN(t)) return NaN
+  return t >= 0 ? 1 - tTail(t, df) : tTail(-t, df)
+}
+
+/** Inverse of tCdf: the t with P(T <= t) = p, for 0 < p < 1. */
+export function tQuantile(p: number, df: number): number {
+  checkDf(df)
+  if (!(p > 0 && p < 1)) throw new RangeError(`p must be in (0, 1), got ${p}`)
+  if (p === 0.5) return 0
+  const q = p < 0.5 ? p : 1 - p
+  let lo = 0
+  let hi = 1
+  while (tTail(hi, df) > q) {
+    lo = hi
+    hi = 2 * hi
+  }
+  for (;;) {
+    const mid = lo + (hi - lo) / 2
+    if (mid <= lo || mid >= hi) break
+    if (tTail(mid, df) > q) lo = mid
+    else hi = mid
+  }
+  return p < 0.5 ? -hi : hi
+}
