@@ -84,10 +84,11 @@ Write every brief in the batch to `docs/steps/<ID>.md` from `docs/steps/TEMPLATE
 
 ## Autopilot (`/auto`)
 
-`/auto` runs the loop above without the user typing between steps. It changes who types the commands, not the rules:
+`/auto` runs the loop above without the user typing between steps (D24, D25). The full loop, model routing and stop conditions are in `.claude/skills/auto/SKILL.md`. In short:
 
-- Every action runs in a subagent on the model the brief names. The supervisor writes no site code.
-- A step is never approved on the builder's word. The `step-reviewer` agent (`.claude/agents/step-reviewer.md`) re-runs the checks and returns `VERDICT: PASS` or `FAIL`. Only `PASS` leads to the Approving section; `/done` commits and pushes as usual.
-- A `FAIL` gets at most two fix attempts, then the loop stops.
-- The loop stops, and tells the user what to type, on: `waiting-for-input`; any need the brief did not decide (dependency, plan change, statistics choice, file outside the brief); open questions in `PROJECT.md` section 8; downloads, global installs and Impeccable's first run; a refused push or failing CI; a dirty tree that belongs to no step.
-- Checks only a human can make (how a page looks, Vercel dashboard values) are listed as `unverified` in the final report; they do not block approval.
+- Every action runs in a subagent on the cheapest safe model: Opus for briefs, diagnosis and MATH review; Sonnet for builds, non-MATH review and approval. The supervisor writes and reads no site code.
+- A step is never approved on the builder's word. The `step-reviewer` agent re-runs the checks and returns `VERDICT: PASS` or `FAIL`. Only `PASS` leads to Approving.
+- Failures are fixed, not handed to the user: one fix by the builder's model, then one Opus diagnosis that may also correct a brief when a check contradicts the plan or a measured fact (logged in `PROJECT.md` section 7). Only then does the loop stop.
+- Under autopilot, Briefing does not stop on an open section 8 question that has a recommendation: it adopts the recommendation and logs it. Steps marked MATH: Opus writes the complete test file into the brief from section 4, Sonnet implements, Opus reviews (D24).
+- The loop stops only for what the user alone can do (sign-ins, dashboard clicks, secrets, personal facts, domain), a step still failing after the Opus attempt, a refused push, CI still failing after one repair, or a global install.
+- Checks only a human can make (how a page looks) are listed as `unverified` in the final report; they do not block approval.

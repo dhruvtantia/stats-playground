@@ -1,6 +1,6 @@
 # Stats Playground: project plan
 
-Status: A0 approved. No site code written yet. Nothing below is built until you approve that step.
+Status: built step by step by the `/auto` autopilot (D24, D25); progress is the checklist in section 2 and `docs/steps/STATUS.md`.
 Read with `DESIGN_PLAN.md` (look and feel) and `ARCHITECTURE_PLAN.md` (stack and folders). Where this file disagrees with them, this file wins, and the change is logged in section 7.
 
 ---
@@ -11,14 +11,14 @@ Read with `DESIGN_PLAN.md` (look and feel) and `ARCHITECTURE_PLAN.md` (stack and
 2. **Stop after each step.** I tell you the exact check to run. You run it, commit, and tick the box here. I do not start the next step until you say so.
 3. **Never rewrite files outside the current step.** If a step needs a change in an earlier file, I stop and show the exact edit I want. You approve it, or we split it into its own step.
 4. **If something breaks:** diagnose first. I list the likely causes, ranked, with the one command or look that would confirm each. I change code only after you pick a cause (or tell me to try the likeliest).
-5. **Math protocol (steps marked MATH).** You said you want to understand and write the math yourself. So:
+5. **Math protocol (steps marked MATH).** (Under autopilot, D24 replaces this rule.) You said you want to understand and write the math yourself. So:
    - I write the *test file* first, from the reference values in section 4, which were computed independently with scipy (not from any implementation).
    - You write the implementation. I explain failures, I do not fix them for you unless you ask.
    - I review your implementation for correctness and edge cases before you commit.
    - Golden values copied from our own output are labelled "regression guard", never "correctness".
 6. **Statistics choices are never silent.** Anything in section 4 marked **CHOICE** is decided with you and logged in section 7.
 7. **Opus plans, Sonnet builds.** Before a step is built, Opus writes its brief to `docs/steps/<ID>.md` (template: `docs/steps/TEMPLATE.md`): goal, preconditions, exact files (and files not to touch), commands, signatures and props, pitfalls, the "done when" checks with expected output, and a commit message. Briefs are written in batches just before they are needed (a brief written too early goes stale once real code and versions exist). Project commands pin the model, so you never switch by hand (see `CLAUDE.md`).
-8. **Approval loop per step:**
+8. **Approval loop per step** (when run by hand; `/auto` runs the same loop unattended with an independent reviewer, D25):
    `/go` or `/go-opus` (starts the next step; the command finds it, you never type a step ID) → checks run and shown → you look → `/fix <feedback>` as often as needed → `/done` (ticks the box, commits, pushes, and names the next command). Rules: `docs/steps/WORKFLOW.md`; current state: `docs/steps/STATUS.md`. Typing the wrong one of `/go` and `/go-opus` is harmless: it refuses and names the right one. Lost: `/next`.
 
 ---
@@ -526,6 +526,11 @@ Format: ID, decision, why. Update as we go.
 | D20 | Project commands `/go` (Sonnet), `/go-opus` (Opus), `/fix` (Sonnet), `/done` (Sonnet), `/next` (Haiku). No step IDs typed: order comes from section 2, state from `docs/steps/STATUS.md`, rules from `docs/steps/WORKFLOW.md`. Wrong command refuses and names the right one | Your role is to review and give feedback; removes the chance of skipping, repeating or approving the wrong step |
 | D21 | Text-safe red `missedText #C23B27` (4.81:1 on Paper) for missed-related text; `missed #CF3F2A` stays for marks on the white figure panel | Resolves finding #4 (D13) without changing the figure colour |
 | D22 | Q2 (you click through Vercel) and Q14 (commit to `main` per step in phase A) adopted as defaults | Your recommendation-accepting answer of 12 Dec; change any time |
+| D23 | `/dev/tokens` jitter demo: comparison readout uses Newsreader with proportional digits; the random number always has five digits; check 6 expects 1 tabular width | IBM Plex Sans ships tabular digits only (measured in A3), so live numbers in Plex never jitter, and a Plex comparison could not show the difference. 13 Dec 2026 |
+| D24 | MATH steps (A4.x, B1, C1, C2): Opus writes the complete test file into the brief from section 4; Sonnet writes the implementation; an Opus reviewer recomputes reference values before approval. Replaces section 0 rule 5 and answers Q5 with option (b) | Your instruction of 14 Dec 2026 to automate A0 to A9 without being asked: options (a) and (c) need you to write code and would stop the loop. The tests and tolerances are unchanged. Say so any time and the math steps go back to you writing the code |
+| D25 | Autopilot `/auto` runs brief, build, review, fix and approve without asking. Open questions with a recommendation take it and are logged here; the loop stops only for what only you can do. Supervisor on Sonnet; Opus only for briefs, diagnosis and MATH review | Your instruction of 14 Dec 2026: functional site as soon as possible, plan documents as the guide, lower usage |
+| D26 | Q3: hand-build controls, no shadcn/ui. Q9: phone controls strip keeps n, level and Play visible, the rest in a collapsible "Assumptions" panel | Recommendations adopted under D25 |
+| D27 | `typecheck` runs `next typegen` before `tsc` | CI failed on every push since A1: a clean checkout has no generated route types (`LayoutProps`). Reproduced and fixed 14 Dec 2026 |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -545,13 +550,13 @@ Answers needed before the step shown. Recommendation first.
 |---|---|---|---|
 | Q1 | ~~Where do the skills come from?~~ Answered: four GitHub repos, installed in A0. | | |
 | Q2 | Vercel setup: you click through the dashboard while I give the steps, or I drive it? The Vercel connector is not connected in this app right now, so "I drive it" would need it reconnected. | A2 | You click once (sign in with GitHub, Import the repo), so you learn where settings live. I then check the live URL in the browser. |
-| Q3 | Use shadcn/ui, or hand-build three controls? | A5 | Hand-build. Fewer dependencies, no Lucide conflict, you read every line. |
+| Q3 | ~~Use shadcn/ui, or hand-build three controls?~~ Adopted: hand-build (D26). | | |
 | Q4 | Papers: stub page in v1, or later? | D2 | Later. A nav link to an empty page looks unfinished. Remove the "Papers" nav item until it exists. |
-| Q5 | Who writes the `lib/stats` code? (a) You write it, Opus writes the tests and reviews (slowest, most learning). (b) Sonnet writes it against Opus's tests, then Opus walks you through each function line by line before you commit (fast, you still read and understand every formula). (c) Mixed: you write rng, descriptive, sampling, intervals; Sonnet writes the numerical parts (normal quantile, t via incomplete beta). | A4.1 | (c). You own the statistics, and the numerical-analysis code (which is not statistics) does not block the build. Tests are identical in every option. |
+| Q5 | ~~Who writes the `lib/stats` code?~~ Adopted under autopilot: (b), Sonnet writes it against Opus's tests, Opus reviews (D24). You can switch back to (a) or (c) any time. | | |
 | Q6 | CLT sources for v1: uniform, exponential, Bernoulli, lognormal. Add bimodal and/or Cauchy (the failure case)? | C1 | Add Cauchy as a clearly labelled "when it fails" source later, not v1. Bimodal if you want a prettier picture. |
 | Q7 | Default for population size: infinite (draw from the distribution) or a finite default such as N=1,000? | B2 | Infinite default; one click to switch to finite. |
 | Q8 | Is confidence level typed freely (e.g. 92.5%) or only 80/90/95/99? | B3 | Four presets in v1. |
-| Q9 | Phone layout of the two-row controls strip (N, n, level, type, replacement, seed): collapsible "Assumptions" panel? | A5 | Yes: n, level, Play always visible; the rest in the panel. |
+| Q9 | ~~Phone layout of the controls strip?~~ Adopted: collapsible "Assumptions" panel (D26). | | |
 | Q10 | Name, resume PDF, bio text, project blurbs: when do you provide them? | D1 | Placeholders until then; launch is blocked on them (E2 check). |
 | Q11 | Domain name (affects metadata and sitemap base URL) | E2 | Use the `vercel.app` URL until decided; the base URL is one config value. |
 | Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
