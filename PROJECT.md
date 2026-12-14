@@ -62,7 +62,7 @@ Model tier key: **H** = cheap model (Haiku 5.5), **S** = mid model (Sonnet 5.5),
 - [x] **A4.6** `lib/stats/intervals.ts`: confidence interval for a mean, plus coverage simulation test. MATH `O`
 - [x] **A5** `ToolLayout`, `SiteNav`, footer (static, placeholder content) `S`
 - [x] **A6** Registry, `/lab`, `/lab/[slug]`, `RuledList`, sitemap and robots `S`
-- [ ] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
+- [x] **A7** Controls: `Slider`, `Segmented`, `NumberField`, `PlaybackBar`, `usePlayback` `S`
 - [ ] **A8** Figure components: `Axis`, `IntervalStack`, `Histogram` (with pure scale and bin functions tested) `S`
 - [ ] **A9** Content components: `Callout`, `MathBlock` (KaTeX), MDX pipeline `S`
 
