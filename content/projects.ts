@@ -16,26 +16,27 @@ export type Project = {
 }
 
 /** Set to true only when no [PLACEHOLDER] is left in this file (content/content.test.ts enforces it; E2 launch gate). */
-export const projectsLaunchReady = false
+export const projectsLaunchReady = true
 
-// Names and statuses from DESIGN_PLAN.md ("Pages"). Summaries and links: [PLACEHOLDER] until supplied (Q15, D61).
+// Names and statuses from DESIGN_PLAN.md ("Pages"). Summaries drafted 15 Dec 2026 from the maker's playbook (Q15, D61).
 export const projects: readonly Project[] = [
   {
     slug: 'p-insight',
     name: 'p-insight',
-    summary: '[PLACEHOLDER] One sentence on what it does.',
+    summary: 'Portfolio analytics for Indian equity investors: upload your holdings and see your risk (VaR, CVaR), your allocation, and how diversified you really are.',
     status: 'building',
+    href: 'https://github.com/dhruvtantia/P-insight-Beta-version',
   },
   {
     slug: 'sports-analytics-engine',
     name: 'Sports analytics engine',
-    summary: '[PLACEHOLDER] One sentence on what it does.',
+    summary: 'Machine learning models that predict NBA and soccer results. The sport is the hook; the method is the point.',
     status: 'building',
   },
   {
     slug: 'strategy-backtesting-engine',
     name: 'Strategy backtesting engine',
-    summary: '[PLACEHOLDER] One sentence on what it does.',
+    summary: 'Backtests NIFTY 50 options strategies built on open interest and volume, with a close eye on the overfitting that fools most retail backtests.',
     status: 'building',
   },
 ]

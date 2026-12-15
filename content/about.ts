@@ -30,31 +30,65 @@ export type About = {
 }
 
 /** Set to true only when no [PLACEHOLDER] is left in this file (content/content.test.ts enforces it; E2 launch gate). */
-export const aboutLaunchReady = false
+export const aboutLaunchReady = true
 
-// Every personal fact is [PLACEHOLDER] until the maker supplies it (Q15, D61). Never replace one with a guess.
+// Drafted 15 Dec 2026 from the maker's resume and personal brand playbook (Q15); email and resume PDF approved for publishing 15 Dec 2026.
 export const about: About = {
-  name: '[PLACEHOLDER]',
-  homeLine: '[PLACEHOLDER] One sentence for the home page: who made this site.',
-  intro: ['[PLACEHOLDER] Two or three sentences in your own words: who you are and what draws you to statistics.'],
+  name: 'Dhruv Tantia',
+  homeLine: 'Made by Dhruv Tantia, a statistics and risk graduate who would rather show you the distribution than quote you the average.',
+  intro: [
+    "I'm Dhruv. I studied statistics and financial risk management at the University of Waterloo, then spent three work terms watching institutions price risk from the inside: pricing models at Gore Mutual, loss reserve forecasts at Reinsurance Management Associates, and credit rating models at Canada Life.",
+    'The lesson that stuck with me: the expensive mistakes are rarely bad arithmetic. They come from trusting an average and ignoring the spread around it. A 95% interval gets read as a 95% chance. One lucky sample gets treated like a law of nature.',
+    'I built this site because these ideas are easier to see than to read about. Change a number, draw a thousand samples, and the picture makes the argument for you. Away from the screen I play poker (expected value with worse lighting), keep a daily chess streak alive, and watch Barça with more hope than the data supports.',
+  ],
   reading: [
     {
-      key: 'reading-1',
-      title: '[PLACEHOLDER] Title of a book or paper',
-      detail: '[PLACEHOLDER] Author and year, and one line on why it is worth reading.',
+      key: 'journal-club',
+      title: 'Journal Club',
+      detail: 'New statistics papers, boiled down to what they actually found.',
+    },
+    {
+      key: 'naval',
+      title: 'Naval Ravikant',
+      detail: 'Short, compressed thinking on building things.',
+    },
+    {
+      key: 'simons-dimon',
+      title: 'Jim Simons and Jamie Dimon',
+      detail: 'How people who did it at scale think about edge, business and risk.',
     },
   ],
   studied: [
     {
-      key: 'course-1',
-      title: '[PLACEHOLDER] Course name',
-      detail: '[PLACEHOLDER] Where and when it was taught.',
+      key: 'degree',
+      title: 'Honours Mathematics: Statistics, and Financial Analysis and Risk Management',
+      detail: 'University of Waterloo, finished December 2025.',
+    },
+    {
+      key: 'regression',
+      title: 'Regression, GLMs and time series',
+      detail: 'The tools behind every pricing and reserving model I have worked on.',
+    },
+    {
+      key: 'probability',
+      title: 'Advanced probability and Monte Carlo simulation',
+      detail: 'Where most of the ideas on this site come from.',
+    },
+    {
+      key: 'risk',
+      title: 'Portfolio risk analytics, derivatives and financial modelling',
+      detail: 'The risk side that p-insight is built on.',
+    },
+    {
+      key: 'cfa',
+      title: 'CFA Program',
+      detail: 'Passed Level I; registered for Level II.',
     },
   ],
   links: [
-    { key: 'resume', label: 'Resume (PDF)', href: '[PLACEHOLDER]' },
-    { key: 'linkedin', label: 'LinkedIn', href: '[PLACEHOLDER]' },
-    { key: 'github', label: 'GitHub', href: '[PLACEHOLDER]' },
-    { key: 'email', label: 'Email', href: '[PLACEHOLDER]' },
+    { key: 'resume', label: 'Resume (PDF)', href: '/resume.pdf' },
+    { key: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/dhruv-tantia-670475204' },
+    { key: 'github', label: 'GitHub', href: 'https://github.com/dhruvtantia' },
+    { key: 'email', label: 'Email', href: 'mailto:dhruvtantia6@gmail.com' },
   ],
 }
