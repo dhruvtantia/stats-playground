@@ -80,7 +80,7 @@ export function Histogram({
             width={pct(x(edges[i + 1]) - x(edges[i]))}
             y={px(y(h))}
             height={px(y(0) - y(h))}
-            className="fill-graphite/25 stroke-surface"
+            className="fill-bar stroke-surface"
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />

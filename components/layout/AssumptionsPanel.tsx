@@ -18,7 +18,7 @@ export function AssumptionsPanel({ children }: { children: ReactNode }) {
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         data-testid="assumptions-toggle"
-        className="-mx-2 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-ui font-medium md:hidden"
+        className="-mx-2 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-ui font-medium underline-offset-2 hover:underline md:hidden"
       >
         <CaretDownIcon weight="bold" aria-hidden="true" className={`size-4 ${open ? 'rotate-180' : ''}`} />
         Assumptions

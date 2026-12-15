@@ -81,7 +81,7 @@ export function NumberField({ label, value, min, max, step = 1, onChange, descri
             nudge(-1)
           }
         }}
-        className="h-11 w-32 rounded-control border border-control-border bg-surface px-3 text-ui tabular-nums aria-invalid:border-missed-text disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-11 w-32 rounded-control border border-control-border bg-surface px-3 text-ui tabular-nums aria-invalid:border-missed-text disabled:cursor-not-allowed disabled:opacity-50 enabled:not-aria-invalid:hover:border-ink motion-safe:transition-colors motion-safe:duration-150"
       />
       {description ? (
         <p id={descId} className="text-small text-graphite">

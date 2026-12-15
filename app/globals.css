@@ -11,6 +11,8 @@
   --missed: #CF3F2A;
   --missed-text: #C23B27;
   --control: #2F5BEA;
+  --control-hover: #2449C4;
+  --bar: #848D94;
   --misreading-fill: #FDEBEC;
   --correct-fill: #EDF3EC;
 }
@@ -31,6 +33,8 @@
   --color-missed: var(--missed);
   --color-missed-text: var(--missed-text);
   --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-bar: var(--bar);
   --color-misreading-fill: var(--misreading-fill);
   --color-correct-fill: var(--correct-fill);
   --color-control-border: var(--graphite); /* inputs and slider tracks: 5.3:1, not hairline */

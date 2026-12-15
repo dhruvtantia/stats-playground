@@ -6,7 +6,7 @@ import { about } from '@/content/about'
 import { statusLabels, tools } from '@/tools/registry'
 
 const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
 
 // Home (DESIGN.md "Layout"): the live figure, the title and promise with "Open the lab", the ruled tool index, who made it.
 export default function Home() {

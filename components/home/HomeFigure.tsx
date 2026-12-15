@@ -14,7 +14,7 @@ const REDUCE = '(prefers-reduced-motion: reduce)'
 const fmt = (v: number) => v.toLocaleString('en-US')
 
 const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-control bg-control px-4 text-ui font-medium text-surface'
+  'inline-flex min-h-11 items-center gap-2 rounded-control bg-control px-4 text-ui font-medium text-surface enabled:hover:bg-control-hover motion-safe:transition-colors motion-safe:duration-150'
 
 export function HomeFigure() {
   // The confidence interval tool's defaults (D50): normal population, mean 50, n 30, 95%, t interval, seed 12345.

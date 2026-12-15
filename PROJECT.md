@@ -90,7 +90,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Phase E: launch
 - [x] **E1** Home page: live autoplaying figure plus tool index `S`
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
-- [ ] **E3** Chart bar contrast and hover states (answers Q16, Q17) `S`
+- [x] **E3** Chart bar contrast and hover states (answers Q16, Q17) `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, gradient descent (Plotly), URL-shareable state, analytics, custom domain.

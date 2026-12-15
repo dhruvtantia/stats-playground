@@ -17,8 +17,8 @@ export function stepLabel(k: number): string {
 
 const BASE =
   'inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-ui font-medium disabled:cursor-not-allowed disabled:opacity-50'
-const PRIMARY = `${BASE} bg-control text-surface`
-const SECONDARY = `${BASE} border border-control-border bg-surface text-ink`
+const PRIMARY = `${BASE} bg-control text-surface enabled:hover:bg-control-hover motion-safe:transition-colors motion-safe:duration-150`
+const SECONDARY = `${BASE} border border-control-border bg-surface text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150`
 
 export function PlaybackBar({ playing, onPlayPause, onStep, onReset, steps = [1, 1000], disabled }: PlaybackBarProps) {
   return (

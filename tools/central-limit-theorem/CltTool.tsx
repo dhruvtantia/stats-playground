@@ -46,7 +46,7 @@ const SAMPLING_OPTIONS = [
 ] as const
 
 const SECONDARY =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
 
 export function CltTool({ title, summary, explainer }: { title: string; summary: string; explainer: ReactNode }) {
   const [state, dispatch] = useReducer(cltReducer, undefined, () => createInitialState())
