@@ -602,6 +602,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 
 **Recorded in C6 (14 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/central-limit-theorem: performance [unverified] (pending, run by the user), accessibility [unverified] (pending, run by the user); phase-c preview built for 9b5513b (`Vercel – stats-playground` status: see the C6 report).
 
+**Recorded in E2 (build part, 14 Dec 2026):** share images, icons, 404 and dev-only `/dev` built; launch gate U1-U6 waiting for the user.
+
 ---
 
 ## 8. Open questions for you
