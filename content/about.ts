@@ -18,6 +18,8 @@ export type AboutLink = {
 export type About = {
   /** The maker's name as shown on the site (footer: "Made by <name>."). */
   name: string
+  /** One sentence for the home page: who made the site, in the maker's words. */
+  homeLine: string
   /** First person, the maker's own words; one string per paragraph. */
   intro: readonly string[]
   /** Books and papers. */
@@ -33,6 +35,7 @@ export const aboutLaunchReady = false
 // Every personal fact is [PLACEHOLDER] until the maker supplies it (Q15, D61). Never replace one with a guess.
 export const about: About = {
   name: '[PLACEHOLDER]',
+  homeLine: '[PLACEHOLDER] One sentence for the home page: who made this site.',
   intro: ['[PLACEHOLDER] Two or three sentences in your own words: who you are and what draws you to statistics.'],
   reading: [
     {
