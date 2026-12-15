@@ -105,6 +105,7 @@ A cool, near-neutral ground with three meaningful hues and two pale callout fill
 - **Ink** (#15191C): text and the true-mean line. 16.01:1 on Paper.
 - **Graphite** (#5B6670): secondary text, axes, and the outline of every input and slider track. 5.31:1 on Paper.
 - **Hairline** (#DCE1E0): decorative rules only. 1.2:1 on Paper, so never a control border.
+- **Bar** (#848D94): histogram bars, solid. 3.38:1 on Surface, 3.06:1 on Paper; the Ink curve on it is 5.24:1 (D66).
 
 ### Callout fills
 - **Misreading Fill** (#FDEBEC): background of the "common misreading" callout.
@@ -163,7 +164,7 @@ Flat. No shadows anywhere. Structure comes from hairline rules, the white figure
 
 Built so far: layout and nav (A5), the Lab ruled list (A6), controls (A7), figures (A8), callouts and math (A9), all under `components/` with previews under `/dev`. The rules below were recorded from DESIGN_PLAN.md before those steps and still describe them.
 
-- **Button.** Plain and labelled by what it does ("Add 1,000 samples", "Reset"). Surface fill, Ink text, Graphite 1px border, 6px radius, 1rem horizontal padding, at least 44px tall, UI type. Focus: the Control Blue ring.
+- **Button.** Plain and labelled by what it does ("Add 1,000 samples", "Reset"). Surface fill, Ink text, Graphite 1px border, 6px radius, 1rem horizontal padding, at least 44px tall, UI type. Focus: the Control Blue ring. Hover: Paper fill and Ink border; a Control Blue button darkens to Control Hover (#2449C4). Colour only, never size or position (D67).
 - **Slider and number field.** Hand-built (no shadcn/ui, D26). Track and outline in Graphite; thumb, filled track and selected state in Control Blue. Always labelled, value shown in tabular figures.
 - **Readout.** Label in Small Graphite, value in tabular figures, the theoretical value beside the simulated one ("94.8% vs promised 95%").
 - **Callouts.** "Common misreading" on Misreading Fill and "Correct reading" on Correct Fill, Ink text, square corners, no border, side by side on wide screens.
