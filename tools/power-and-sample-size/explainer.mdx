@@ -1,3 +1,69 @@
 ## What you are seeing
 
-The top panel shows where the t statistic of one experiment tends to land when there is no effect and when the effect is the one you set; the bottom panel shows how the chance of detecting that effect grows with the sample size. The full explanation is written in the next step.
+Picture one experiment: two groups of n people, or one group of n, measured once and compared with a t test. The top panel shows where its t statistic tends to land. The dashed curve is its distribution when there is no effect; the solid curve, when the true effect is the d you set. The test rejects when the statistic falls beyond the critical value t*, marked by the vertical line, or beyond ±t* for a two-sided test.
+
+The three shaded areas are long-run rates over many such experiments. Hatched, under the dashed curve beyond t*: α, the share of experiments that reject when there is no effect. Grey, under the solid curve beyond t*: the power, the share that reject when the effect is d. Dotted, under the solid curve inside t*: β = 1 − power, the share that miss the effect.
+
+The bottom panel shows the power for every sample size from 2 up, at the effect and α you set. The dashed horizontal line is the target power; the dashed vertical line marks the smallest n that reaches it.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">Power is the probability that the effect is real.</Callout>
+  <Callout kind="correct">Power assumes the effect is real and of size d. It is the long-run share of experiments that reject when that is so, and it says nothing about whether it is so.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A result that is not significant shows there is no effect.</Callout>
+  <Callout kind="correct">With 20 per group and a true effect of d = 0.5, a two-sided test at α = 0.05 misses the effect in 66% of experiments in the long run. A study with low power fails to reject most of the time even when the effect is there.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">With 80% power, 80% of significant results are real effects.</Callout>
+  <Callout kind="correct">Power is the share of experiments with a real effect of size d that reject. The share of rejections that come from real effects also depends on how often the effects studied are real, which no power calculation knows.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">To detect half the effect, double the sample.</Callout>
+  <Callout kind="correct">The sample size needed grows with 1/d², so halving d roughly quadruples it. For 80% power, two-sided at α = 0.05, d = 0.5 needs 64 per group and d = 0.25 needs 253.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A one-sided test is a free gain in power.</Callout>
+  <Callout kind="correct">It gains power in one direction only, and the direction has to be fixed before the data are seen. With 20 per group and d = 0.5 it rejects in 46% of experiments, against 34% for the two-sided test; if the true effect runs the other way, it rejects in under 0.1%.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The effect size d is in the units of the data.</Callout>
+  <Callout kind="correct">d is the difference in means divided by the standard deviation of the data. A difference of 5 points is d = 0.5 when the SD is 10 and d = 0.25 when the SD is 20, and the second needs about four times the sample.</Callout>
+</CalloutPair>
+
+## The math
+
+For two groups of n with standard deviation s pooled from both, the test statistic and its degrees of freedom are
+
+<MathBlock tex="t = \frac{\bar{x}_1 - \bar{x}_2}{s\sqrt{2/n}}" />
+
+<MathBlock tex="\nu = 2n - 2" />
+
+With no effect, t follows Student t with ν degrees of freedom. With a true effect d, it follows the noncentral t distribution with the same ν and noncentrality
+
+<MathBlock tex="\delta = d\sqrt{n/2}" />
+
+For one sample of n, ν = n − 1 and δ = d√n. The two-sided test rejects when |t| is above <InlineMath tex="t^* = t_{\nu,\,1-\alpha/2}" />, so the power is
+
+<MathBlock tex="1 - \beta = P(T > t^*) + P(T < -t^*)" />
+
+where <InlineMath tex="T" /> has the noncentral t distribution with ν degrees of freedom and noncentrality δ. The one-sided test uses <InlineMath tex="t_{\nu,\,1-\alpha}" /> and the first term only. The sample size for a target power is the smallest n whose power reaches it; the tool searches n exactly rather than using a formula.
+
+A normal approximation shows why n grows with 1/d²:
+
+<MathBlock tex="n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2}{d^2}" />
+
+For d = 0.5, α = 0.05 and 80% power it gives 62.8; the exact answer with the t distribution is 64 per group.
+
+## Try this
+
+- Press "Use the n needed for 80% power". With the defaults, n moves from 20 to 64 per group and the power from 0.338 to 0.801.
+- Set the effect size d to 0. The solid curve lies on the dashed one, and the power is 0.050, which is α: with no effect, every rejection is a false alarm.
+- Set d to 0.2. The n needed for 80% power reads 394 per group, more than this tool's largest sample, 200. Type 200 for n: the power is still only 0.514.
