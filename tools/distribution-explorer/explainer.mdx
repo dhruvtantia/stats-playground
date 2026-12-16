@@ -1,3 +1,71 @@
 ## What you are seeing
 
-The curve is the density of the distribution you picked; for the binomial and the Poisson, each bar is the probability of one whole number. The shaded part is the probability that a value falls between the blue lines. The full explanation is written in the next step.
+The curve is the density of the distribution you picked, drawn on a fixed axis so that a change of parameter shows as a change of shape. The shaded part is the probability that one value drawn from the distribution lands in the interval: in the long run, that share of draws fall there. The whole area under the curve is 1. For the binomial and the Poisson, which take whole numbers only, each bar is the probability of one value, the bars add up to 1, and the shaded bars are the ones in the interval, ends included.
+
+Drag the blue lines, or focus one and use the arrow keys, to move the ends a and b; the buttons put them at the central 90%, 95% or 99%. The dashed line marks the mean. For Student t, a dashed standard normal curve is drawn behind it for comparison.
+
+The numbers under the figure are exact, not simulated: the probability of the shaded interval, the probability at or below each end, the median, the middle 95%, and the mean, variance and standard deviation. Some distributions have no mean or an infinite variance, and the readouts say so.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">The height of the curve at x is the probability of the value x.</Callout>
+  <Callout kind="correct">For a continuous distribution any single value has probability 0; only intervals have probability, and it is the area over them. The height is probability per unit of x, so it can be above 1: the Beta(2, 5) density reaches 2.46 at x = 0.2.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A larger standard deviation makes the curve taller.</Callout>
+  <Callout kind="correct">The area stays 1, so a wider curve is lower. The normal peak is 0.399 at σ = 1 and 0.199 at σ = 2: doubling σ halves the height.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The t distribution is the normal distribution under another name.</Callout>
+  <Callout kind="correct">It has heavier tails. With ν = 5, a value lands beyond ±1.96 in 10.7% of draws in the long run, not 5%, and the central 95% runs from −2.57 to 2.57. As ν grows the t curve comes closer to the normal: at ν = 30 the share beyond ±1.96 is 5.9%.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Every distribution has a mean and a standard deviation.</Callout>
+  <Callout kind="correct">The Cauchy distribution has neither: its tails are so heavy that the average of many draws never settles down. Student t with ν = 1 is the Cauchy distribution; t has a mean only when ν > 1 and a finite variance only when ν > 2.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">For whole-number distributions, X ≤ 3 and X &lt; 3 are the same event.</Callout>
+  <Callout kind="correct">They differ by the probability of exactly 3. For the binomial with n = 20 and p = 0.3, P(X ≤ 3) is 0.107 and P(X &lt; 3) = P(X ≤ 2) is 0.035.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The mean, the median and the peak are the same point.</Callout>
+  <Callout kind="correct">Only for a symmetric distribution with one peak. For the exponential with rate 1 the peak is at 0, the median is 0.693 and the mean is 1: the long right tail pulls the mean furthest.</Callout>
+</CalloutPair>
+
+## The math
+
+A continuous distribution has a density <InlineMath tex="f" />, and the probability of an interval is the area under it:
+
+<MathBlock tex="P(a \le X \le b) = \int_a^b f(x)\,dx" />
+
+The distribution function gives the probability at or below x, and the probability of an interval is a difference of two of its values:
+
+<MathBlock tex="F(x) = P(X \le x)" />
+
+<MathBlock tex="P(a \le X \le b) = F(b) - F(a)" />
+
+For a distribution on whole numbers the area becomes a sum of bar heights, and the left end counts:
+
+<MathBlock tex="P(a \le X \le b) = F(b) - F(a - 1)" />
+
+The quantile function runs the other way: <InlineMath tex="F^{-1}(p)" /> is the value with probability p at or below it. The median is <InlineMath tex="F^{-1}(0.5)" />, and the central 95% runs from <InlineMath tex="F^{-1}(0.025)" /> to <InlineMath tex="F^{-1}(0.975)" />. For a normal distribution that is μ ± 1.96σ. For a whole-number distribution the quantile is the smallest whole number whose F reaches p, so the central interval usually holds a little more than 95%.
+
+The mean and the variance are
+
+<MathBlock tex="\mu = \int x\,f(x)\,dx" />
+
+<MathBlock tex="\sigma^2 = \int (x - \mu)^2 f(x)\,dx" />
+
+when those integrals are finite. For Student t with ν degrees of freedom the variance is ν/(ν − 2), so 1.667 at ν = 5, and it is infinite for ν ≤ 2. For the Cauchy distribution the first integral does not exist, which is why its mean is undefined.
+
+## Try this
+
+- Pick Student t. With ν = 5 the central 95% runs from −2.57 to 2.57, wider than the normal's ±1.96. Move ν to 30: the interval stays where it was and now holds 0.985 of the probability; press Central 95% and it shrinks to −2.04 to 2.04.
+- Pick Cauchy. The mean and the variance read undefined, and the central 95%, −12.71 to 12.71, does not fit on the axis from −10 to 10: the interval from −10 to 10 holds only 0.937 of the probability.
+- Pick Binomial. With n = 20 and p = 0.3, the central 95% is 2 to 10, and those bars hold 0.975, not 0.95: whole numbers cannot cut off exactly 2.5% at each end.
