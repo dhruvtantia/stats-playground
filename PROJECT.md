@@ -89,11 +89,44 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase E: launch
 - [x] **E1** Home page: live autoplaying figure plus tool index `S`
-- [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
 - [x] **E3** Chart bar contrast and hover states (answers Q16, Q17) `S`
 
+### Phase F: foundations for the new tools (D68-D72)
+- [ ] **F1** `lib/stats/distributions.ts` part 3: log-gamma, regularised incomplete gamma and beta and their inverses; pdf, cdf, quantile, mean, variance for gamma, chi-square, beta, F, Cauchy, exponential, lognormal, binomial, Poisson. MATH `S`
+- [ ] **F2** Shared figures: `CurveFigure` (one or more curves, shaded region, reshaping tween that respects reduced motion), `CanvasPoints` (thousands of marks on canvas under an SVG axis), `ContourPlot` (marching squares, pure function tested) `S`
+
+### Phase G: distribution explorer and power
+- [ ] **G1** Distribution explorer `model.ts`: family, parameters and their valid ranges, interval probability and quantile readouts, moments ("undefined" for Cauchy), with tests. MATH `S`
+- [ ] **G2** Distribution explorer UI: family picker, parameter sliders, curve that reshapes, draggable shaded interval, readouts `S`
+- [ ] **G3** Distribution explorer `explainer.mdx` `S` draft, `O` fact-check
+- [ ] **G4** Power and sample size: `lib/stats/power.ts` (noncentral t, two-sample and one-sample t tests, power for n and n for power) and `model.ts`, with tests. MATH `S`
+- [ ] **G5** Power UI: null and alternative curves with alpha, beta and power shaded, power curve against n `S`
+- [ ] **G6** Power `explainer.mdx` `S` draft, `O` fact-check
+- [ ] **G7** Phase G review pass (critique, audit, guidelines), phone and keyboard check `S`
+
+### Phase H: Monte Carlo and MCMC
+- [ ] **H1** Monte Carlo `model.ts`: estimate pi and the area under a chosen curve, running estimate, error and its 1/sqrt(n) band, with tests. MATH `S`
+- [ ] **H2** Monte Carlo UI: dart board on canvas, running estimate, error on log axes `S`
+- [ ] **H3** Monte Carlo `explainer.mdx` (ends with "the advanced version: MCMC") `S` draft, `O` fact-check
+- [ ] **H4** MCMC `lib/stats/mcmc.ts` and `model.ts`: random-walk Metropolis-Hastings on 2D targets (correlated normal, banana, two peaks), acceptance rate, trace, running means, with tests. MATH `S`
+- [ ] **H5** MCMC UI: chain trail over the target's contours, trace plots, proposal width control, acceptance readout `S`
+- [ ] **H6** MCMC `explainer.mdx` (framed as Monte Carlo when you cannot sample directly) `S` draft, `O` fact-check
+- [ ] **H7** Phase H review pass, phone and keyboard check `S`
+
+### Phase I: gradient descent and bias-variance
+- [ ] **I1** Gradient descent `lib/stats/optimise.ts` and `model.ts`: loss surfaces (least-squares bowl, Rosenbrock, saddle), gradient descent, momentum, Adam, divergence detection, with tests. MATH `S`
+- [ ] **I2** Gradient descent UI: contour map with optimiser paths racing, learning-rate control, loss-against-step chart `S`
+- [ ] **I3** Gradient descent `explainer.mdx` `S` draft, `O` fact-check
+- [ ] **I4** Bias-variance `model.ts`: polynomial least squares (QR, not normal equations), train and test error by degree, repeated fits for bias squared and variance, with tests. MATH `S`
+- [ ] **I5** Bias-variance UI: fitted curves over the data, error-by-degree chart with the U-shaped test curve, many-fits overlay `S`
+- [ ] **I6** Bias-variance `explainer.mdx` (overfitting, with the backtest example) `S` draft, `O` fact-check
+- [ ] **I7** Phase I review pass, phone and keyboard check `S`
+
+### Launch (last; D71)
+- [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
+
 ### Later (not scheduled)
-Papers section (MDX), hypothesis test tool, gradient descent (Plotly), URL-shareable state, analytics, custom domain.
+Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain.
 
 ---
 
@@ -243,6 +276,10 @@ All six sub-steps follow D24 (Opus tests in the brief, Sonnet code, Opus review)
 ### E3. Bar contrast and hover states
 - **Builds:** a solid Bar token for histogram bars that meets 3:1 on the figure panel (D66); a quiet colour-only hover on buttons, segmented options, the number field and the Assumptions toggle (D67).
 - **Done when:** `npm run check` and `npm run build` green; computed styles in the browser show the new bar fill and each hover colour; no hover changes size or position.
+
+### F-I. New tools (D68)
+- **Builds:** six tools on the pattern of phases B and C: maths core with reference-value tests, `model.ts` with tests, UI, explainer, phase review. Every tool page has the same shape (question title, controls, figure, readouts, explainer) and a registry entry, sitemap row and share image like the existing two.
+- **Done when (every tool):** `npm run check` and `npm run build` green; the section 4 reference values for that tool pass (D24, D72); the browser shows the figure updating live while a control is dragged, and the reduced-motion end state; no horizontal scroll at 375px; console clean.
 
 ---
 
@@ -467,6 +504,9 @@ Simulation tests: 20,000 means at n=30: mean within 5 SE of 1 (SE = 0.1826/√20
 6. **Ignoring the finite population correction** when a big share of a small population is sampled (SD of means 1.436 vs correct 1.173 at N=10, n=4).
 7. **"More simulated samples means the CLT is more accurate."** More simulated means reduce simulation noise only. n controls the CLT approximation; the number of repetitions controls how clearly you see it.
 
+### 4.4 to 4.9 New tools (written at briefing, D72)
+Opus writes these before the batch that needs them: 4.4 distributions (F1, G1), 4.5 power (G4), 4.6 Monte Carlo (H1), 4.7 MCMC (H4), 4.8 optimisers (I1), 4.9 bias-variance (I4). Each has formulas, every CHOICE with its recommendation, reference values computed in R (`/usr/local/bin/Rscript`, the command recorded beside each value) and the sanity checks in D72.
+
 ---
 
 ## 5. Which model for which step
@@ -477,8 +517,8 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E3 |
-| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and B4/C5 fact-checks; Sonnet 5.5 otherwise | |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E3, F1-I7 |
+| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
 | Supervise `/auto` | Sonnet 5.5 (start `/auto` in a Sonnet session) | |
@@ -502,6 +542,9 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 5 | C1 to C6 | CLT tool |
 | 6 | D1, D2 | Content pages (briefs written 14 Dec 2026) |
 | 7 | E1, E2 | Home page and launch (briefs written 14 Dec 2026) |
+| 8 | F1, F2, G1 to G7 | Foundations, distribution explorer and power: all lean on the F1 library (section 4.4, 4.5) |
+| 9 | H1 to H7 | Monte Carlo and MCMC: simulation tools, one sampling story (section 4.6, 4.7) |
+| 10 | I1 to I7 | Gradient descent and bias-variance: optimisation and fitting (section 4.8, 4.9) |
 
 ---
 
@@ -584,6 +627,11 @@ Format: ID, decision, why. Update as we go.
 | D65 | E2 ends in two parts: the builder's B-checks are reviewed, committed and pushed as usual, but E2 is not ticked; STATUS goes to `waiting-for-input` listing U1 content (Q15 and the launch-ready flags), U2 Lighthouse (user-run command, download not approved), U3 domain (Q11), U4 Q16, U5 Q17, U6 real-phone look and the merge to `main` (D46). Q16 and Q17 answers that ask for a change become a separate step briefed by Opus, never part of E2. E2 is ticked when all six are done | Lets `/auto` stop cleanly at the end of the plan on exactly what only the user can do; a deliberate exception to WORKFLOW "Approving" step 4 for this one step |
 | D66 | Q16 answered (15 Dec 2026, user: "the colour contrast to be such that we can view the charts"): histogram bars use a new solid token Bar `#848D94` (3.38:1 on Surface, 3.06:1 on Paper, Ink curve on it 5.24:1) instead of Graphite at 25% (1.42:1) | Meets WCAG 1.4.11 3:1 for graphical objects while staying a neutral grey under the Ink curve; a solid token, not an opacity, so the contrast does not depend on the ground |
 | D67 | Q17 answered (15 Dec 2026; the user floated a 10-15% grow and left the call to us): hover is colour only, no scale or movement. Control Blue fills go to Control Hover `#2449C4` (white text 7.43:1); Surface buttons and unselected segmented options take a Paper fill and an Ink border; the number field border goes to Ink; the Assumptions toggle underlines. 150 ms colour transition under `motion-safe` only; disabled controls do not react | A grow shifts neighbours, blurs text and reads as playful; DESIGN.md is flat and calm and PROJECT.md Q17's recommendation was a border or ink shift with no motion. Tailwind 4 `hover:` already applies only on devices that hover |
+| D68 | New tools chosen by the user (15 Dec 2026) from 15 proposed: distribution explorer, power and sample size, Monte Carlo, MCMC, gradient descent, bias-variance and overfitting. Built as phases F (shared maths and figures), G, H, I on branch `phase-f`, merged to `main` per phase on the user's word (D46) | The user's selection; grouping keeps each batch on one kind of maths |
+| D69 | No new dependency for phases F-I: figures stay hand-built (D3-style pure scale functions, React SVG, canvas for more than a few hundred marks). Gradient descent is a 2D contour map, not a 3D surface; Plotly is not added. A brief that needs a dependency stops for the user | Keeps the textbook look and bundle size; contours read more precisely than a rotated 3D surface |
+| D70 | MCMC is presented as the advanced form of Monte Carlo: the Monte Carlo explainer ends by pointing to it, the MCMC page opens from "what if you cannot draw from the distribution directly?", and the registry lists them side by side | The user's framing (15 Dec 2026) |
+| D71 | E2 (launch gate) moves to the end of section 2 so `/auto` can run phases F-I while the user gathers About content, the photo, the domain and Lighthouse. The live site keeps updating per merged phase | E2 waits only on the user; it would otherwise block the loop |
+| D72 | Test standard for phases F-I (the user asked for thorough tests and sanity checks), on top of D24: (1) reference values from R, never from our own output; (2) identities: every pdf integrates to 1 and every pmf sums to 1 numerically, cdf is non-decreasing from 0 to 1, quantile(cdf(x)) = x and cdf(quantile(p)) = p over a grid, moments match closed forms; (3) known limits: power equals alpha at zero effect, Monte Carlo error shrinks like 1/sqrt(n) over seeds, an MH chain targeting a normal reproduces its mean and variance within bands derived from effective sample size, gradient descent reaches the analytic least-squares solution, a degree-n polynomial through n+1 points has zero training error; (4) seeded simulations with tolerances set from theory before running, never widened; (5) edge cases: parameters at their limits, Cauchy moments undefined, learning rates that diverge | Makes each tool provably right, not only plausible |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
