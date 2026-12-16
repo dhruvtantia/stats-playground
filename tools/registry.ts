@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-export type ToolCategory = 'estimation' | 'distributions' | 'testing'
+export type ToolCategory = 'estimation' | 'distributions' | 'testing' | 'simulation'
 export type ToolStatus = 'live' | 'building' | 'planned'
 
 /** Props every tool component receives from /lab/[slug]. */
@@ -20,11 +20,12 @@ export type ToolEntry = {
   load: () => Promise<{ default: ComponentType<ToolProps> }>
 }
 
-export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions', 'testing']
+export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions', 'testing', 'simulation']
 export const categoryLabels: Record<ToolCategory, string> = {
   estimation: 'Estimation',
   distributions: 'Distributions',
   testing: 'Hypothesis testing',
+  simulation: 'Simulation',
 }
 export const statusLabels: Record<ToolStatus, string> = { live: 'Live', building: 'Being built', planned: 'Planned' }
 
@@ -64,6 +65,15 @@ export const tools: readonly ToolEntry[] = [
     status: 'live',
     date: '2026-12-16',
     load: () => import('./power-and-sample-size'),
+  },
+  {
+    slug: 'monte-carlo',
+    title: 'How can random darts measure an area?',
+    summary: 'Throw random points at a box around a curve, and watch the share that lands under it settle on the area, with an error that shrinks as one over the square root of the number of points.',
+    category: 'simulation',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./monte-carlo'),
   },
 ]
 

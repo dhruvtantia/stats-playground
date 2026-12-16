@@ -46,6 +46,8 @@ export type CurveFigureProps = {
   title: string
   domain: readonly [number, number]
   yMax: number
+  /** Bottom of the y axis. Default 0; another value is for line curves only (shades and stems assume 0). */
+  yMin?: number
   curves: readonly Curve[]
   shades?: readonly Shade[]
   markers?: readonly Marker[]
@@ -56,6 +58,8 @@ export type CurveFigureProps = {
   xTicks?: readonly number[]
   xFormat?: (v: number) => string
   showYAxis?: boolean
+  yTicks?: readonly number[]
+  yFormat?: (v: number) => string
   /** Tween value changes (default true). Reduced motion always jumps. */
   tween?: boolean
 }
@@ -70,6 +74,7 @@ export function CurveFigure({
   title,
   domain,
   yMax,
+  yMin = 0,
   curves,
   shades = [],
   markers = [],
@@ -79,6 +84,8 @@ export function CurveFigure({
   xTicks,
   xFormat = defaultTickFormat,
   showYAxis = false,
+  yTicks,
+  yFormat,
   tween = true,
 }: CurveFigureProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -99,7 +106,7 @@ export function CurveFigure({
   }
 
   const x = scaleLinear(domain, [0, 100])
-  const y = scaleLinear([0, yTop], [TOP + height, TOP])
+  const y = scaleLinear([yMin, yTop], [TOP + height, TOP])
   const H = TOP + height + BOTTOM
   const titleId = `${uid}-title`
   const yIn = (v: number) => Math.max(TOP - 2, y(v)) // stems and labels never leave the top of the plot by more than 2px
@@ -140,7 +147,7 @@ export function CurveFigure({
             const poly = areaPolygon(curves[ci].xs, shownYs[ci], s.from, s.to)
             if (poly.length === 0) return null
             const d = poly
-              .map(([px, py], k) => `${k === 0 ? 'M' : 'L'} ${f5((px - domain[0]) / (domain[1] - domain[0]))} ${f5(1 - py / yTop)}`)
+              .map(([px, py], k) => `${k === 0 ? 'M' : 'L'} ${f5((px - domain[0]) / (domain[1] - domain[0]))} ${f5(1 - (py - yMin) / (yTop - yMin))}`)
               .join(' ')
             return (
               <clipPath key={i} id={`${uid}-clip-${i}`} clipPathUnits="objectBoundingBox">
@@ -195,7 +202,7 @@ export function CurveFigure({
               </g>
             )
           }
-          const d = c.xs.map((xv, i) => `${i === 0 ? 'M' : 'L'} ${f3(x(xv))} ${f3(height * (1 - ys[i] / yTop))}`).join(' ')
+          const d = c.xs.map((xv, i) => `${i === 0 ? 'M' : 'L'} ${f3(x(xv))} ${f3(height * (1 - (ys[i] - yMin) / (yTop - yMin)))}`).join(' ')
           return (
             <svg key={c.id} x="0" y={TOP} width="100%" height={height} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" overflow="hidden">
               <path
@@ -245,7 +252,7 @@ export function CurveFigure({
         ))}
 
         <Axis scale={x} orientation="bottom" position={TOP + height + 4} ticks={xTicks} format={xFormat} label={xLabel} />
-        {showYAxis ? <Axis orientation="left" position={0} scale={y} ticks={niceTicks(0, yTop, 4)} /> : null}
+        {showYAxis ? <Axis orientation="left" position={0} scale={y} ticks={yTicks ?? niceTicks(yMin, yTop, 4)} format={yFormat} /> : null}
 
         {handles.map((h) => {
           const fmt = h.format ?? String
