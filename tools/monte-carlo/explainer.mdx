@@ -1,3 +1,65 @@
 ## What you are seeing
 
-Each dart lands at a random point of the box. The share of darts under the curve, times the area of the box, estimates the area under the curve; the two charts below the board show how that estimate settles as the darts add up. The full explanation is written in the next step.
+Each dart lands at a random point of the box, every point equally likely. The share of darts that land on or under the curve estimates the share of the box the curve covers, so the box's area times that share estimates the area under the curve. For π the box is the unit square and the curve is a quarter circle of radius 1, whose area is π/4, so four times the share of darts under it estimates π.
+
+The middle panel follows the estimate as the darts add up, on a log scale of darts. The dashed funnel is the 95% band: at each number of darts, the estimate lands inside it in about 95% of runs in the long run. The bottom panel shows the size of the error on log scales against the standard error, a dashed straight line that falls one decade for every two decades of darts.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">The estimate gets closer to the truth with every dart.</Callout>
+  <Callout kind="correct">It wanders. The error shrinks on average over many runs, but in a single run it grows and shrinks again from one dart to the next, as the bottom panel shows.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Ten times as many darts give an answer ten times as precise.</Callout>
+  <Callout kind="correct">The standard error falls as 1/√n, so ten times as precise takes a hundred times as many darts. For π it is 0.164 after 100 darts and 0.0164 after 10,000.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">After 100,000 darts, π is known to about five decimal places.</Callout>
+  <Callout kind="correct">The standard error after 100,000 darts is 0.0052, and the 95% band is π ± 0.010: about two decimal places. Keeping 95% of runs within ±0.005 of π takes about 414,000 darts.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A run whose estimate leaves the band is broken.</Callout>
+  <Callout kind="correct">At any given number of darts, about 5% of runs lie outside the 95% band in the long run. The band describes many runs, and a single run is expected to leave it now and then.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Monte Carlo is a rough method to use only when nothing else works.</Callout>
+  <Callout kind="correct">Its error is known in advance from the standard error, and the 1/√n rate does not depend on how many dimensions the integral has. Grids of points need more and more points as dimensions are added, which is why Monte Carlo is the usual method for integrals over many variables.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Running the same seed again is a second, independent check.</Callout>
+  <Callout kind="correct">The seed fixes every dart, so the same seed repeats the same run exactly. An independent run needs a new seed.</Callout>
+</CalloutPair>
+
+## The math
+
+A box B of area |B| contains the region under the curve, of area A. A dart uniform in B lands under the curve with probability p = A/|B|, so the number of hits H among n darts is binomial and the estimate is
+
+<MathBlock tex="\hat{A} = |B|\,\frac{H}{n}, \qquad H \sim \mathrm{Binomial}(n, p)" />
+
+Its mean is A, so it is unbiased, and its standard error is
+
+<MathBlock tex="\mathrm{SE}(n) = |B|\sqrt{\frac{p(1-p)}{n}}" />
+
+For π, |B| = 1, p = π/4 and the estimate is multiplied by 4, so <InlineMath tex="\mathrm{SE}(n) = 4\sqrt{p(1-p)/n} \approx 1.642/\sqrt{n}" />. The 95% band is the truth ± 1.96 SE(n). Taking logs,
+
+<MathBlock tex="\log_{10}\mathrm{SE}(n) = \log_{10}\mathrm{SE}(1) - \tfrac{1}{2}\log_{10} n" />
+
+a straight line of slope −1/2 on log scales, the dashed line in the bottom panel. To keep 95% of runs within ±ε of π, solve 1.96 × 1.642/√n = ε: for ε = 0.005, n = 414,381.
+
+Throwing darts is one Monte Carlo estimator; averaging f(x) at n random points x and multiplying by the width of the interval is another. It has the same 1/√n rate with a smaller constant: for π, 0.893/√n instead of 1.642/√n.
+
+## Try this
+
+- With the defaults, press “Add 1,000 samples”. 782 of the 1,000 darts land under the quarter circle, so the estimate is 4 × 0.782 = 3.1280, 0.26 standard errors below π.
+- Press Play and let it run to 100,000 darts. The estimate ends at 3.1411, off by 0.0005, and the error in the bottom panel has fallen with the dashed standard error line.
+- Choose Bell and add 1,000 darts. 409 land under the curve, and 2.4 × 0.409 = 0.9816 estimates the area under the standard normal curve from −3 to 3, which is 0.9973, the share of a normal distribution within 3 standard deviations of its mean.
+
+## The advanced version: MCMC
+
+Every dart here is drawn directly from the uniform distribution on a box. For many distributions that matter, a posterior distribution in Bayesian statistics for one, there is no direct way to draw a point, and often the density is known only up to a constant. Markov chain Monte Carlo builds a random walk whose points, in the long run, are spread like the distribution, and then averages over the walk exactly as this tool averages over darts.

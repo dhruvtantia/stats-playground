@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-16 16:00
-note: H2 approved (Monte Carlo UI, 930 tests). Reviewer PASS; reviewer Unverified: browser checks 4-12 relied on the builder's report.
+updated: 2026-12-16 16:30
+note: H3 approved (reviewer verdict PASS). Reviewer Unverified: browser checks 5-8 (DOM headings, on-screen readouts, 375px phone) relied on the builder's report.
