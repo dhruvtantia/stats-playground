@@ -36,6 +36,7 @@ describe('tool registry', () => {
     expect(getTool('confidence-intervals')?.slug).toBe('confidence-intervals')
     expect(getTool('central-limit-theorem')?.slug).toBe('central-limit-theorem')
     expect(getTool('distribution-explorer')?.slug).toBe('distribution-explorer')
+    expect(getTool('power-and-sample-size')?.slug).toBe('power-and-sample-size')
     expect(getTool('placeholder')).toBeUndefined() // retired in B3 (D44)
     expect(getTool('nope')).toBeUndefined()
   })

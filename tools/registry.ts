@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-export type ToolCategory = 'estimation' | 'distributions'
+export type ToolCategory = 'estimation' | 'distributions' | 'testing'
 export type ToolStatus = 'live' | 'building' | 'planned'
 
 /** Props every tool component receives from /lab/[slug]. */
@@ -20,8 +20,12 @@ export type ToolEntry = {
   load: () => Promise<{ default: ComponentType<ToolProps> }>
 }
 
-export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions']
-export const categoryLabels: Record<ToolCategory, string> = { estimation: 'Estimation', distributions: 'Distributions' }
+export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions', 'testing']
+export const categoryLabels: Record<ToolCategory, string> = {
+  estimation: 'Estimation',
+  distributions: 'Distributions',
+  testing: 'Hypothesis testing',
+}
 export const statusLabels: Record<ToolStatus, string> = { live: 'Live', building: 'Being built', planned: 'Planned' }
 
 export const tools: readonly ToolEntry[] = [
@@ -51,6 +55,15 @@ export const tools: readonly ToolEntry[] = [
     status: 'live',
     date: '2026-12-16',
     load: () => import('./distribution-explorer'),
+  },
+  {
+    slug: 'power-and-sample-size',
+    title: 'How many observations does a study need?',
+    summary: 'Set the effect you are looking for and the sample size, and see how often a t test would detect it, and the n that reaches the power you want.',
+    category: 'testing',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./power-and-sample-size'),
   },
 ]
 
