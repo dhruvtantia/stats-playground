@@ -96,7 +96,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **F2** Shared figures: `CurveFigure` (one or more curves, shaded region, reshaping tween that respects reduced motion), `CanvasPoints` (thousands of marks on canvas under an SVG axis), `ContourPlot` (marching squares, pure function tested) `S`
 
 ### Phase G: distribution explorer and power
-- [ ] **G1** Distribution explorer `model.ts`: family, parameters and their valid ranges, interval probability and quantile readouts, moments ("undefined" for Cauchy), with tests. MATH `S`
+- [x] **G1** Distribution explorer `model.ts`: family, parameters and their valid ranges, interval probability and quantile readouts, moments ("undefined" for Cauchy), with tests. MATH `S`
 - [ ] **G2** Distribution explorer UI: family picker, parameter sliders, curve that reshapes, draggable shaded interval, readouts `S`
 - [ ] **G3** Distribution explorer `explainer.mdx` `S` draft, `O` fact-check
 - [ ] **G4** Power and sample size: `lib/stats/power.ts` (noncentral t, two-sample and one-sample t tests, power for n and n for power) and `model.ts`, with tests. MATH `S`
