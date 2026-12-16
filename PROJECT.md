@@ -102,7 +102,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **G4** Power and sample size: `lib/stats/power.ts` (noncentral t, two-sample and one-sample t tests, power for n and n for power) and `model.ts`, with tests. MATH `S`
 - [x] **G5** Power UI: null and alternative curves with alpha, beta and power shaded, power curve against n `S`
 - [x] **G6** Power `explainer.mdx` `S` draft, `O` fact-check
-- [ ] **G7** Phase G review pass (critique, audit, guidelines), phone and keyboard check `S`
+- [x] **G7** Phase G review pass (critique, audit, guidelines), phone and keyboard check `S`
 
 ### Phase H: Monte Carlo and MCMC
 - [ ] **H1** Monte Carlo `model.ts`: estimate pi and the area under a chosen curve, running estimate, error and its 1/sqrt(n) band, with tests. MATH `S`
@@ -693,6 +693,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in E2 (build part, 14 Dec 2026):** share images, icons, 404 and dev-only `/dev` built; launch gate U1-U6 waiting for the user.
 
 **Recorded in G3 (16 Dec 2026):** no values to record (D77 logged). Reviewer verdict PASS. Unverified: browser checks 6-8 (Try this numbers, phone width), builder-reported only. Non-blocking reviewer remark: explainer pair 6 says mean, median and peak coincide 'only for a symmetric distribution with one peak', which is loose for the Cauchy (symmetric, one peak, but no mean); wording could be tightened later.
+
+**Recorded in G7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/distribution-explorer and /lab/power-and-sample-size: performance and accessibility [unverified] (pending, run by the user); phase-f preview built for 5d15bce (`Vercel – stats-playground` success). Reviewer verdict PASS on re-review. Unverified: browser keyboard, motion and behaviour runs and Vercel status relied on the builder's report.
 
 ---
 
