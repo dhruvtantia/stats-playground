@@ -1,3 +1,63 @@
 ## What you are seeing
 
-From where it stands, the chain proposes a random step and either takes it or stays put, so that in the long run it visits each region as often as the target says. The full explanation is written in the next step.
+Monte Carlo averages over points drawn from a distribution. What if you cannot draw from the distribution directly? Often you can only compute its density at a point, and only up to a constant factor, as with most posterior distributions in Bayesian statistics. Markov chain Monte Carlo gets round this with a random walk.
+
+From where it stands, the chain proposes a jump: a normal step in each direction with standard deviation equal to the proposal width. If the target's density is higher at the proposal, the chain moves there. If it is lower, the chain moves with probability equal to the ratio of the two densities, and otherwise stays where it is, so that point is counted again. This rule is random-walk Metropolis-Hastings. In the long run the chain spends time in each region in proportion to the probability the target gives it.
+
+The top panel shows the target's contours, every point the chain has visited (up to 2,000 of them, evenly spaced through the run), its last 25 moves, a ring at its current point, and, after a rejected step, a cross at the proposal it turned down. The two panels below are the trace of each coordinate at each step, with its running mean dashed.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">Each point of the chain is a new, independent draw from the target.</Callout>
+  <Callout kind="correct">Each point is the previous one plus one proposed step, or, after a rejection, the previous point again. With the defaults about 69% of steps are rejected in the long run, so 10,000 steps carry much less information than 10,000 independent draws.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The higher the acceptance rate, the better the chain.</Callout>
+  <Callout kind="correct">Tiny steps are almost always accepted but barely move: on the correlated target a width of 0.1 accepts about 89% of proposals in the long run, against 31% at width 1, and the chain creeps. Very wide steps are mostly rejected and the chain stands still. A common rule of thumb for random-walk proposals is to aim for roughly 23% to 44% accepted.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The first points of the chain are as good as the later ones.</Callout>
+  <Callout kind="correct">Every chain here starts at (−3, 3), where the correlated target's density is about 10⁻³⁹ times its peak. The early points trace the walk in from there, not the target, so in practice a first stretch of the chain, the burn-in, is dropped.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">When the trace looks steady, the chain has explored the whole target.</Callout>
+  <Callout kind="correct">With two peaks and a small width, the chain finds one peak and stays there: the trace looks steady and the running mean settles near (2, 2) or (−2, −2), not at the target's mean (0, 0). A steady trace shows the chain is stuck somewhere, not that it has seen everything.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">To use MCMC you need the density's normalising constant.</Callout>
+  <Callout kind="correct">The rule uses only the ratio of the density at two points, so any constant factor cancels. That is why the method works for posterior distributions, whose constant is usually an integral nobody can compute.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The proposal width changes the distribution the chain samples.</Callout>
+  <Callout kind="correct">Any width gives the same long-run distribution, the target. The width changes only how fast the chain gets there and how strongly neighbouring points are correlated.</Callout>
+</CalloutPair>
+
+## The math
+
+With target density π, current point x and proposal y = x + w·z, z a pair of standard normal draws, the move is accepted with probability
+
+<MathBlock tex="\alpha(x, y) = \min\!\left(1, \frac{\pi(y)}{\pi(x)}\right)" />
+
+The proposal is symmetric: a jump from x to y is as likely to be proposed as the jump back. So detailed balance, the condition that the chain moves from x to y as often as from y to x when it is distributed as π, reduces to
+
+<MathBlock tex="\pi(x)\,\alpha(x, y) = \pi(y)\,\alpha(y, x)" />
+
+which holds for every pair of points, because both sides equal the smaller of π(x) and π(y). That makes π the chain's long-run distribution. An average over the chain, <InlineMath tex="\bar{f} = \frac{1}{n+1}\sum_{i=0}^{n} f(x_i)" />, then estimates the mean of f under π. Because neighbouring points are correlated, its standard error is about
+
+<MathBlock tex="\frac{\sigma_f}{\sqrt{n/\tau}}, \qquad \tau = 1 + 2\sum_{k \ge 1} \rho_k" />
+
+where ρ_k is the correlation between points k steps apart and n/τ is the effective sample size: the number of independent draws that would be as precise.
+
+For the correlated normal (correlation 0.9) the long-run acceptance rate can be computed exactly: it is 55% at width 0.5, 31% at width 1 and 14% at width 2.
+
+## Try this
+
+- With the defaults, press “Add 1,000 samples”. The chain accepts 315 of 1,000 proposals, 31.5%. Keep adding to 10,000 steps: the rate settles at 31.4%, the long-run value, and the running mean comes to (0.01, 0.02), near the target's (0, 0).
+- Reset, set the proposal width to 0.10 and add 1,000. 85.6% of proposals are accepted, yet the running mean is still (0.87, 1.38): the chain is crawling in from its start.
+- Choose Two peaks, set the width to 0.20 and add 1,000 five times. The share at the upper peak reads 99.9% where the target has 50%. Set the width to 2.50 and add 1,000 ten times: only 11.3% of proposals are accepted, but the chain jumps between the peaks and the share reads 49.3%.
