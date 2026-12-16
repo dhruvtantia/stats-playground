@@ -38,6 +38,7 @@ describe('tool registry', () => {
     expect(getTool('distribution-explorer')?.slug).toBe('distribution-explorer')
     expect(getTool('power-and-sample-size')?.slug).toBe('power-and-sample-size')
     expect(getTool('monte-carlo')?.slug).toBe('monte-carlo')
+    expect(getTool('mcmc')?.slug).toBe('mcmc')
     expect(getTool('placeholder')).toBeUndefined() // retired in B3 (D44)
     expect(getTool('nope')).toBeUndefined()
   })

@@ -75,6 +75,15 @@ export const tools: readonly ToolEntry[] = [
     date: '2026-12-16',
     load: () => import('./monte-carlo'),
   },
+  {
+    slug: 'mcmc',
+    title: 'How do you sample from a distribution you cannot draw from directly?',
+    summary: 'Watch a Markov chain walk over a two-dimensional distribution, taking or refusing one random step at a time, until the places it has been trace out the distribution.',
+    category: 'simulation',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./mcmc'),
+  },
 ]
 
 export function getTool(slug: string): ToolEntry | undefined {

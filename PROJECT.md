@@ -109,7 +109,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **H2** Monte Carlo UI: dart board on canvas, running estimate, error on log axes `S`
 - [x] **H3** Monte Carlo `explainer.mdx` (ends with "the advanced version: MCMC") `S` draft, `O` fact-check
 - [x] **H4** MCMC `lib/stats/mcmc.ts` and `model.ts`: random-walk Metropolis-Hastings on 2D targets (correlated normal, banana, two peaks), acceptance rate, trace, running means, with tests. MATH `S`
-- [ ] **H5** MCMC UI: chain trail over the target's contours, trace plots, proposal width control, acceptance readout `S`
+- [x] **H5** MCMC UI: chain trail over the target's contours, trace plots, proposal width control, acceptance readout `S`
 - [ ] **H6** MCMC `explainer.mdx` (framed as Monte Carlo when you cannot sample directly) `S` draft, `O` fact-check
 - [ ] **H7** Phase H review pass, phone and keyboard check `S`
 
