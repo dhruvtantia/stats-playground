@@ -43,6 +43,15 @@ export const tools: readonly ToolEntry[] = [
     date: '2026-12-14',
     load: () => import('./central-limit-theorem'),
   },
+  {
+    slug: 'distribution-explorer',
+    title: 'What do the parameters of a distribution do to its shape?',
+    summary: 'Pick a distribution, move its parameters, and drag the ends of a shaded interval to read the probability inside it.',
+    category: 'distributions',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./distribution-explorer'),
+  },
 ]
 
 export function getTool(slug: string): ToolEntry | undefined {

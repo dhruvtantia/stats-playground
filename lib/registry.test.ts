@@ -35,6 +35,7 @@ describe('tool registry', () => {
   it('getTool finds a tool by slug and returns undefined for an unknown slug', () => {
     expect(getTool('confidence-intervals')?.slug).toBe('confidence-intervals')
     expect(getTool('central-limit-theorem')?.slug).toBe('central-limit-theorem')
+    expect(getTool('distribution-explorer')?.slug).toBe('distribution-explorer')
     expect(getTool('placeholder')).toBeUndefined() // retired in B3 (D44)
     expect(getTool('nope')).toBeUndefined()
   })
