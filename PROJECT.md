@@ -528,8 +528,48 @@ Reference values in `lib/stats/power.test.ts` and `tools/power-and-sample-size/m
 
 **4.5.5 Tool model.** d 0 to 1.5 (0.01), n 5 to 200, α 0.01/0.05/0.10, target 80/90/95%. CHOICE range of d: to 2 or more (very large effects) or to 1.5 (covers the usual 0.2/0.5/0.8 and keeps the noncentral density cheap); recommendation and decision: 1.5 (D78); at briefing 401 noncentral-density points took up to 250 ms at δ = 44.7, so the figure uses 201.
 
-### 4.6 to 4.9 New tools (written at briefing, D72)
-Opus writes these before the batch that needs them: 4.6 Monte Carlo (H1), 4.7 MCMC (H4), 4.8 optimisers (I1), 4.9 bias-variance (I4). Each has formulas, every CHOICE with its recommendation, reference values computed in R (`/usr/local/bin/Rscript`, the command recorded beside each value) and the sanity checks in D72.
+### 4.6 Monte Carlo (H1; written at briefing, D82)
+Reference values in `tools/monte-carlo/model.test.ts`, the R call beside each (R 4.5.3, `/usr/local/bin/Rscript`, printed with `formatC(v, digits = 10, format = "g")`).
+
+**4.6.1 Targets.** Each target is a curve f inside a box B = [a, b] × [0, h]; the truth is factor × ∫f.
+- π: quarter circle f(x) = √(1 − x²) on [0, 1], h = 1, factor 4. Truth `pi` = 3.141592654; hit probability p = π/4 = 0.7853981634.
+- x²: on [0, 1], h = 1. Truth 1/3; p = 1/3.
+- sin(πx): on [0, 1], h = 1. Truth `2/pi` = 0.6366197724; p the same.
+- Bell: the standard normal density on [−3, 3], h = 0.4 (above `dnorm(0)` = 0.3989422804). Truth `pnorm(3) - pnorm(-3)` = 0.9973002039; p = truth/2.4 = 0.4155417516.
+
+**4.6.2 Estimator and standard error.** With n darts uniform in B and H of them on or under the curve (H ~ Binomial(n, p)), the estimate is factor × |B| × H/n. It is unbiased, and its standard error is SE(n) = factor × |B| × √(p(1 − p)/n) = c/√n. c: π `4*sqrt(pi/4*(1-pi/4))` = 1.642183368; x² `sqrt(1/3*2/3)` = 0.4714045208; sin `sqrt(2/pi*(1-2/pi))` = 0.4809730115; bell `2.4*sqrt(p*(1-p))` = 1.182756438. SE for π at n = 100, 1,000, 10,000, 100,000: 0.1642183368, 0.05193039778, 0.01642183368, 0.005193039778. The 95% band is truth ± z × SE(n), z = `qnorm(0.975)` = 1.959963985.
+- CHOICE estimator in the tool: hit-or-miss (what the darts show) or the sample mean of f at random x (smaller constant, π: `sqrt(32/3 - pi^2)` = 0.8927834371 against 1.642); recommendation and decision: hit-or-miss, the other named in the explainer.
+- CHOICE band: normal approximation or exact binomial quantiles (exact but jagged at small n); recommendation and decision: normal approximation, called "about 95%" in the explainer.
+- Darts for 95% of runs within ±0.005 of π: `ceiling((qnorm(0.975)*1.642183368/0.005)^2)` = 414381.
+
+**4.6.3 Darts.** Dart i (from 0) uses its own generator `createRng(intervalSeed(seed, i))` (D47): x first, then y, each uniform; a hit when y ≤ f(x). A run holds at most 100,000 darts; the board shows the first 20,000. Regression guard (our own output, D8): π, seed 12345, 1,000 darts → 782 hits, estimate 3.128.
+
+**4.6.4 Sanity checks (D72).** Over 300 seeds the mean error is within 4 standard errors of 0 and the mean squared error within 4 standard deviations of SE(n)², the bands from the binomial moments (μ₄ = np(1 − p)(1 + 3(n − 2)p(1 − p))) fixed before running; one run of 100,000 darts per target (seed 20261216) within 4 SE; each curve stays inside its box and its Simpson area equals truth/factor.
+
+**4.6.5 Tool views.** Running estimate against log₁₀ n on [0, 5], sampled at 90 checkpoints round(10^(k/20)) without repeats, plus the current n; y axis truth ± z × SE(10) (π: 2.12377556 to 4.159409747). Error panel: log₁₀ |error| and the straight line log₁₀ SE(n) = log₁₀ c − ½ log₁₀ n (π: log₁₀ c = 0.2154216492), y axis whole decades from ⌊log₁₀ c⌋ − 3 to ⌈log₁₀ c⌉, an exact estimate drawn on the floor. Play adds 1 dart per frame below 100, then a tenth of the current power of ten: 370 frames to 100,000.
+
+### 4.7 MCMC (H4; written at briefing, D85)
+Reference values in `lib/stats/mcmc.test.ts` and `tools/mcmc/model.test.ts`, the R call beside each.
+
+**4.7.1 Targets** (normalised densities, so the tests can check them; the sampler uses only log-density differences).
+- Correlated normal: mean (0, 0), variances 1, correlation ρ = 0.9; π(x, y) = `dnorm(x) * dnorm(y, 0.9*x, sqrt(0.19))`. View [−4, 4]². At (0.5, 0.3): 0.3036978491; peak at (0, 0): 0.3651264807.
+- Banana: x ~ N(0, 1), y | x ~ N(x² − 1, 0.5²); π = `dnorm(x) * dnorm(y, x^2 - 1, 0.5)`. Mean (0, 0); Var x = 1, Cov = 0, Var y = Var(x²) + 0.25 = 2.25. View x [−4, 4], y [−3, 5]. At (1, 0.2): 0.1782211853; peak at (0, −1): 0.3183098862.
+- Two peaks: equal mixture of N((2, 2), 0.6² I) and N((−2, −2), 0.6² I). Mean (0, 0); Var = 0.36 + 4 = 4.36, Cov = 4. View [−4, 4]². At the peak (2, 2): 0.2210485321; at (0, 0): 6.607290284e-6.
+- Checks (D72): each density integrates to 1 on a trapezoid grid and its first and second moments match the values above.
+
+**4.7.2 Algorithm.** Random-walk Metropolis-Hastings: from (x, y) propose (x + w z₁, y + w z₂), z standard normal, and accept when log π(proposal) − log π(current) ≥ 0 or u < exp(that difference), u uniform; a rejection repeats the current point. Step i (from 1) uses `createRng(intervalSeed(seed, i − 1))`: z₁, z₂, then u. Start (−3, 3) for every target.
+- CHOICE proposal: one width for both directions (the textbook sampler, one control) or a covariance adapted to the target (faster, hides the lesson); recommendation and decision: one width.
+- CHOICE start: at the mode (no warm-up to see) or off the target at (−3, 3) (burn-in is visible); recommendation and decision: (−3, 3).
+- CHOICE readouts: running means over every point from the start (what the trace shows) or after a burn-in (a second setting to explain); recommendation and decision: every point, burn-in explained in the explainer.
+
+**4.7.3 Acceptance at stationarity (correlated normal).** For a normal target with covariance Σ and proposal step z ~ N(0, w² I), given z the log ratio is −zᵀΣ⁻¹x − q/2 with q = zᵀΣ⁻¹z, and zᵀΣ⁻¹x ~ N(0, q) when x ~ π, so α(w) = E_z[2Φ(−√q/2)]. R `integrate` over z (rel.tol 1e-10), widths 0.1, 0.25, 0.5, 1, 2, 3: 0.8938604846, 0.7450215426, 0.5459372002, 0.3139254526, 0.1377390434, 0.07513329469. Cross-checks: for Σ = I the same integral equals 1 − w/√(w² + 4); 2,000,000 simulated steps in R at w = 1 gave 0.31387. Test: 20,000 one-step trials from exact draws of π, binomial band of 4 SE.
+
+**4.7.4 Long-run behaviour (D72).** 40 chains (seeds 1 to 40) of 6,000 steps, first 1,000 dropped, reproduce E x, E y, E x², E xy, E y² within 4 standard errors taken from the spread of the 40 chain averages (in effect sd/√(effective sample size)): correlated at width 0.5, banana at width 1, two peaks at width 2.5. Two peaks at width 0.2: 20 chains of 3,000 steps each stay in the peak they find (after step 500 none comes within 2 of the other centre) and both peaks are found.
+
+**4.7.5 Tool model.** Width 0.05 to 3 in steps of 0.05 (default 1); at most 10,000 steps; contours on a 101 × 101 grid over the view at peak × exp(−r²/2), r = 3, 2, 1 (for a normal target the ellipses that hold 1 − e^(−r²/2) = 98.9%, 86.5% and 39.3%); up to 2,000 visited points drawn, evenly strided; the last 25 moves joined; trace at most about 1,000 points on a step axis from the ladder 100, 200, 500, 1,000, 2,000, 5,000, 10,000. Regression guard (our own output, D8): defaults, 1,000 steps → 315 accepted.
+
+### 4.8 and 4.9 New tools (written at briefing, D72)
+Opus writes these before the batch that needs them: 4.8 optimisers (I1), 4.9 bias-variance (I4). Each has formulas, every CHOICE with its recommendation, reference values computed in R (`/usr/local/bin/Rscript`, the command recorded beside each value) and the sanity checks in D72.
 
 ---
 
@@ -665,6 +705,13 @@ Format: ID, decision, why. Update as we go.
 | D79 | Power UI at `/lab/power-and-sample-size`, new registry category `testing` ("Hypothesis testing"), title "How many observations does a study need?"; α hatched, power solid Bar, β dotted, with a worded key; power-against-n panel with the target line and the needed n | The three regions differ by pattern, not only tone; the second panel answers the sample-size question directly |
 | D80 | Power explainer: the text and claims table in `docs/steps/G6.md` (six misreadings) | D52 pattern |
 | D81 | G7 reviews both phase G tools in one pass (D53 rules, as C6), F2's unused `CanvasPoints` and `ContourPlot` deferred to the first tool that uses them; Lighthouse stays a user check (D60); after G7 the loop stops for the merge decision (D46) | One review for one phase; components are reviewed where they are first seen |
+| D82 | Monte Carlo maths and model (H1, section 4.6): four targets (π by a quarter circle, x², sin πx, the normal curve on ±3), hit-or-miss estimate with SE = c/√n and a normal-approximation 95% band; dart i seeded by `intervalSeed(seed, i)` (D47); runs to 100,000 darts, the board keeps 20,000; Play batches 1 then a tenth of the power of ten | The darts are the estimator, so the picture and the number agree; the cap keeps memory and drawing bounded while reaching 1/√n over five decades |
+| D83 | Monte Carlo UI at `/lab/monte-carlo`, new registry category `simulation` ("Simulation"), title "How can random darts measure an area?"; board on `CanvasPoints` (hits Ink dots, misses Graphite rings: shape as well as tone); running estimate with its dashed 95% funnel on log n; error and SE on log-log axes; `CurveFigure` gains optional `yMin`, `yTicks`, `yFormat` (line curves only; default 0 keeps every existing figure unchanged) | The two panels show unbiasedness and the 1/√n rate directly; the CurveFigure change is the smallest one that allows axes not starting at 0 |
+| D84 | Monte Carlo explainer: the text and claims table in `docs/steps/H3.md` (six misreadings, closing "The advanced version: MCMC" section); the sentence linking to `/lab/mcmc` is added in H6, once that page exists | D52 pattern; D70 framing without a dead link in between |
+| D85 | MCMC maths and model (H4, section 4.7): three normalised 2D targets, random-walk Metropolis-Hastings with one proposal width (0.05 to 3, default 1), start (−3, 3), step i seeded by `intervalSeed(seed, i − 1)`; at most 10,000 steps; readouts over every point from the start; acceptance at stationarity checked against an exact integral | One width is the lesson; the off-target start makes burn-in visible; exact acceptance rates give a test that does not depend on our own output |
+| D86 | MCMC UI at `/lab/mcmc`, category `simulation`, title "How do you sample from a distribution you cannot draw from directly?" (D70); `ContourPlot` with visited points, the last 25 moves, a ring at the current point and a cross at a rejected proposal (shape, not tone); two trace panels with dashed running means (using D83's `yMin`); Ink and Graphite only | Points, path and rejections are told apart by mark shape; traces show burn-in and sticking |
+| D87 | MCMC explainer: the text and claims table in `docs/steps/H6.md` (six misreadings); H6 also adds the link sentence to the Monte Carlo explainer | D52 pattern; completes D70 |
+| D88 | H7 reviews both phase H tools in one pass (D53 rules, as G7), including `CanvasPoints` and `ContourPlot` (deferred by D81 to their first use); Lighthouse stays a user check (D60); after H7 the loop stops for the merge decision (D46) | One review for one phase |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
