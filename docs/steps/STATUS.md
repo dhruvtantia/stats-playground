@@ -1,5 +1,5 @@
-step: G5
-state: built
-executor: Sonnet
+step: none
+state: none
+executor: -
 updated: 2026-12-16
-note: G5 built, all 14 checks passed (892 tests); awaiting /done. Browser checks run on port 3100.
+note: G5 approved. Reviewer verdict PASS. Unverified: browser checks 5-12, builder-reported only.
