@@ -99,7 +99,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **G1** Distribution explorer `model.ts`: family, parameters and their valid ranges, interval probability and quantile readouts, moments ("undefined" for Cauchy), with tests. MATH `S`
 - [x] **G2** Distribution explorer UI: family picker, parameter sliders, curve that reshapes, draggable shaded interval, readouts `S`
 - [x] **G3** Distribution explorer `explainer.mdx` `S` draft, `O` fact-check
-- [ ] **G4** Power and sample size: `lib/stats/power.ts` (noncentral t, two-sample and one-sample t tests, power for n and n for power) and `model.ts`, with tests. MATH `S`
+- [x] **G4** Power and sample size: `lib/stats/power.ts` (noncentral t, two-sample and one-sample t tests, power for n and n for power) and `model.ts`, with tests. MATH `S`
 - [ ] **G5** Power UI: null and alternative curves with alpha, beta and power shaded, power curve against n `S`
 - [ ] **G6** Power `explainer.mdx` `S` draft, `O` fact-check
 - [ ] **G7** Phase G review pass (critique, audit, guidelines), phone and keyboard check `S`
