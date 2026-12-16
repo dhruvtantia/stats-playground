@@ -111,7 +111,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **H4** MCMC `lib/stats/mcmc.ts` and `model.ts`: random-walk Metropolis-Hastings on 2D targets (correlated normal, banana, two peaks), acceptance rate, trace, running means, with tests. MATH `S`
 - [x] **H5** MCMC UI: chain trail over the target's contours, trace plots, proposal width control, acceptance readout `S`
 - [x] **H6** MCMC `explainer.mdx` (framed as Monte Carlo when you cannot sample directly) `S` draft, `O` fact-check
-- [ ] **H7** Phase H review pass, phone and keyboard check `S`
+- [x] **H7** Phase H review pass, phone and keyboard check `S`
 
 ### Phase I: gradient descent and bias-variance
 - [ ] **I1** Gradient descent `lib/stats/optimise.ts` and `model.ts`: loss surfaces (least-squares bowl, Rosenbrock, saddle), gradient descent, momentum, Adam, divergence detection, with tests. MATH `S`
@@ -742,6 +742,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in G3 (16 Dec 2026):** no values to record (D77 logged). Reviewer verdict PASS. Unverified: browser checks 6-8 (Try this numbers, phone width), builder-reported only. Non-blocking reviewer remark: explainer pair 6 says mean, median and peak coincide 'only for a symmetric distribution with one peak', which is loose for the Cauchy (symmetric, one peak, but no mean); wording could be tightened later.
 
 **Recorded in G7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/distribution-explorer and /lab/power-and-sample-size: performance and accessibility [unverified] (pending, run by the user); phase-f preview built for 5d15bce (`Vercel – stats-playground` success). Reviewer verdict PASS on re-review. Unverified: browser keyboard, motion and behaviour runs and Vercel status relied on the builder's report.
+
+**Recorded in H7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/monte-carlo and /lab/mcmc: performance and accessibility [unverified] (pending, run by the user); phase-f preview built for e2d1dd6 (`Vercel – stats-playground` success). Reviewer verdict PASS. Unverified: Lighthouse mobile scores (D60 user check); browser keyboard, motion and behaviour runs and Vercel status relied on the builder's report.
 
 ---
 
