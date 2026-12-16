@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-15 15:30
-note: Phases F-I planned (D68-D72) on branch phase-f. Next: briefs batch 8 (F1-G7) by Opus. E2 launch gate moved last (D71): About photo, domain, Lighthouse, phone check
+updated: 2026-12-16 10:55
+note: Briefs batch 8 written (F1, F2, G1-G7; D73-D81; PROJECT.md 4.4 and 4.5). Next: F1 (MATH) by Sonnet. After G7 the loop stops for the phase-f merge decision (D46). E2 launch gate stays last (D71)
