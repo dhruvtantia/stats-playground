@@ -92,7 +92,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **E3** Chart bar contrast and hover states (answers Q16, Q17) `S`
 
 ### Phase F: foundations for the new tools (D68-D72)
-- [ ] **F1** `lib/stats/distributions.ts` part 3: log-gamma, regularised incomplete gamma and beta and their inverses; pdf, cdf, quantile, mean, variance for gamma, chi-square, beta, F, Cauchy, exponential, lognormal, binomial, Poisson. MATH `S`
+- [x] **F1** `lib/stats/distributions.ts` part 3: log-gamma, regularised incomplete gamma and beta and their inverses; pdf, cdf, quantile, mean, variance for gamma, chi-square, beta, F, Cauchy, exponential, lognormal, binomial, Poisson. MATH `S`
 - [ ] **F2** Shared figures: `CurveFigure` (one or more curves, shaded region, reshaping tween that respects reduced motion), `CanvasPoints` (thousands of marks on canvas under an SVG axis), `ContourPlot` (marching squares, pure function tested) `S`
 
 ### Phase G: distribution explorer and power

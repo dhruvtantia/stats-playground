@@ -248,3 +248,385 @@ export function tQuantile(p: number, df: number): number {
   }
   return p < 0.5 ? -hi : hi
 }
+
+// Part 3 (F1). Regularised incomplete gamma: series (x < a + 1) and continued fraction (Numerical Recipes 6.2,
+// modified Lentz). Inverses of I_x(a, b) and P(a, x): bisection to adjacent doubles. Families as Distribution
+// objects; discrete quantile = smallest integer k with cdf(k) >= p. Decision D73.
+
+/** A probability distribution with fixed parameters. */
+export interface Distribution {
+  readonly kind: 'continuous' | 'discrete'
+  /** Smallest and largest possible values; may be -Infinity or Infinity. */
+  readonly support: readonly [number, number]
+  /** Density (continuous) or probability mass (discrete; 0 at non-integers). NaN in, NaN out. */
+  pdf(x: number): number
+  /** P(X <= x). NaN in, NaN out. */
+  cdf(x: number): number
+  /** Continuous: the x with cdf(x) = p. Discrete: the smallest integer k with cdf(k) >= p. Needs 0 < p < 1. */
+  quantile(p: number): number
+  /** Infinity when the mean diverges to +Infinity; NaN when it is undefined. */
+  readonly mean: number
+  /** Infinity when the mean is finite but the variance diverges; NaN when the mean is not finite. */
+  readonly variance: number
+}
+
+function checkPositive(name: string, v: number): void {
+  if (!Number.isFinite(v) || v <= 0) throw new RangeError(`${name} must be finite and > 0, got ${v}`)
+}
+
+function checkFinite(name: string, v: number): void {
+  if (!Number.isFinite(v)) throw new RangeError(`${name} must be finite, got ${v}`)
+}
+
+function checkP(p: number): void {
+  if (!(p > 0 && p < 1)) throw new RangeError(`p must be in (0, 1), got ${p}`)
+}
+
+/** ln B(a, b) = ln Γ(a) + ln Γ(b) - ln Γ(a + b), for a, b > 0. */
+export function logBeta(a: number, b: number): number {
+  checkPositive('a', a)
+  checkPositive('b', b)
+  return logGammaRaw(a) + logGammaRaw(b) - logGammaRaw(a + b)
+}
+
+function gammaFront(a: number, x: number): number {
+  return Math.exp(-x + a * Math.log(x) - logGammaRaw(a))
+}
+
+/** P(a, x) by its series, for x < a + 1. */
+function gammaSeries(a: number, x: number): number {
+  let ap = a
+  let del = 1 / a
+  let sum = del
+  for (let n = 1; n <= MAXIT; n++) {
+    ap += 1
+    del *= x / ap
+    sum += del
+    if (Math.abs(del) < Math.abs(sum) * EPS) return sum * gammaFront(a, x)
+  }
+  throw new Error('regIncGamma: series did not converge')
+}
+
+/** Q(a, x) by its continued fraction (modified Lentz), for x >= a + 1. */
+function gammaContFrac(a: number, x: number): number {
+  let b = x + 1 - a
+  let c = 1 / FPMIN
+  let d = 1 / b
+  let h = d
+  for (let i = 1; i <= MAXIT; i++) {
+    const an = -i * (i - a)
+    b += 2
+    d = an * d + b
+    if (Math.abs(d) < FPMIN) d = FPMIN
+    c = b + an / c
+    if (Math.abs(c) < FPMIN) c = FPMIN
+    d = 1 / d
+    const del = d * c
+    h *= del
+    if (Math.abs(del - 1) <= EPS) return gammaFront(a, x) * h
+  }
+  throw new Error('regIncGamma: continued fraction did not converge')
+}
+
+function checkGammaArgs(a: number, x: number): void {
+  checkPositive('a', a)
+  if (!(x >= 0)) throw new RangeError(`x must be >= 0, got ${x}`)
+}
+
+/** Regularised lower incomplete gamma P(a, x) = γ(a, x) / Γ(a), for a > 0, x >= 0 (x may be Infinity). */
+export function regIncGammaP(a: number, x: number): number {
+  checkGammaArgs(a, x)
+  if (x === 0) return 0
+  if (x === Infinity) return 1
+  return x < a + 1 ? gammaSeries(a, x) : 1 - gammaContFrac(a, x)
+}
+
+/** Regularised upper incomplete gamma Q(a, x) = 1 - P(a, x), for a > 0, x >= 0 (x may be Infinity). */
+export function regIncGammaQ(a: number, x: number): number {
+  checkGammaArgs(a, x)
+  if (x === 0) return 1
+  if (x === Infinity) return 0
+  return x < a + 1 ? 1 - gammaSeries(a, x) : gammaContFrac(a, x)
+}
+
+/** The x >= 0 with P(a, x) = p, for 0 < p < 1, a > 0 (doubling bracket, then bisection to adjacent doubles). */
+export function regIncGammaPInv(p: number, a: number): number {
+  checkP(p)
+  checkPositive('a', a)
+  let lo = 0
+  let hi = Math.max(1, a)
+  while (regIncGammaP(a, hi) < p) {
+    lo = hi
+    hi = 2 * hi
+  }
+  for (;;) {
+    const mid = lo + (hi - lo) / 2
+    if (mid <= lo || mid >= hi) break
+    if (regIncGammaP(a, mid) < p) lo = mid
+    else hi = mid
+  }
+  return hi
+}
+
+/** The x in [0, 1] with I_x(a, b) = p, for 0 < p < 1, a, b > 0 (bisection to adjacent doubles). */
+export function regIncBetaInv(p: number, a: number, b: number): number {
+  checkP(p)
+  checkPositive('a', a)
+  checkPositive('b', b)
+  let lo = 0
+  let hi = 1
+  for (;;) {
+    const mid = lo + (hi - lo) / 2
+    if (mid <= lo || mid >= hi) break
+    if (ibeta(mid, 1 - mid, a, b) < p) lo = mid
+    else hi = mid
+  }
+  return hi
+}
+
+/** Smallest integer k in [lo + 1, hi] with cdf(k) >= p, given cdf(lo) < p <= cdf(hi). */
+function integerQuantile(cdf: (k: number) => number, p: number, lo: number, hi: number): number {
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (cdf(mid) >= p) hi = mid
+    else lo = mid
+  }
+  return hi
+}
+
+/** Normal with mean and standard deviation sd > 0. */
+export function normalDist(mean: number, sd: number): Distribution {
+  checkFinite('mean', mean)
+  checkPositive('sd', sd)
+  return {
+    kind: 'continuous',
+    support: [-Infinity, Infinity],
+    pdf: (x) => normalPdf(x, mean, sd),
+    cdf: (x) => normalCdf(x, mean, sd),
+    quantile: (p) => normalQuantile(p, mean, sd),
+    mean,
+    variance: sd * sd,
+  }
+}
+
+/** Student t with df > 0 degrees of freedom (df may be non-integer). */
+export function tDist(df: number): Distribution {
+  checkPositive('df', df)
+  const logC = logGammaRaw((df + 1) / 2) - logGammaRaw(df / 2) - 0.5 * Math.log(df * Math.PI)
+  return {
+    kind: 'continuous',
+    support: [-Infinity, Infinity],
+    pdf: (x) => Math.exp(logC - ((df + 1) / 2) * Math.log1p((x * x) / df)),
+    cdf: (x) => tCdf(x, df),
+    quantile: (p) => tQuantile(p, df),
+    mean: df > 1 ? 0 : NaN,
+    variance: df > 2 ? df / (df - 2) : df > 1 ? Infinity : NaN,
+  }
+}
+
+/** Gamma with shape k > 0 and scale θ > 0 (mean kθ). */
+export function gammaDist(shape: number, scale: number): Distribution {
+  checkPositive('shape', shape)
+  checkPositive('scale', scale)
+  const logNorm = logGammaRaw(shape) + Math.log(scale)
+  return {
+    kind: 'continuous',
+    support: [0, Infinity],
+    pdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (x < 0 || x === Infinity) return 0
+      if (x === 0) return shape < 1 ? Infinity : shape === 1 ? 1 / scale : 0
+      const z = x / scale
+      return Math.exp((shape - 1) * Math.log(z) - z - logNorm)
+    },
+    cdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      return x <= 0 ? 0 : regIncGammaP(shape, x / scale)
+    },
+    quantile: (p) => scale * regIncGammaPInv(p, shape),
+    mean: shape * scale,
+    variance: shape * scale * scale,
+  }
+}
+
+/** Chi-square with df > 0 degrees of freedom: gamma with shape df/2, scale 2. */
+export function chiSquareDist(df: number): Distribution {
+  checkPositive('df', df)
+  return gammaDist(df / 2, 2)
+}
+
+/** Exponential with rate λ > 0 (mean 1/λ). */
+export function exponentialDist(rate: number): Distribution {
+  checkPositive('rate', rate)
+  return {
+    kind: 'continuous',
+    support: [0, Infinity],
+    pdf: (x) => (Number.isNaN(x) ? NaN : x < 0 ? 0 : rate * Math.exp(-rate * x)),
+    cdf: (x) => (Number.isNaN(x) ? NaN : x <= 0 ? 0 : -Math.expm1(-rate * x)),
+    quantile: (p) => {
+      checkP(p)
+      return -Math.log1p(-p) / rate
+    },
+    mean: 1 / rate,
+    variance: 1 / (rate * rate),
+  }
+}
+
+/** Beta with shapes a > 0 and b > 0, on [0, 1]. */
+export function betaDist(a: number, b: number): Distribution {
+  checkPositive('a', a)
+  checkPositive('b', b)
+  const lb = logBeta(a, b)
+  const s = a + b
+  return {
+    kind: 'continuous',
+    support: [0, 1],
+    pdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (x < 0 || x > 1) return 0
+      if (x === 0) return a < 1 ? Infinity : a === 1 ? b : 0
+      if (x === 1) return b < 1 ? Infinity : b === 1 ? a : 0
+      return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - lb)
+    },
+    cdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      return x <= 0 ? 0 : x >= 1 ? 1 : ibeta(x, 1 - x, a, b)
+    },
+    quantile: (p) => regIncBetaInv(p, a, b),
+    mean: a / s,
+    variance: (a * b) / (s * s * (s + 1)),
+  }
+}
+
+/** F (Fisher-Snedecor) with d1 > 0 and d2 > 0 degrees of freedom. */
+export function fDist(d1: number, d2: number): Distribution {
+  checkPositive('d1', d1)
+  checkPositive('d2', d2)
+  const logC = 0.5 * d1 * Math.log(d1) + 0.5 * d2 * Math.log(d2) - logBeta(d1 / 2, d2 / 2)
+  return {
+    kind: 'continuous',
+    support: [0, Infinity],
+    pdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (x < 0 || x === Infinity) return 0
+      if (x === 0) return d1 < 2 ? Infinity : d1 === 2 ? 1 : 0
+      return Math.exp(logC + (0.5 * d1 - 1) * Math.log(x) - 0.5 * (d1 + d2) * Math.log(d2 + d1 * x))
+    },
+    cdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (x <= 0) return 0
+      if (x === Infinity) return 1
+      const u = d1 * x
+      return ibeta(u / (u + d2), d2 / (u + d2), d1 / 2, d2 / 2)
+    },
+    quantile: (p) => {
+      const q = regIncBetaInv(p, d1 / 2, d2 / 2)
+      return q === 1 ? Infinity : (d2 * q) / (d1 * (1 - q))
+    },
+    mean: d2 > 2 ? d2 / (d2 - 2) : Infinity,
+    variance: d2 > 4 ? (2 * d2 * d2 * (d1 + d2 - 2)) / (d1 * (d2 - 2) ** 2 * (d2 - 4)) : d2 > 2 ? Infinity : NaN,
+  }
+}
+
+/** Cauchy with location x0 and scale γ > 0. Mean and variance undefined (NaN). */
+export function cauchyDist(location: number, scale: number): Distribution {
+  checkFinite('location', location)
+  checkPositive('scale', scale)
+  return {
+    kind: 'continuous',
+    support: [-Infinity, Infinity],
+    pdf: (x) => {
+      const z = (x - location) / scale
+      return 1 / (Math.PI * scale * (1 + z * z))
+    },
+    cdf: (x) => 0.5 + Math.atan((x - location) / scale) / Math.PI,
+    quantile: (p) => {
+      checkP(p)
+      return location + scale * Math.tan(Math.PI * (p - 0.5))
+    },
+    mean: NaN,
+    variance: NaN,
+  }
+}
+
+/** Lognormal: exp of N(mu, sigma^2), sigma > 0. */
+export function lognormalDist(mu: number, sigma: number): Distribution {
+  checkFinite('mu', mu)
+  checkPositive('sigma', sigma)
+  return {
+    kind: 'continuous',
+    support: [0, Infinity],
+    pdf: (x) => (Number.isNaN(x) ? NaN : x <= 0 || x === Infinity ? 0 : normalPdf(Math.log(x), mu, sigma) / x),
+    cdf: (x) => (Number.isNaN(x) ? NaN : x <= 0 ? 0 : normalCdf(Math.log(x), mu, sigma)),
+    quantile: (p) => Math.exp(normalQuantile(p, mu, sigma)),
+    mean: Math.exp(mu + (sigma * sigma) / 2),
+    variance: Math.expm1(sigma * sigma) * Math.exp(2 * mu + sigma * sigma),
+  }
+}
+
+/** Binomial: successes in n >= 1 independent trials (n an integer), each with probability p in [0, 1]. */
+export function binomialDist(n: number, p: number): Distribution {
+  if (!Number.isInteger(n) || n < 1) throw new RangeError(`n must be an integer >= 1, got ${n}`)
+  if (!(p >= 0 && p <= 1)) throw new RangeError(`p must be in [0, 1], got ${p}`)
+  const lgn = logGammaRaw(n + 1)
+  const cdf = (x: number): number => {
+    if (Number.isNaN(x)) return NaN
+    const k = Math.floor(x)
+    if (k < 0) return 0
+    if (k >= n) return 1
+    if (p === 0) return 1
+    if (p === 1) return 0
+    return ibeta(1 - p, p, n - k, k + 1)
+  }
+  return {
+    kind: 'discrete',
+    support: [0, n],
+    pdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (!Number.isInteger(x) || x < 0 || x > n) return 0
+      if (p === 0) return x === 0 ? 1 : 0
+      if (p === 1) return x === n ? 1 : 0
+      return Math.exp(lgn - logGammaRaw(x + 1) - logGammaRaw(n - x + 1) + x * Math.log(p) + (n - x) * Math.log1p(-p))
+    },
+    cdf,
+    quantile: (q) => {
+      checkP(q)
+      return integerQuantile(cdf, q, -1, n)
+    },
+    mean: n * p,
+    variance: n * p * (1 - p),
+  }
+}
+
+/** Poisson with mean λ > 0. */
+export function poissonDist(lambda: number): Distribution {
+  checkPositive('lambda', lambda)
+  const cdf = (x: number): number => {
+    if (Number.isNaN(x)) return NaN
+    if (x === Infinity) return 1
+    const k = Math.floor(x)
+    return k < 0 ? 0 : regIncGammaQ(k + 1, lambda)
+  }
+  return {
+    kind: 'discrete',
+    support: [0, Infinity],
+    pdf: (x) => {
+      if (Number.isNaN(x)) return NaN
+      if (!Number.isInteger(x) || x < 0) return 0
+      return Math.exp(x * Math.log(lambda) - lambda - logGammaRaw(x + 1))
+    },
+    cdf,
+    quantile: (q) => {
+      checkP(q)
+      let lo = -1
+      let hi = Math.max(1, Math.ceil(lambda))
+      while (cdf(hi) < q) {
+        lo = hi
+        hi = 2 * hi
+      }
+      return integerQuantile(cdf, q, lo, hi)
+    },
+    mean: lambda,
+    variance: lambda,
+  }
+}
