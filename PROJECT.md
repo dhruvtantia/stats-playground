@@ -119,7 +119,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **I3** Gradient descent `explainer.mdx` `S` draft, `O` fact-check
 - [x] **I4** Bias-variance `model.ts`: polynomial least squares (QR, not normal equations), train and test error by degree, repeated fits for bias squared and variance, with tests. MATH `S`
 - [x] **I5** Bias-variance UI: fitted curves over the data, error-by-degree chart with the U-shaped test curve, many-fits overlay `S`
-- [ ] **I6** Bias-variance `explainer.mdx` (overfitting, with the backtest example) `S` draft, `O` fact-check
+- [x] **I6** Bias-variance `explainer.mdx` (overfitting, with the backtest example) `S` draft, `O` fact-check
 - [ ] **I7** Phase I review pass, phone and keyboard check `S`
 
 ### Launch (last; D71)

@@ -1,3 +1,71 @@
 ## What you are seeing
 
-A polynomial of the chosen degree is fitted by least squares to noisy points from a known curve; the error on the points themselves and the error on new data are compared at every degree. The full explanation is written in the next step.
+Fitting a model means choosing one member of a family by making it agree with data. Here the family is polynomials of a chosen degree, the data are points from a known curve, y = sin 2πx, with random noise added, and the fit is the polynomial with the smallest mean squared distance to the points: the least-squares fit. Because the true curve is known, the tool can measure what is usually hidden: how well each fit predicts new points drawn the same way.
+
+The top panel shows your points, the true curve (dashed), your fit (solid), the fits to 20 other data sets drawn the same way (faint) and the average of 100 fits (dotted). The lower panel shows, at every degree from 0 to 9 and on a log scale, your fit's training error, its mean squared error on your own points (dotted), its test error, the mean squared error expected at a new point (solid), and the test error expected over many data sets (dashed).
+
+The expected test error splits into three parts. Noise is the scatter of new points around the true curve, which no fit can remove. Bias² measures how far the average fit is from the true curve: a polynomial that is too stiff misses the curve however many data sets it sees. Variance measures how much the fit changes from one data set to the next: a flexible polynomial chases the noise in the data it happened to get.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">The lower the training error, the better the model.</Callout>
+  <Callout kind="correct">Training error never rises as the degree goes up, because each degree can do everything the one below it can. With 10 points, degree 9 passes through every point and its training error is 0, yet with the defaults its test error is 0.959, against 0.123 at degree 3.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A fit that goes through every point has captured the curve.</Callout>
+  <Callout kind="correct">It has captured the noise as well. With 10 points and noise SD 0.3, the degree 9 fit is pinned to the points but swings between them and near the ends: its variance, averaged over x, is 14.4, about 160 times the noise variance of 0.09.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">More data fixes a model that is too simple.</Callout>
+  <Callout kind="correct">More data shrinks the variance, not the bias. A straight line has bias² 0.196 with 10 points and still 0.196 with 40, so its expected test error stays near 0.3 (0.304 and 0.291 at noise SD 0.3).</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The best degree is a property of the curve.</Callout>
+  <Callout kind="correct">It also depends on the noise and on how much data there is. With 10 points the expected test error is lowest at degree 3 when the noise SD is 0.3, and at degree 5 when it is 0.1: with less noise, extra flexibility costs less variance.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">A flexible enough model can bring the test error to zero.</Callout>
+  <Callout kind="correct">The noise sets a floor. New points scatter around the true curve with variance 0.09 at the default noise, so no fit, not even the true curve itself, has an expected test error below 0.09. The best degree reaches 0.133.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">The test error of your one fit is the error of the method.</Callout>
+  <Callout kind="correct">It is one draw. With the defaults at degree 8, your fit's test error is 0.516, while the test error expected over many data sets is 1.19: another data set can give a far worse fit. Judge a degree by the dashed curve, an average over data sets.</Callout>
+</CalloutPair>
+
+## The math
+
+At a point x the fit f̂(x) depends on the data set. For a new observation y = f(x) + ε, where the noise ε has variance σ², the expected squared error splits into noise, squared bias and variance (writing f and f̂ for their values at x, and f̄ for the average of f̂ over data sets):
+
+<MathBlock tex="\mathbb{E}(y - \hat f)^2 = \sigma^2 + (f - \bar f)^2 + \mathrm{Var}\,\hat f" />
+
+Averaged over x from 0 to 1, these are the readouts Noise, Bias² and Variance. For least squares at fixed points x₁, …, xₙ, the average fit is the fit to the noiseless values f(xᵢ), and its variance is
+
+<MathBlock tex="\mathrm{Var}\,\hat f(x) = \sigma^2\, h(x)^{\mathsf T} (X^{\mathsf T} X)^{-1} h(x)" />
+
+where h(x) = (1, t, t², …, tᵈ) with t = 2x − 1, and X is the matrix whose rows are h(x₁), …, h(xₙ). With p = d + 1 coefficients, the expected training error is
+
+<MathBlock tex="\frac{\mathrm{RSS}_0}{n} + \sigma^2\,\frac{n - p}{n}" />
+
+where RSS₀ is the residual sum of squares of the noiseless fit. Each added coefficient lowers the second term by σ²/n, even when all it fits is noise, and at p = n both terms are 0.
+
+The readouts "from 100 fits" estimate the same two parts from 100 data sets: bias² from the average of the fits, variance from their spread. Bias² read this way is on average too large by the variance divided by 100, the noise left in an average of 100 fits.
+
+Each fit is computed from a QR factorisation of X rather than by solving the normal equations XᵀX b = Xᵀy. Forming XᵀX squares the condition number: for degree 9 on 10 points it is about 8,500 for X and 72 million for XᵀX, and every factor of ten costs about one digit of accuracy.
+
+## The same mistake in a backtest
+
+A trading strategy tested on past prices is a fitted model, and its backtest result is a training error. Each rule tried and each parameter tuned is more flexibility spent on the same data. Suppose 20 unrelated rules, none with any real edge, are each tested on one year of daily returns. With one year of data, the measured annualised Sharpe ratio of a rule with no edge is roughly normal with mean 0 and standard deviation about 1. The best of the 20 then has an expected backtest Sharpe ratio of about 1.87, which looks like a strong strategy, while its expected Sharpe ratio on new data is still 0. The backtest picked the luckiest noise, as training error picks degree 9.
+
+The remedies are the ones this tool shows: judge a strategy on data that played no part in choosing it, such as a later period held out and used once; count how many rules were tried; and when two rules do about as well, prefer the simpler one.
+
+## Try this
+
+- With the defaults, move the degree from 0 to 9. The training error falls from 0.498 to 0.000. Your test error is lowest at degree 3, 0.123, and reaches 0.959 at degree 9; the expected test error goes from 0.133 at degree 3 to 14.450 at degree 9.
+- Set the degree to 3 and the noise SD to 0.1. The verdict now says the expected test error is lowest at degree 5, 0.018: less noise moves the best degree up.
+- Set the noise SD back to 0.3, choose 40 points and degree 9. The variance reads 0.0239 instead of 14.3601, and the expected test error is 0.114, close to the best, 0.103 at degree 3.
