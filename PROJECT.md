@@ -120,7 +120,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **I4** Bias-variance `model.ts`: polynomial least squares (QR, not normal equations), train and test error by degree, repeated fits for bias squared and variance, with tests. MATH `S`
 - [x] **I5** Bias-variance UI: fitted curves over the data, error-by-degree chart with the U-shaped test curve, many-fits overlay `S`
 - [x] **I6** Bias-variance `explainer.mdx` (overfitting, with the backtest example) `S` draft, `O` fact-check
-- [ ] **I7** Phase I review pass, phone and keyboard check `S`
+- [x] **I7** Phase I review pass, phone and keyboard check `S`
 
 ### Launch (last; D71)
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
@@ -779,6 +779,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in G7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/distribution-explorer and /lab/power-and-sample-size: performance and accessibility [unverified] (pending, run by the user); phase-f preview built for 5d15bce (`Vercel – stats-playground` success). Reviewer verdict PASS on re-review. Unverified: browser keyboard, motion and behaviour runs and Vercel status relied on the builder's report.
 
 **Recorded in H7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/monte-carlo and /lab/mcmc: performance and accessibility [unverified] (pending, run by the user); phase-f preview built for e2d1dd6 (`Vercel – stats-playground` success). Reviewer verdict PASS. Unverified: Lighthouse mobile scores (D60 user check); browser keyboard, motion and behaviour runs and Vercel status relied on the builder's report.
+
+**Recorded in I7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/gradient-descent and /lab/bias-variance: performance and accessibility [unverified] (pending, run by the user); phase-i preview built for 3714064 (`Vercel – stats-playground` success). Reviewer verdict PASS, no findings. Unverified: Lighthouse mobile scores (D60 user check); browser keyboard, motion and behaviour runs relied on the builder's report.
 
 ---
 
