@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTool, tools } from '@/tools/registry'
 
+// An unknown slug is rendered in full before the response starts, so notFound() answers HTTP 404 instead of
+// a 200 with the not-found page (D37's soft 404). dynamicParams is not allowed with cacheComponents (J1, D99).
+export const ensureStatic = 'navigation'
+
 export function generateStaticParams() {
   return tools.map((t) => ({ slug: t.slug }))
 }

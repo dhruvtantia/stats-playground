@@ -128,7 +128,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **E2c** Launch gate answers U1-U5 recorded (D97), Lighthouse 13.8.0 and a curl smoke on the live URL; ends waiting for U6, the real-phone look, after which E2 is ticked (`E2: launch gate passed`) `S`
 
 ### Phase J: launch hardening
-- [ ] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
+- [x] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
 - [ ] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
 - [ ] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
 
@@ -799,6 +799,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in I7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/gradient-descent and /lab/bias-variance: performance and accessibility [unverified] (pending, run by the user); phase-i preview built for 3714064 (`Vercel – stats-playground` success). Reviewer verdict PASS, no findings. Unverified: Lighthouse mobile scores (D60 user check); browser keyboard, motion and behaviour runs relied on the builder's report.
 
 **Recorded in E2c (17 Dec 2026):** launch gate answers (D97). U1 content: supplied; `aboutLaunchReady` and `projectsLaunchReady` true, no `[PLACEHOLDER]` on any of the 12 sitemap pages in production. U2 Lighthouse 13.8.0 mobile, the user's run on a local `next start` build of `main` at 32e81b1: performance 1.00 and accessibility 1.00 on all 12 pages (/, /lab, the eight tool pages, /about, /projects), single runs. E2c's run on https://stats-playground-woad.vercel.app (mobile, performance/accessibility): / 1.00/1.00, /lab 1.00/1.00, /lab/confidence-intervals 1.00/1.00, /lab/central-limit-theorem 1.00/1.00, /lab/distribution-explorer 1.00/1.00, /lab/power-and-sample-size 1.00/1.00, /lab/monte-carlo 0.97/1.00, /lab/mcmc 0.98/1.00, /lab/gradient-descent 1.00/1.00, /lab/bias-variance 0.99/1.00, /about 1.00/1.00, /projects 1.00/1.00; no noise-rule re-runs needed. U3 domain: keep stats-playground-woad.vercel.app; the user buys a domain later and attaches it in the Vercel dashboard (step K1, not briefed). U4 = D66, U5 = D67. Production smoke: 12 sitemap routes 200 with og:image, /resume.pdf and /portrait.svg 200, /lab/nope and /nope 404. U6 (real-phone look) waiting for the user.
+
+**Recorded in J1 (17 Dec 2026):** `/lab/<unknown>` answers 404 on the first request under `next start` (`ensureStatic = 'navigation'`, D99); production on Vercel already answered 404 before the fix. Reviewer verdict PASS, no findings. Unverified by the reviewer: check 8 (dev-server click-through and the dev log line for `/lab/nope`). Known pre-existing dev message: `Could not validate instant` errors for valid slugs under `next dev`, confirmed by the reviewer to exist on the baseline too.
 
 ---
 
