@@ -124,6 +124,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Launch (last; D71)
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
+- [ ] **E2b** Placeholder portrait on About (`public/portrait.svg`, `about.portrait`), swapped for a photo by one file and one line `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain.
@@ -747,6 +748,7 @@ Format: ID, decision, why. Update as we go.
 | D93 | Bias-variance UI at `/lab/bias-variance`, category `fitting`, title "Why does a model that fits its data perfectly predict badly?"; fit panel (points, dashed truth, solid fit, 20 faint fits, dotted average of 100) and error-by-degree panel on a log scale (solid test, dotted training, dashed expected test); degree slider, noise and points as segmented controls, seed and "New data" in Assumptions | The two panels show overfitting from both sides: the curve itself and the U-shaped error |
 | D94 | Bias-variance explainer: the text and claims table in `docs/steps/I6.md` (six misreadings and a section "The same mistake in a backtest": 20 unrelated no-edge rules on one year of daily data, best expected backtest Sharpe ratio 1.87) | D52 pattern; the backtest example from section 2 (I6) |
 | D95 | I7 reviews both phase I tools in one pass (D53 rules, as H7), including the `PlaybackBar` and `CurveFigure` changes; Lighthouse stays a user check (D60); after I7 the loop stops for the merge decision (D46) | One review for one phase |
+| D96 | About gets a placeholder portrait (E2b): `public/portrait.svg` (Surface panel, Hairline head and shoulders, "Photo to come" in Graphite), 192 x 240 under the h1 via `next/image` (`loading="eager"`, no config change), one typed field `about.portrait: { src, alt }` written on one line, plus a content test that the file exists and alt is non-empty. The image is a visual placeholder shipped while `aboutLaunchReady` stays true (its alt does not use `[PLACEHOLDER]`); the user swaps in `public/portrait.jpg` (4:5, at least 800 x 1000) and edits that line. No other code launch gap found at briefing | User request, 16 Dec 2026; DESIGN_PLAN allows a real photo later; checked by a scratch build, a scratch JPEG swap and a browser run at 375px and desktop, then removed |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
