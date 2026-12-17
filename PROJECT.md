@@ -131,7 +131,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
 - [x] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
 - [x] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
-- [ ] **E2d** The maker's photo on About (`public/portrait.jpg` from the user's graduation photo, no metadata; `portrait.svg` kept for the smoke script) and a "Page not found" title for an unknown `/lab/<slug>` (J2-02) (D102, D103) `S`
+- [x] **E2d** The maker's photo on About (`public/portrait.jpg` from the user's graduation photo, no metadata; `portrait.svg` kept for the smoke script) and a "Page not found" title for an unknown `/lab/<slug>` (J2-02) (D102, D103) `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
@@ -809,6 +809,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in J2 (17 Dec 2026):** launch audit of 13 pages at 375px and desktop on a production build: 4 findings, 0 fixed (J2-01 to J2-04, each decided in `docs/steps/J2.md`); tool default numbers as in their briefs. Reviewer verdict PASS, no findings. Unverified (the reviewer could not open the browser; these rest on the builder's report): the 375px/desktop matrix, keyboard pass, motion checks and the 26 screenshots. Optional follow-up for the user, not fixed: J2-02, no `<title>` on the 404 for an unknown `/lab/<slug>` (one line in `app/lab/[slug]/page.tsx`: return `{ title: 'Page not found' }` when the tool is undefined).
 
 **Recorded in J3 (17 Dec 2026):** `scripts/smoke.sh` (`npm run smoke`) passes against production, 18 checks; fails as expected with a wrong host or path. Reviewer verdict PASS, no findings; the brief's prose miscounted the FAIL lines for the wrong-path case (measured 4 failed), which does not matter.
+
+**Recorded in E2d (17 Dec 2026):** `/about` shows the maker's photo, `public/portrait.jpg` (800 x 1000, 121,502 bytes, SHA-256 158667fd..., no GPS or camera metadata), cropped from the user's graduation photo at x 290-770, y 305-905; `public/portrait.svg` kept for `scripts/smoke.sh`. J2-02 fixed: `/lab/<unknown>` has the title 'Page not found · Stats Playground' (404 and noindex unchanged). Live on the production URL only after `phase-e2c` is merged to `main` (D46). E2 still waits for U6. Reviewer verdict PASS, no blocking findings; the reviewer did not verify browser checks 6 and 7 or the look of the crop (the backdrop shows 'ALUM' at the top; the user may ask for a different crop via /fix).
 
 ---
 

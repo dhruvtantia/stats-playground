@@ -44,7 +44,7 @@ export const aboutLaunchReady = true
 // Drafted 15 Dec 2026 from the maker's resume and personal brand playbook (Q15); email and resume PDF approved for publishing 15 Dec 2026.
 export const about: About = {
   name: 'Dhruv Tantia',
-  portrait: { src: '/portrait.svg', alt: 'Placeholder where a photo of Dhruv Tantia will go' },
+  portrait: { src: '/portrait.jpg', alt: 'Dhruv Tantia' },
   homeLine: 'Made by Dhruv Tantia, a statistics and risk graduate who would rather show you the distribution than quote you the average.',
   intro: [
     "I'm Dhruv. I studied statistics and financial risk management at the University of Waterloo, then spent three work terms watching institutions price risk from the inside: pricing models at Gore Mutual, loss reserve forecasts at Reinsurance Management Associates, and credit rating models at Canada Life.",

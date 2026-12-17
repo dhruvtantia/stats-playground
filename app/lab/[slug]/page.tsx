@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/lab/[slug]'>): Promise<Metadata> {
   const { slug } = await params
   const tool = getTool(slug)
-  return tool ? { title: tool.title, description: tool.summary } : {}
+  return tool ? { title: tool.title, description: tool.summary } : { title: 'Page not found' }
 }
 
 export default async function ToolPage({ params }: PageProps<'/lab/[slug]'>) {
