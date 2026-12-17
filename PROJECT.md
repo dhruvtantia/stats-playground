@@ -125,9 +125,15 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Launch (last; D71)
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
 - [x] **E2b** Placeholder portrait on About (`public/portrait.svg`, `about.portrait`), swapped for a photo by one file and one line `S`
+- [ ] **E2c** Launch gate answers U1-U5 recorded (D97), Lighthouse 13.8.0 and a curl smoke on the live URL; ends waiting for U6, the real-phone look, after which E2 is ticked (`E2: launch gate passed`) `S`
+
+### Phase J: launch hardening
+- [ ] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
+- [ ] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
+- [ ] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
 
 ### Later (not scheduled)
-Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain.
+Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
 
 ---
 
@@ -610,7 +616,7 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E3, F1-I7 |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E3, F1-I7, J1-J3 |
 | Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
@@ -638,6 +644,7 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 8 | F1, F2, G1 to G7 | Foundations, distribution explorer and power: all lean on the F1 library (section 4.4, 4.5) |
 | 9 | H1 to H7 | Monte Carlo and MCMC: simulation tools, one sampling story (section 4.6, 4.7) |
 | 10 | I1 to I7 | Gradient descent and bias-variance: optimisation and fitting (section 4.8, 4.9) |
+| 11 | E2c, J1 to J3 | Launch: the user's gate answers, then hardening (404, audit, smoke script); briefs written 17 Dec 2026 |
 
 ---
 
@@ -689,7 +696,7 @@ Format: ID, decision, why. Update as we go.
 | D34 | Q4 adopted: no Papers nav item until Papers exists. Nav is site name, Lab, Projects, About; About added because PRODUCT.md's hiring readers look for About and the resume | A link to an empty page looks unfinished (Q4 recommendation, under D25) |
 | D35 | SiteNav and Footer are server components with no `usePathname`/`aria-current`; footer reads "Made by [PLACEHOLDER]." | Avoids a client path hook in the root layout under cacheComponents; maker's name not supplied (Q10). Revisit in E2 |
 | D36 | ToolLayout adds no headings to its lower slots (prose, callouts, math, try-this); the content brings its own. Assumptions row collapses below 768px only (`md`) | Explainer MDX has its own headings; stops duplicate headings |
-| D37 | Registry entries load tools lazily (`load: () => import('./<slug>')`); `/lab/[slug]` uses `generateStaticParams` plus `notFound()` with no `dynamicParams`; unknown slugs may return status 200 with noindex | cacheComponents forbids `dynamicParams` and streams the shell first (Next docs); lazy loading keeps the registry importable in Vitest |
+| D37 | Registry entries load tools lazily (`load: () => import('./<slug>')`); `/lab/[slug]` uses `generateStaticParams` plus `notFound()` with no `dynamicParams`; unknown slugs may return status 200 with noindex (soft 404 fixed in J1, D99) | cacheComponents forbids `dynamicParams` and streams the shell first (Next docs); lazy loading keeps the registry importable in Vitest |
 | D38 | `lib/site.ts` `SITE_URL = https://stats-playground-woad.vercel.app` drives sitemap and robots; robots disallows `/dev/` | Q11 default until a domain is chosen |
 | D39 | Controls use native elements: range input, radio fieldset, `type="text" inputMode="numeric"`; `NumberField` validation in tested `lib/controls/parseInteger.ts`; invalid entry shows text plus icon and never calls onChange | Native keyboard behaviour and accessibility; `type="number"` accepts `e`, `.` and wheel changes |
 | D40 | `usePlayback`: one rAF loop driven by a pure tested reducer, ticks capped at 100 ms, optional step limit; reduced motion makes Play jump to the limit (or one second of steps when there is no limit); `reducedMotion` override for the dev page | PROJECT A7 asks for a tested reducer; built-in browser cannot emulate the OS reduced-motion setting |
@@ -749,6 +756,11 @@ Format: ID, decision, why. Update as we go.
 | D94 | Bias-variance explainer: the text and claims table in `docs/steps/I6.md` (six misreadings and a section "The same mistake in a backtest": 20 unrelated no-edge rules on one year of daily data, best expected backtest Sharpe ratio 1.87) | D52 pattern; the backtest example from section 2 (I6) |
 | D95 | I7 reviews both phase I tools in one pass (D53 rules, as H7), including the `PlaybackBar` and `CurveFigure` changes; Lighthouse stays a user check (D60); after I7 the loop stops for the merge decision (D46) | One review for one phase |
 | D96 | About gets a placeholder portrait (E2b): `public/portrait.svg` (Surface panel, Hairline head and shoulders, "Photo to come" in Graphite), 192 x 240 under the h1 via `next/image` (`loading="eager"`, no config change), one typed field `about.portrait: { src, alt }` written on one line, plus a content test that the file exists and alt is non-empty. The image is a visual placeholder shipped while `aboutLaunchReady` stays true (its alt does not use `[PLACEHOLDER]`); the user swaps in `public/portrait.jpg` (4:5, at least 800 x 1000) and edits that line. No other code launch gap found at briefing | User request, 16 Dec 2026; DESIGN_PLAN allows a real photo later; checked by a scratch build, a scratch JPEG swap and a browser run at 375px and desktop, then removed |
+| D97 | Launch gate answers (user, 17 Dec 2026), recorded by E2c: U1 content supplied (both launch-ready flags true); U2 Lighthouse 13.8.0 mobile on a local `next start` build of `main` at 32e81b1, performance and accessibility 1.00 on all 12 pages, single runs, plus E2c's run on the live URL; U3 keep `stats-playground-woad.vercel.app`, the user buys a domain later and attaches it in the Vercel dashboard, then step K1 (not briefed) changes `SITE_URL`; U4 = D66, U5 = D67; the merge to `main` is done (32e81b1). E2 is ticked only after U6 (the user's real-phone look), with commit `E2: launch gate passed`; E2c ends by setting STATUS to `waiting-for-input` on E2. While E2 waits, its line is not rebuilt (its build part is done, D65) | Records what only the user could answer; keeps E2's tick tied to the one item still open. A live performance score below 0.90 is re-run twice and judged by the median, a rule fixed before the run (network noise), not a widened threshold |
+| D98 | Phase J ("launch hardening": J1-J3) runs on `phase-e2c`, the branch its briefs and E2c are on, not a new `phase-j` from `main` (which would lack the briefs); merged to `main` only on the user's word (D46). Order E2c, J1, J2, J3 kept: production on Vercel already answers 404 for unknown `/lab/<slug>` (measured at briefing: `/lab/nope`, `/lab/zzq1768`, `/lab/a/b` 404), so J2 and J3 do not need J1 deployed | One branch for the remaining launch work; the soft 404 exists only under a local `next start` |
+| D99 | J1: `export const ensureStatic = 'navigation'` in `app/lab/[slug]/page.tsx` makes an unknown slug render fully before the response starts, so `notFound()` answers 404 on the first request under `next start` (measured: before, first request 200 and the next 404; after, 404 every time; tool pages, route table and sitemap unchanged). `dynamicParams` is not allowed with Cache Components (Next 16.5.1 docs). Rejected: a `proxy.ts` rewrite (also measured 404) because it runs on every `/lab/*` request and needs a second slug list. `next dev` then logs an `InvariantError ... static shell` line for unknown slugs (dev only). No test asserted the old status; no test changes. Partly supersedes D37 | The smallest change that the Next docs name for this case ("wait for complete static output") |
+| D100 | J2 launch audit: all 13 pages (12 sitemap pages and the 404) on a `next start` build in the built-in browser, at 375px and desktop: scroll width, one h1, nav and footer links, target sizes, console errors, `[PLACEHOLDER]`, screenshots; a keyboard pass to the footer on every page; motion (home stops by itself, reduced-motion end state, no tool moves on its own); each tool's default numbers from its own brief; `impeccable detect` per page, no critique or audit playbooks (done per phase). Fixes under D53's rules; content text, tokens, tests and models are out of bounds | First pass over the whole site together after E2b, E3 and J1; production build avoids dev-only overlay errors |
+| D101 | J3: `scripts/smoke.sh [base-url] [sitemap-host]` (bash 3.2, curl and grep only; both default to the production URL) checks every sitemap page for 200, `<title>`, meta description and `og:image` on the host, every sitemap URL on the host, robots `Sitemap:`, `/resume.pdf` and `/portrait.svg` 200, `/lab/no-such-tool` and `/no-such-page` 404; exits 1 on any failure. `npm run smoke` added (`"smoke": "bash scripts/smoke.sh"`); not part of `npm run check` or CI (it needs a live site). Measured at briefing: production 18 of 18; a wrong host or path fails; a local build fails only the tool 404 without J1 and passes with it | A launch and domain-switch (K1) gate in seconds, with no dependency |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
