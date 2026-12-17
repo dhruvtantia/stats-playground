@@ -1,5 +1,5 @@
-step: none
-state: none
-executor: -
+step: E2
+state: waiting-for-input
+executor: Sonnet
 updated: 2026-12-17
-note: Briefs E2c, J1-J3 written (D97-D101). Next: E2c (E2 stays unticked and is not rebuilt; it is ticked after U6, D97). Type `/go`.
+note: Launch waits for you: U6, open every page of https://stats-playground-woad.vercel.app on a real phone, then /go phone look fine (or say what is wrong) (docs/steps/E2c.md)

@@ -106,3 +106,37 @@ At E2c's `/done`: nothing more (the record is this step's content, edit 1). At E
 
 ## Commit message
 `E2c: launch gate answers U1-U5 recorded (Lighthouse on production, domain stays vercel.app, Q16/Q17 = D66/D67), production smoke; U6 phone look waiting for the user`
+
+## Report (step E2c, 17 Dec 2026)
+
+### Lighthouse 13.8.0 mobile on https://stats-playground-woad.vercel.app (performance / accessibility, single runs)
+| Path | Perf | A11y |
+|---|---|---|
+| / | 1.00 | 1.00 |
+| /lab | 1.00 | 1.00 |
+| /lab/confidence-intervals | 1.00 | 1.00 |
+| /lab/central-limit-theorem | 1.00 | 1.00 |
+| /lab/distribution-explorer | 1.00 | 1.00 |
+| /lab/power-and-sample-size | 1.00 | 1.00 |
+| /lab/monte-carlo | 0.97 | 1.00 |
+| /lab/mcmc | 0.98 | 1.00 |
+| /lab/gradient-descent | 1.00 | 1.00 |
+| /lab/bias-variance | 0.99 | 1.00 |
+| /about | 1.00 | 1.00 |
+| /projects | 1.00 | 1.00 |
+
+No page was below 0.90, so the noise rule did not apply.
+
+### Production smoke
+12 sitemap paths, each `200 og:image=1 placeholders=0`, in the expected order. `/resume.pdf 200 application/pdf`, `/portrait.svg 200 image/svg+xml`, `/robots.txt 200 text/plain; charset=utf-8`, `/sitemap.xml 200 application/xml`, `/lab/nope 404 text/html; charset=utf-8`, `/nope 404 text/html; charset=utf-8`.
+
+### Checks
+| # | Result |
+|---|---|
+| 1 | Pass: `M PROJECT.md`, `M docs/steps/E2c.md` (STATUS too once set) |
+| 2 | Pass: hunks `@@ -800,0 +801,2 @@` (section 7, after the I7 paragraph), `@@ -819 +821 @@` (Q11), `@@ -823 +825 @@` (Q15) |
+| 3 | Pass: `1`, `1`; `vitest run content` 2 files, 16 tests passed |
+| 4 | Pass: 12 lines, all `13.8.0 mobile`; a11y 1.00 on all; perf 0.97 to 1.00 |
+| 5 | Pass: as above |
+| 6 | Pass: `1`; `0` |
+| 7 | Pass: `npm run check` exit 0; Vitest 34 files, 1111 tests |

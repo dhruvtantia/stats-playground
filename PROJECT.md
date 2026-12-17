@@ -125,7 +125,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Launch (last; D71)
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
 - [x] **E2b** Placeholder portrait on About (`public/portrait.svg`, `about.portrait`), swapped for a photo by one file and one line `S`
-- [ ] **E2c** Launch gate answers U1-U5 recorded (D97), Lighthouse 13.8.0 and a curl smoke on the live URL; ends waiting for U6, the real-phone look, after which E2 is ticked (`E2: launch gate passed`) `S`
+- [x] **E2c** Launch gate answers U1-U5 recorded (D97), Lighthouse 13.8.0 and a curl smoke on the live URL; ends waiting for U6, the real-phone look, after which E2 is ticked (`E2: launch gate passed`) `S`
 
 ### Phase J: launch hardening
 - [ ] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
@@ -798,6 +798,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 
 **Recorded in I7 (16 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/gradient-descent and /lab/bias-variance: performance and accessibility [unverified] (pending, run by the user); phase-i preview built for 3714064 (`Vercel – stats-playground` success). Reviewer verdict PASS, no findings. Unverified: Lighthouse mobile scores (D60 user check); browser keyboard, motion and behaviour runs relied on the builder's report.
 
+**Recorded in E2c (17 Dec 2026):** launch gate answers (D97). U1 content: supplied; `aboutLaunchReady` and `projectsLaunchReady` true, no `[PLACEHOLDER]` on any of the 12 sitemap pages in production. U2 Lighthouse 13.8.0 mobile, the user's run on a local `next start` build of `main` at 32e81b1: performance 1.00 and accessibility 1.00 on all 12 pages (/, /lab, the eight tool pages, /about, /projects), single runs. E2c's run on https://stats-playground-woad.vercel.app (mobile, performance/accessibility): / 1.00/1.00, /lab 1.00/1.00, /lab/confidence-intervals 1.00/1.00, /lab/central-limit-theorem 1.00/1.00, /lab/distribution-explorer 1.00/1.00, /lab/power-and-sample-size 1.00/1.00, /lab/monte-carlo 0.97/1.00, /lab/mcmc 0.98/1.00, /lab/gradient-descent 1.00/1.00, /lab/bias-variance 0.99/1.00, /about 1.00/1.00, /projects 1.00/1.00; no noise-rule re-runs needed. U3 domain: keep stats-playground-woad.vercel.app; the user buys a domain later and attaches it in the Vercel dashboard (step K1, not briefed). U4 = D66, U5 = D67. Production smoke: 12 sitemap routes 200 with og:image, /resume.pdf and /portrait.svg 200, /lab/nope and /nope 404. U6 (real-phone look) waiting for the user.
+
 ---
 
 ## 8. Open questions for you
@@ -816,10 +818,10 @@ Answers needed before the step shown. Recommendation first.
 | Q8 | ~~Is confidence level typed freely (e.g. 92.5%) or only 80/90/95/99?~~ Adopted: four presets in v1 (D49). | | |
 | Q9 | ~~Phone layout of the controls strip?~~ Adopted: collapsible "Assumptions" panel (D26). | | |
 | Q10 | ~~Name, resume, bio, blurbs: when?~~ Merged into Q15. | | |
-| Q11 | Domain name (affects metadata and sitemap base URL) | E2 launch gate (U3, D65) | Use the `vercel.app` URL until decided; the base URL is one config value. |
+| Q11 | ~~Domain name (affects metadata and sitemap base URL)~~ Answered 17 Dec 2026: keep the vercel.app URL for now; the user buys a domain later and attaches it in the Vercel dashboard, then step K1 changes `SITE_URL` (D97). | K1 (not briefed) | |
 | Q12 | ~~Install a Node version manager and Node LTS?~~ Answered yes, 12 Dec (D19). | | |
 | Q13 | ~~OK to let Impeccable download its engine binary?~~ Answered yes, 13 Dec 2026 (`/go-opus Q13 yes`). | | |
 | Q14 | ~~Commit straight to `main`, or a branch per phase with a Vercel preview?~~ Answered 14 Dec 2026: `main` for phase A (D22); a separate branch per phase from phase B (D46). | | |
-| Q15 | Content you need to supply, and when: your name as shown on the site, a one-line "who made it", About intro, courses (name + link), reading list, the three project blurbs and links, resume PDF, LinkedIn, GitHub and email links | E2 launch gate (U1, D65; no longer blocks D1, D2: placeholders ship until you supply it, D61). Also new: the one-line `homeLine` for the home page (E1, D63) | Send them whenever, or edit `content/about.ts` and `content/projects.ts` yourself (each gap is marked `[PLACEHOLDER]`; the resume goes in `public/resume.pdf`). |
+| Q15 | ~~Content you need to supply~~ Answered: the user supplied it before E2b; both launch-ready flags are true (D97). | | |
 | Q16 | ~~Histogram bar fill contrast (C6 review finding F3): the bar fill is lighter than the 3:1 non-text contrast a reader may expect against the paper background. Keep the current fill, or darken it (a token change in `app/globals.css`)?~~ Answered: D66 | E2 launch gate (U4, D65) | Decide after looking at the preview on a real phone. A token change affects both tools, so it needs your word. |
 | Q17 | ~~Hover states (C6 review finding F4): controls have focus and active styles but no hover styles. Add a subtle hover state to buttons, segmented options and links, or keep the site hover-free?~~ Answered: D67 | E2 launch gate (U5, D65) | Add a subtle hover (border or ink shift, no motion), as a small token step in phase E. |
