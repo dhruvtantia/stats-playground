@@ -129,7 +129,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase J: launch hardening
 - [x] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
-- [ ] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
+- [x] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
 - [ ] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
 
 ### Later (not scheduled)
@@ -801,6 +801,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in E2c (17 Dec 2026):** launch gate answers (D97). U1 content: supplied; `aboutLaunchReady` and `projectsLaunchReady` true, no `[PLACEHOLDER]` on any of the 12 sitemap pages in production. U2 Lighthouse 13.8.0 mobile, the user's run on a local `next start` build of `main` at 32e81b1: performance 1.00 and accessibility 1.00 on all 12 pages (/, /lab, the eight tool pages, /about, /projects), single runs. E2c's run on https://stats-playground-woad.vercel.app (mobile, performance/accessibility): / 1.00/1.00, /lab 1.00/1.00, /lab/confidence-intervals 1.00/1.00, /lab/central-limit-theorem 1.00/1.00, /lab/distribution-explorer 1.00/1.00, /lab/power-and-sample-size 1.00/1.00, /lab/monte-carlo 0.97/1.00, /lab/mcmc 0.98/1.00, /lab/gradient-descent 1.00/1.00, /lab/bias-variance 0.99/1.00, /about 1.00/1.00, /projects 1.00/1.00; no noise-rule re-runs needed. U3 domain: keep stats-playground-woad.vercel.app; the user buys a domain later and attaches it in the Vercel dashboard (step K1, not briefed). U4 = D66, U5 = D67. Production smoke: 12 sitemap routes 200 with og:image, /resume.pdf and /portrait.svg 200, /lab/nope and /nope 404. U6 (real-phone look) waiting for the user.
 
 **Recorded in J1 (17 Dec 2026):** `/lab/<unknown>` answers 404 on the first request under `next start` (`ensureStatic = 'navigation'`, D99); production on Vercel already answered 404 before the fix. Reviewer verdict PASS, no findings. Unverified by the reviewer: check 8 (dev-server click-through and the dev log line for `/lab/nope`). Known pre-existing dev message: `Could not validate instant` errors for valid slugs under `next dev`, confirmed by the reviewer to exist on the baseline too.
+
+**Recorded in J2 (17 Dec 2026):** launch audit of 13 pages at 375px and desktop on a production build: 4 findings, 0 fixed (J2-01 to J2-04, each decided in `docs/steps/J2.md`); tool default numbers as in their briefs. Reviewer verdict PASS, no findings. Unverified (the reviewer could not open the browser; these rest on the builder's report): the 375px/desktop matrix, keyboard pass, motion checks and the 26 screenshots. Optional follow-up for the user, not fixed: J2-02, no `<title>` on the 404 for an unknown `/lab/<slug>` (one line in `app/lab/[slug]/page.tsx`: return `{ title: 'Page not found' }` when the tool is undefined).
 
 ---
 
