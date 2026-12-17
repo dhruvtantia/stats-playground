@@ -1,3 +1,71 @@
 ## What you are seeing
 
-Each optimiser starts at the ring and, at every step, moves against the gradient of the loss, the direction in which it falls fastest; the learning rate sets how far. The full explanation is written in the next step.
+Fitting a model means choosing its parameters to make a loss small. Gradient descent does it by walking downhill: at each step it computes the gradient, the direction in which the loss rises fastest, and moves a short way the opposite way. The learning rate sets how far.
+
+The top panel is a map of the loss drawn with contour lines, like a hiking map. All three optimisers start at the ring, and the plus marks the minimum. Plain gradient descent is the solid line ending in a dot. Momentum, the dashed line ending in a square, keeps a running sum of past gradients and so builds up speed along a steady slope. Adam, the dotted line ending in a triangle, divides each coordinate’s step by a running average of the size of its gradient. The lower panel shows how far each loss is above the minimum at each step, on a log scale, so steady progress is a straight line.
+
+The bowl is a real fitting problem: the mean squared error of a straight line y = a + bx through five points, as a function of its intercept a and slope b. Its minimum, (1, 0.5), is the least-squares line, the answer a statistics package computes directly. The valley is Rosenbrock’s function, a standard test with a long, curved, nearly flat floor. The saddle has a flat point at (0, 0) that is not a minimum.
+
+## Common misreadings
+
+<CalloutPair>
+  <Callout kind="misreading">A larger learning rate always reaches the minimum faster.</Callout>
+  <Callout kind="correct">Only up to a limit. On the bowl, gradient descent converges at any rate below 0.298 and diverges above it: at 0.5 its loss explodes and the run stops at step 8. The limit is 2 divided by the largest curvature of the loss.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Gradient descent heads straight for the minimum.</Callout>
+  <Callout kind="correct">It heads straight downhill, across the contour lines, and in a long narrow bowl downhill points mostly across the bowl rather than along it. At a rate of 0.2 the path zigzags from side to side on its way to the minimum.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Adam is always the best optimiser.</Callout>
+  <Callout kind="correct">Adam moves each coordinate by about the learning rate per step, however steep the loss. In the valley at rate 0.002, momentum is within 0.01 of the minimum at step 596 while Adam is still 1.85 away after 2,000 steps. At rate 0.1 Adam gets there at step 972, but gradient descent and momentum diverge at step 2. Each optimiser has its own range of good rates.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Where the gradient is zero, the loss is at a minimum.</Callout>
+  <Callout kind="correct">The gradient is also zero at a saddle point. On the saddle, a start exactly on the line y = 0 never leaves it: gradient descent slides to (0, 0) and stops there, 0.25 above the true minimum. The tool starts 0.001 above that line, which is enough to escape, slowly.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">When the loss stops falling, the optimiser has finished.</Callout>
+  <Callout kind="correct">On the saddle, gradient descent’s loss levels off near 0, the saddle’s own level, while the path creeps away from the ridge. At step 100 it is still 0.24 above the minimum, and it gets within 0.01 of the minimum only at step 179. A flat stretch of the loss can be a plateau, not the bottom.</Callout>
+</CalloutPair>
+
+<CalloutPair>
+  <Callout kind="misreading">Momentum is gradient descent with a bigger step.</Callout>
+  <Callout kind="correct">On a steady slope its steps do grow to 1/(1 − 0.9) = 10 times those of gradient descent, but that is not the same as a tenfold rate: on the bowl, gradient descent at rate 1 diverges at step 4, while momentum at rate 0.1 is within 0.01 of the minimum at step 85. The running sum adds up the parts of the gradient that keep their sign and cancels the parts that flip from step to step.</Callout>
+</CalloutPair>
+
+## The math
+
+Gradient descent with learning rate η updates the parameters θ by
+
+<MathBlock tex="\theta_{k+1} = \theta_k - \eta\,\nabla L(\theta_k)" />
+
+Near a minimum θ* the loss is close to a quadratic with Hessian H, the matrix of second derivatives; for the bowl it is exactly quadratic, with H = XᵀX/n. The error after k steps is then
+
+<MathBlock tex="\theta_k - \theta^* = (I - \eta H)^k\,(\theta_0 - \theta^*)" />
+
+so each step multiplies the error along an eigenvector of H by 1 − ηλ, where λ is its eigenvalue. The run converges when every |1 − ηλ| is below 1, that is when η is below 2/λ_max. For the bowl the eigenvalues are 6.70 and 0.298, so the limit is 2/6.70 = 0.298, and along the flat direction the error shrinks by only 1 − 0.298η per step. Their ratio, 22.5, is the condition number: the larger it is, the narrower the bowl and the slower gradient descent.
+
+Momentum keeps a velocity v, with β = 0.9:
+
+<MathBlock tex="v_{k+1} = \beta v_k + \nabla L(\theta_k)" />
+
+<MathBlock tex="\theta_{k+1} = \theta_k - \eta\, v_{k+1}" />
+
+On a quadratic it converges when η is below 2(1 + β)/λ_max, which for the bowl is 0.567.
+
+Adam keeps running averages m of the gradient and v of its square (weights β₁ = 0.9 and β₂ = 0.999), corrects them for starting at zero, giving m̂ and v̂, and moves each coordinate by
+
+<MathBlock tex="-\eta\,\hat m \,/\, (\sqrt{\hat v} + \epsilon), \qquad \epsilon = 10^{-8}" />
+
+which is about η in size whatever the scale of the gradient.
+
+## Try this
+
+- With the defaults (bowl, rate 0.1), add 100 steps twice. Momentum is within 0.01 of the minimum first, at step 85, then Adam at step 165 and gradient descent at step 176.
+- Set the rate to 0.2 and add 100 steps: gradient descent zigzags across the bowl and gets there at step 87. Set it to 0.5: gradient descent diverges at step 8, while momentum gets there at step 98 and Adam at step 86.
+- Choose Valley and add 100 steps 20 times: momentum is there at step 596, gradient descent is still 0.20 away and Adam 1.85 away. Set the rate to 0.1 and add 100 steps 10 times: gradient descent and momentum diverge at step 2, and Adam is within 0.01 at step 972.

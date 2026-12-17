@@ -2,4 +2,4 @@ step: none
 state: none
 executor: -
 updated: 2026-12-16
-note: I2 approved (reviewer PASS, no findings). Unverified (builder only, no independent look): browser checks 4-14.
+note: I3 approved and committed (reviewer PASS; unverified: browser check 9, 375px KaTeX overflow).
