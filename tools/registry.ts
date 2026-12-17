@@ -94,6 +94,15 @@ export const tools: readonly ToolEntry[] = [
     date: '2026-12-16',
     load: () => import('./gradient-descent'),
   },
+  {
+    slug: 'bias-variance',
+    title: 'Why does a model that fits its data perfectly predict badly?',
+    summary: 'Fit polynomials of rising degree to noisy points, and watch the training error fall while the error on new data falls and then climbs, as bias gives way to variance.',
+    category: 'fitting',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./bias-variance'),
+  },
 ]
 
 export function getTool(slug: string): ToolEntry | undefined {

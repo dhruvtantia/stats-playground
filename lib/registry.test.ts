@@ -40,6 +40,7 @@ describe('tool registry', () => {
     expect(getTool('monte-carlo')?.slug).toBe('monte-carlo')
     expect(getTool('mcmc')?.slug).toBe('mcmc')
     expect(getTool('gradient-descent')?.slug).toBe('gradient-descent')
+    expect(getTool('bias-variance')?.slug).toBe('bias-variance')
     expect(getTool('placeholder')).toBeUndefined() // retired in B3 (D44)
     expect(getTool('nope')).toBeUndefined()
   })
