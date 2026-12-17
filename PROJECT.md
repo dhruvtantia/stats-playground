@@ -131,6 +131,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
 - [x] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
 - [x] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
+- [ ] **E2d** The maker's photo on About (`public/portrait.jpg` from the user's graduation photo, no metadata; `portrait.svg` kept for the smoke script) and a "Page not found" title for an unknown `/lab/<slug>` (J2-02) (D102, D103) `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
@@ -616,7 +617,7 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E3, F1-I7, J1-J3 |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3 |
 | Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
@@ -645,6 +646,7 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 9 | H1 to H7 | Monte Carlo and MCMC: simulation tools, one sampling story (section 4.6, 4.7) |
 | 10 | I1 to I7 | Gradient descent and bias-variance: optimisation and fitting (section 4.8, 4.9) |
 | 11 | E2c, J1 to J3 | Launch: the user's gate answers, then hardening (404, audit, smoke script); briefs written 17 Dec 2026 |
+| 12 | E2d | The user's photo and the J2-02 title, approved together (brief written 17 Dec 2026) |
 
 ---
 
@@ -761,6 +763,8 @@ Format: ID, decision, why. Update as we go.
 | D99 | J1: `export const ensureStatic = 'navigation'` in `app/lab/[slug]/page.tsx` makes an unknown slug render fully before the response starts, so `notFound()` answers 404 on the first request under `next start` (measured: before, first request 200 and the next 404; after, 404 every time; tool pages, route table and sitemap unchanged). `dynamicParams` is not allowed with Cache Components (Next 16.5.1 docs). Rejected: a `proxy.ts` rewrite (also measured 404) because it runs on every `/lab/*` request and needs a second slug list. `next dev` then logs an `InvariantError ... static shell` line for unknown slugs (dev only). No test asserted the old status; no test changes. Partly supersedes D37 | The smallest change that the Next docs name for this case ("wait for complete static output") |
 | D100 | J2 launch audit: all 13 pages (12 sitemap pages and the 404) on a `next start` build in the built-in browser, at 375px and desktop: scroll width, one h1, nav and footer links, target sizes, console errors, `[PLACEHOLDER]`, screenshots; a keyboard pass to the footer on every page; motion (home stops by itself, reduced-motion end state, no tool moves on its own); each tool's default numbers from its own brief; `impeccable detect` per page, no critique or audit playbooks (done per phase). Fixes under D53's rules; content text, tokens, tests and models are out of bounds | First pass over the whole site together after E2b, E3 and J1; production build avoids dev-only overlay errors |
 | D101 | J3: `scripts/smoke.sh [base-url] [sitemap-host]` (bash 3.2, curl and grep only; both default to the production URL) checks every sitemap page for 200, `<title>`, meta description and `og:image` on the host, every sitemap URL on the host, robots `Sitemap:`, `/resume.pdf` and `/portrait.svg` 200, `/lab/no-such-tool` and `/no-such-page` 404; exits 1 on any failure. `npm run smoke` added (`"smoke": "bash scripts/smoke.sh"`); not part of `npm run check` or CI (it needs a live site). Measured at briefing: production 18 of 18; a wrong host or path fails; a local build fails only the tool 404 without J1 and passes with it | A launch and domain-switch (K1) gate in seconds, with no dependency |
+| D102 | E2d: the About portrait becomes the user's own graduation photo (supplied in chat and chosen by the user, 17 Dec 2026): `public/portrait.jpg`, made with macOS `sips` only (no download, no dependency) from a scratch copy of the source: JPEG, crop x 290-770, y 305-905 of the 1086 x 1448 original (4:5, face centred, top edge below the backdrop's "WATERLOO" line, face about 35% of the height so it reads at 192 x 240), resized to 800 x 1000, 121,502 bytes, SHA-256 158667fd..., no GPS or camera metadata (Exif block holds the pixel size only). `about.portrait` becomes `{ src: '/portrait.jpg', alt: 'Dhruv Tantia' }`; `aboutLaunchReady` stays true; `content/content.test.ts` unchanged (its pattern accepts .jpg). `public/portrait.svg` is kept because `scripts/smoke.sh` checks it (D101). E2d runs while E2 waits for U6, as J1-J3 did: the supervisor sets STATUS to E2d for the build and back to E2 `waiting-for-input` (U6) after `/done`; the photo reaches the production URL only when `phase-e2c` is merged to `main` (D46) | User request, 17 Dec 2026 (D96 prepared the one-line swap); crop chosen by eye at full size and at 192 x 240 on a scratch build, browser-checked at 375px and desktop |
+| D103 | E2d fixes J2-02: `generateMetadata` in `app/lab/[slug]/page.tsx` returns `{ title: 'Page not found' }` for an unknown slug (the template makes it "Page not found · Stats Playground", as `/nope`); J1's `ensureStatic = 'navigation'` and the 404 status unchanged. Measured: under J1 the unknown-slug 404 is served as an error shell with no HTML `<title>` (before and after), the title comes from the React payload, so the brief checks it in the payload and with `document.title`, not with a `<title>` grep | User's choice, 17 Dec 2026 (J2 left it to the user) |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
