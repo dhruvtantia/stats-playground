@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-export type ToolCategory = 'estimation' | 'distributions' | 'testing' | 'simulation'
+export type ToolCategory = 'estimation' | 'distributions' | 'testing' | 'simulation' | 'fitting'
 export type ToolStatus = 'live' | 'building' | 'planned'
 
 /** Props every tool component receives from /lab/[slug]. */
@@ -20,12 +20,13 @@ export type ToolEntry = {
   load: () => Promise<{ default: ComponentType<ToolProps> }>
 }
 
-export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions', 'testing', 'simulation']
+export const categoryOrder: readonly ToolCategory[] = ['estimation', 'distributions', 'testing', 'simulation', 'fitting']
 export const categoryLabels: Record<ToolCategory, string> = {
   estimation: 'Estimation',
   distributions: 'Distributions',
   testing: 'Hypothesis testing',
   simulation: 'Simulation',
+  fitting: 'Fitting models',
 }
 export const statusLabels: Record<ToolStatus, string> = { live: 'Live', building: 'Being built', planned: 'Planned' }
 
@@ -83,6 +84,15 @@ export const tools: readonly ToolEntry[] = [
     status: 'live',
     date: '2026-12-16',
     load: () => import('./mcmc'),
+  },
+  {
+    slug: 'gradient-descent',
+    title: 'How does gradient descent find the bottom of a loss?',
+    summary: 'Race gradient descent, momentum and Adam downhill over the contours of a loss, and see how the learning rate decides whether each one creeps, zigzags or flies off.',
+    category: 'fitting',
+    status: 'live',
+    date: '2026-12-16',
+    load: () => import('./gradient-descent'),
   },
 ]
 

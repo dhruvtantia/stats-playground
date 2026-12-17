@@ -13,8 +13,8 @@ export type Curve = {
   ys: readonly number[]
   /** line (default): a density. stems: a probability mass at each x. */
   kind?: 'line' | 'stems'
-  /** solid (default) Ink 2px, or dashed Graphite 1.5px for a reference curve. */
-  style?: 'solid' | 'dashed'
+  /** solid (default) Ink 2px, dashed Graphite 1.5px for a reference curve, or dotted Ink 2px (round dots). */
+  style?: 'solid' | 'dashed' | 'dotted'
   /** Direct label, drawn above the curve at labelX. */
   label?: string
   labelX?: number
@@ -211,7 +211,8 @@ export function CurveFigure({
                 fill="none"
                 className={c.style === 'dashed' ? 'stroke-graphite' : 'stroke-ink'}
                 strokeWidth={c.style === 'dashed' ? 1.5 : 2}
-                strokeDasharray={c.style === 'dashed' ? '6 4' : undefined}
+                strokeDasharray={c.style === 'dashed' ? '6 4' : c.style === 'dotted' ? '0.5 4' : undefined}
+                strokeLinecap={c.style === 'dotted' ? 'round' : undefined}
                 vectorEffect="non-scaling-stroke"
               />
             </svg>

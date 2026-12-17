@@ -115,7 +115,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase I: gradient descent and bias-variance
 - [x] **I1** Gradient descent `lib/stats/optimise.ts` and `model.ts`: loss surfaces (least-squares bowl, Rosenbrock, saddle), gradient descent, momentum, Adam, divergence detection, with tests. MATH `S`
-- [ ] **I2** Gradient descent UI: contour map with optimiser paths racing, learning-rate control, loss-against-step chart `S`
+- [x] **I2** Gradient descent UI: contour map with optimiser paths racing, learning-rate control, loss-against-step chart `S`
 - [ ] **I3** Gradient descent `explainer.mdx` `S` draft, `O` fact-check
 - [ ] **I4** Bias-variance `model.ts`: polynomial least squares (QR, not normal equations), train and test error by degree, repeated fits for bias squared and variance, with tests. MATH `S`
 - [ ] **I5** Bias-variance UI: fitted curves over the data, error-by-degree chart with the U-shaped test curve, many-fits overlay `S`
