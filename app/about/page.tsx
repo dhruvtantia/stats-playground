@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { RuledList } from '@/components/layout/RuledList'
 import { about } from '@/content/about'
@@ -27,6 +28,14 @@ export default function AboutPage() {
       {/* Reading mode: Newsreader 18px, line-height 1.65, 62ch column (DESIGN_PLAN "About page"). */}
       <div className="prose-read">
         <h1 className="font-sans text-h2 font-semibold">About</h1>
+        <Image
+          src={about.portrait.src}
+          alt={about.portrait.alt}
+          width={192}
+          height={240}
+          loading="eager"
+          className="mt-6 block h-60 w-48 border border-hairline bg-surface object-cover"
+        />
         {about.intro.map((paragraph, i) => (
           <p key={i} className="mt-4">{paragraph}</p>
         ))}

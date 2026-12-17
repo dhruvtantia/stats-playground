@@ -124,7 +124,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Launch (last; D71)
 - [ ] **E2** Metadata, sitemap check, Lighthouse, phone check, final deploy `S`
-- [ ] **E2b** Placeholder portrait on About (`public/portrait.svg`, `about.portrait`), swapped for a photo by one file and one line `S`
+- [x] **E2b** Placeholder portrait on About (`public/portrait.svg`, `about.portrait`), swapped for a photo by one file and one line `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain.
@@ -775,6 +775,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in C6 (14 Dec 2026):** Lighthouse 13.8.0 mobile on /lab/central-limit-theorem: performance [unverified] (pending, run by the user), accessibility [unverified] (pending, run by the user); phase-c preview built for 9b5513b (`Vercel – stats-playground` status: see the C6 report).
 
 **Recorded in E2 (build part, 14 Dec 2026):** share images, icons, 404 and dev-only `/dev` built; launch gate U1-U6 waiting for the user.
+
+**Recorded in E2b:** placeholder portrait `public/portrait.svg` on `/about` (192 x 240, `about.portrait`); swap to a photo per docs/steps/E2b.md.
 
 **Recorded in G3 (16 Dec 2026):** no values to record (D77 logged). Reviewer verdict PASS. Unverified: browser checks 6-8 (Try this numbers, phone width), builder-reported only. Non-blocking reviewer remark: explainer pair 6 says mean, median and peak coincide 'only for a symmetric distribution with one peak', which is loose for the Cauchy (symmetric, one peak, but no mean); wording could be tightened later.
 

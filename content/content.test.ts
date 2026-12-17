@@ -60,6 +60,12 @@ describe('about content', () => {
     expect(about.links.map((l) => l.key)).toEqual(['resume', 'linkedin', 'github', 'email'])
   })
 
+  it('portrait is an image file in public/ with alt text', () => {
+    expect(about.portrait.src).toMatch(/^\/[a-z0-9-]+\.(svg|jpg|jpeg|png|webp)$/)
+    expect(hrefProblem(about.portrait.src)).toBeNull()
+    expect(about.portrait.alt.trim().length).toBeGreaterThan(0)
+  })
+
   it('every href is the placeholder or usable (no dead links)', () => {
     const hrefs = [...about.links.map((l) => l.href), ...[...about.reading, ...about.studied].flatMap((r) => (r.href ? [r.href] : []))]
     for (const href of hrefs) if (href !== PLACEHOLDER) expect(hrefProblem(href)).toBeNull()

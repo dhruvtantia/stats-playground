@@ -15,9 +15,18 @@ export type AboutLink = {
   href: string
 }
 
+export type AboutPortrait = {
+  /** A file in public/: '/portrait.svg' (the placeholder) or the real photo, e.g. '/portrait.jpg'. Shown at 192 x 240 px (4:5). */
+  src: string
+  /** What the picture shows. For the real photo, the maker's name. */
+  alt: string
+}
+
 export type About = {
   /** The maker's name as shown on the site (footer: "Made by <name>."). */
   name: string
+  /** Shown under the page title. To use a real photo: add public/portrait.jpg and change this one line (docs/steps/E2b.md). */
+  portrait: AboutPortrait
   /** One sentence for the home page: who made the site, in the maker's words. */
   homeLine: string
   /** First person, the maker's own words; one string per paragraph. */
@@ -35,6 +44,7 @@ export const aboutLaunchReady = true
 // Drafted 15 Dec 2026 from the maker's resume and personal brand playbook (Q15); email and resume PDF approved for publishing 15 Dec 2026.
 export const about: About = {
   name: 'Dhruv Tantia',
+  portrait: { src: '/portrait.svg', alt: 'Placeholder where a photo of Dhruv Tantia will go' },
   homeLine: 'Made by Dhruv Tantia, a statistics and risk graduate who would rather show you the distribution than quote you the average.',
   intro: [
     "I'm Dhruv. I studied statistics and financial risk management at the University of Waterloo, then spent three work terms watching institutions price risk from the inside: pricing models at Gore Mutual, loss reserve forecasts at Reinsurance Management Associates, and credit rating models at Canada Life.",
