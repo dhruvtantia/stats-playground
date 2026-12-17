@@ -130,7 +130,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Phase J: launch hardening
 - [x] **J1** Unknown `/lab/<slug>` answers HTTP 404 in a production build (`ensureStatic = 'navigation'`, D99) `S`
 - [x] **J2** Launch audit of every page in a real browser: 375px and desktop, keyboard, console, motion, default readouts (D100) `S`
-- [ ] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
+- [x] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
@@ -803,6 +803,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in J1 (17 Dec 2026):** `/lab/<unknown>` answers 404 on the first request under `next start` (`ensureStatic = 'navigation'`, D99); production on Vercel already answered 404 before the fix. Reviewer verdict PASS, no findings. Unverified by the reviewer: check 8 (dev-server click-through and the dev log line for `/lab/nope`). Known pre-existing dev message: `Could not validate instant` errors for valid slugs under `next dev`, confirmed by the reviewer to exist on the baseline too.
 
 **Recorded in J2 (17 Dec 2026):** launch audit of 13 pages at 375px and desktop on a production build: 4 findings, 0 fixed (J2-01 to J2-04, each decided in `docs/steps/J2.md`); tool default numbers as in their briefs. Reviewer verdict PASS, no findings. Unverified (the reviewer could not open the browser; these rest on the builder's report): the 375px/desktop matrix, keyboard pass, motion checks and the 26 screenshots. Optional follow-up for the user, not fixed: J2-02, no `<title>` on the 404 for an unknown `/lab/<slug>` (one line in `app/lab/[slug]/page.tsx`: return `{ title: 'Page not found' }` when the tool is undefined).
+
+**Recorded in J3 (17 Dec 2026):** `scripts/smoke.sh` (`npm run smoke`) passes against production, 18 checks; fails as expected with a wrong host or path. Reviewer verdict PASS, no findings; the brief's prose miscounted the FAIL lines for the wrong-path case (measured 4 failed), which does not matter.
 
 ---
 
