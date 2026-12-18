@@ -1,5 +1,5 @@
-step: E2
-state: waiting-for-input
+step: none
+state: none
 executor: -
-updated: 2026-12-17 17:30
-note: E2 waits for U6, the user's real-phone look; E2c, J1, J2, J3, E2d done on phase-e2c; merge to main awaits the user.
+updated: 2026-12-17 23:20
+note: E2 approved (launch gate passed). Next work is the home-page redesign and site split (phase K/L), not yet briefed; note D97's "step K1" (attach a bought domain) is a different step and needs renaming.
