@@ -142,7 +142,7 @@ A cool, near-neutral ground with three meaningful hues and two pale callout fill
 Left-aligned. Prose sits in one column of 62ch; the figure runs wider than the prose.
 
 - **Tool page order:** title (a question, not a textbook heading), one sentence on what you will see, controls strip, figure, readouts under the axes (simulated beside theoretical), then "What you are seeing", the two callouts side by side, the math, and three "Try this" prompts.
-- **Home:** a hero with the title, the one-line promise and "Open the lab" beside a flat Galton board drawn on the Paper ground (Graphite balls and pile, Hairline pegs, one Ink line for the expected pile), then the tool directory: one ruled row per tool (name, one line), two columns from 768px, one on phones (PROJECT.md D106, D107).
+- **Home:** a hero with the title, the one-line promise and "Open the lab" beside a flat Galton board drawn on the Paper ground (Graphite funnel, pegs and resting balls, Hairline column walls, Ink falling balls, one Ink line for the expected pile), then the tool directory: one ruled row per tool (name, one line), two columns from 768px, one on phones (PROJECT.md D106, D107).
 - **Lists:** tools, projects and courses use the same ruled row (name, one descriptor, a status or action), never a card grid.
 - **Mobile first:** sliders usable by thumb, touch targets at least 44px tall. On a phone the controls strip keeps n, level and Play visible and moves the rest into a collapsible "Assumptions" panel (PROJECT.md D26).
 - **Spacing:** no spacing tokens yet; Tailwind's default spacing scale is in use.
