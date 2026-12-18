@@ -133,6 +133,17 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **J3** `scripts/smoke.sh` and `npm run smoke`: routes, titles, descriptions, og:image, robots, resume, portrait and 404s on a deployed site (D101) `S`
 - [x] **E2d** The maker's photo on About (`public/portrait.jpg` from the user's graduation photo, no metadata; `portrait.svg` kept for the smoke script) and a "Page not found" title for an unknown `/lab/<slug>` (J2-02) (D102, D103) `S`
 
+### Phase L: home page redesign (D104-D108; branch `phase-l`)
+- [ ] **L1** `lib/home/galton.ts`: seeded Galton board for the hero (balls, pile with memory, tilt), tested against exact binomial values (section 4.10). MATH `S`
+- [ ] **L2** Home page: hero with the Galton board canvas (pause button, off-screen and hidden-tab pause, reduced-motion still, pointer and touch tilt), tool directory (registry `name` and `blurb`); the confidence interval figure leaves the home page `S`
+- [ ] **L3** Nav and footer: main nav is Lab only; footer "Created by Dhruv Tantia" (link to the personal site from `MAKER.url`, `[PLACEHOLDER]` until Q18); Projects and About stay in the footer until phase M `S`
+- [ ] **L4** Phase L review pass (critique, audit, guidelines), 375px and desktop, keyboard, motion; loop stops for the merge decision (D46) `S`
+
+### Phase M: personal site split (D109; needs the user's go before M1)
+- [ ] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
+- [ ] **M2** Personal site on a new Vercel project, created only on the user's word; production URL recorded (Q18) `S`
+- [ ] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
+
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
 
@@ -288,6 +299,16 @@ All six sub-steps follow D24 (Opus tests in the brief, Sonnet code, Opus review)
 ### F-I. New tools (D68)
 - **Builds:** six tools on the pattern of phases B and C: maths core with reference-value tests, `model.ts` with tests, UI, explainer, phase review. Every tool page has the same shape (question title, controls, figure, readouts, explainer) and a registry entry, sitemap row and share image like the existing two.
 - **Done when (every tool):** `npm run check` and `npm run build` green; the section 4 reference values for that tool pass (D24, D72); the browser shows the figure updating live while a control is dragged, and the reduced-motion end state; no horizontal scroll at 375px; console clean.
+
+### L1-L4. Home page redesign (D104-D108)
+- **Builds:** a hero that introduces the site as an interactive playground for statistics and probability, over and beside a Galton board on a canvas (balls bounce off 12 rows of pegs and pile into Binomial(12, p); moving the pointer or dragging a finger across the hero tilts p from 0.3 to 0.7, and the pile re-settles); a directory of all eight tools (name and one line each, two columns of ruled rows from 768px, one column on phones); a main nav with Lab only and a footer reading "Created by Dhruv Tantia". The confidence interval figure no longer runs on the home page. `/lab` stays the topic-grouped index.
+- **Hero rules (the user's, 18 Dec 2026):** flat per DESIGN.md (no glow, shadow or gradient); a visible pause button; paused when off screen or in a hidden tab; a still, settled pile under reduced motion; seeded generator; no new dependency; the text never blocks clicks or scrolling; works on touch.
+- **Done when:** `npm run check` and `npm run build` green; section 4.10 values pass; at 375 x 667 the headline, the "Open the lab" button and at least 120px of the board are above the fold, with no horizontal scroll; the board animates, tilts with the pointer, pauses with the button, off screen and in a hidden tab; reduced motion shows the settled pile and a Play button; links in the hero text work and the page scrolls with a finger on the board.
+
+### M1-M3. Personal site split (D109)
+- **Builds:** a separate personal site (new repo, new Vercel project, both created only on the user's word) carrying About (with the portrait and resume) and Projects, linking back to Stats Playground as a project; then this site drops `/about` and `/projects` with permanent redirects to the personal site, and the footer name links there.
+- **Order rule:** nothing is removed from this site until the personal site answers 200 on its production URL with the same content (M2), and the user has said so.
+- **Done when:** briefed after phase L merges (batch 14).
 
 ---
 
@@ -607,6 +628,34 @@ Reference values in `lib/stats/polyfit.test.ts` and `tools/bias-variance/model.t
 
 **4.9.4 From 100 data sets.** The tool also estimates bias² (from the mean of 100 fits; its expectation is bias² + variance/100) and variance (from their spread, divisor 99; expectation exactly the variance). With S = σ²(XᵀX)⁻¹ and G = ∫hhᵀ, the variance estimate has variance 2 tr((GS)²)/99 and the bias² estimate 4cᵀSc/100 + 2 tr((GS)²)/100², c = ∫(f − f̄)h; tests use 4 of these standard deviations, fixed before running. Sanity checks (D72): residuals orthogonal to every column; degree n − 1 goes through all n points (zero training error); training error never rises with the degree; the expected test error is U-shaped; over 400 data sets the average training and test errors match their expected values within 4 SE. Regression guard (D8): defaults, degree 3: training error 0.0515, test error 0.1231.
 
+### 4.10 Galton board for the home page (L1; written at briefing, D105)
+
+**Model.** A ball meets `ROWS = 12` pegs and goes right with probability p at each, independently, so its bin K (the number of rights, 0 to 12) is Binomial(12, p): P(K = k) = C(12, k) p^k (1 − p)^(12 − k), mean 12p, variance 12p(1 − p). The tilt p runs from `P_MIN = 0.3` (pointer at the left edge) to `P_MAX = 0.7` (right edge), 0.5 when the pointer is away.
+
+**Release and memory.** Balls are released at `SPAWN_PER_SECOND = 60` and fall `ROWS_PER_SECOND = 8` rows per second (1.5 s to land). Every bin of the pile decays by exp(−dt / τ) per step, τ = `MEMORY_SECONDS = 6`, and a landing adds 1. In steady state the pile's expected count in bin k is 60 × 6 × P(K = k) = 360 P(K = k) (`expectedCounts`), its total has mean 360 and variance Rτ/2 = 180 (an exponentially weighted Poisson count), and the weighted sample behind its mean has effective size 2Rτ = 720. After a tilt, the old shape's weight falls to e^(−t/6): 4.5e-5 after 60 s.
+
+**Reference values** (exact, Python `math.comb`; never from our own output):
+
+| k | Binomial(12, 0.5) = C(12, k)/4096 | Binomial(12, 0.3) |
+|---|---|---|
+| 0 | 0.000244140625 | 0.0138412872010 |
+| 1 | 0.0029296875 | 0.0711837627480 |
+| 2 | 0.01611328125 | 0.167790297906 |
+| 3 | 0.0537109375 | 0.239700425580 |
+| 4 | 0.120849609375 | 0.231139696095 |
+| 5 | 0.193359375 | 0.158495791608 |
+| 6 | 0.2255859375 | 0.0792478958040 |
+| 7 | 0.193359375 | 0.0291114719280 |
+| 8 | 0.120849609375 | 0.00779771569500 |
+| 9 | 0.0537109375 | 0.00148527918000 |
+| 10 | 0.01611328125 | 0.000190964466000 |
+| 11 | 0.0029296875 | 0.0000148803480000 |
+| 12 | 0.000244140625 | 0.000000531441000 |
+
+Binomial(12, 0.7) is the 0.3 column read from the bottom. **Tests (bands fixed before running, D7):** 20,000 landings at p = 0.5 and at p = 0.3, every bin within 4 standard errors √(n p_k (1 − p_k)) of n p_k, and the mean bin within 4 √(12p(1 − p)/n) of 12p; pile total after 60 s within 4√180 = 53.7 of 360; pile mean after 30 s at 0.5 then 60 s at 0.7 within 4 × 1.587/√720 = 0.237 of 8.4.
+
+**Tilt easing.** The tilt follows its target with time constant `TILT_SECONDS = 0.3`: p ← target + (p − target) e^(−dt/0.3); after 2 s at 60 frames per second a gap of 0.2 is 0.2 e^(−20/3) = 2.5e-4. Every step is clamped to `MAX_DT = 0.1` s.
+
 ---
 
 ## 5. Which model for which step
@@ -617,8 +666,8 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3 |
-| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3, L1-L4, M1-M3 |
+| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps (L1 included) and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
 | Supervise `/auto` | Sonnet 5.5 (start `/auto` in a Sonnet session) | |
@@ -647,6 +696,8 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 10 | I1 to I7 | Gradient descent and bias-variance: optimisation and fitting (section 4.8, 4.9) |
 | 11 | E2c, J1 to J3 | Launch: the user's gate answers, then hardening (404, audit, smoke script); briefs written 17 Dec 2026 |
 | 12 | E2d | The user's photo and the J2-02 title, approved together (brief written 17 Dec 2026) |
+| 13 | L1 to L4 | Home page redesign: hero model, home page, nav and footer, review (briefs written 18 Dec 2026) |
+| 14 | M1 to M3 | Personal site split: written after phase L merges and the user says go (Q18, Q19) |
 
 ---
 
@@ -765,6 +816,12 @@ Format: ID, decision, why. Update as we go.
 | D101 | J3: `scripts/smoke.sh [base-url] [sitemap-host]` (bash 3.2, curl and grep only; both default to the production URL) checks every sitemap page for 200, `<title>`, meta description and `og:image` on the host, every sitemap URL on the host, robots `Sitemap:`, `/resume.pdf` and `/portrait.svg` 200, `/lab/no-such-tool` and `/no-such-page` 404; exits 1 on any failure. `npm run smoke` added (`"smoke": "bash scripts/smoke.sh"`); not part of `npm run check` or CI (it needs a live site). Measured at briefing: production 18 of 18; a wrong host or path fails; a local build fails only the tool 404 without J1 and passes with it | A launch and domain-switch (K1) gate in seconds, with no dependency |
 | D102 | E2d: the About portrait becomes the user's own graduation photo (supplied in chat and chosen by the user, 17 Dec 2026): `public/portrait.jpg`, made with macOS `sips` only (no download, no dependency) from a scratch copy of the source: JPEG, crop x 290-770, y 305-905 of the 1086 x 1448 original (4:5, face centred, top edge below the backdrop's "WATERLOO" line, face about 35% of the height so it reads at 192 x 240), resized to 800 x 1000, 121,502 bytes, SHA-256 158667fd..., no GPS or camera metadata (Exif block holds the pixel size only). `about.portrait` becomes `{ src: '/portrait.jpg', alt: 'Dhruv Tantia' }`; `aboutLaunchReady` stays true; `content/content.test.ts` unchanged (its pattern accepts .jpg). `public/portrait.svg` is kept because `scripts/smoke.sh` checks it (D101). E2d runs while E2 waits for U6, as J1-J3 did: the supervisor sets STATUS to E2d for the build and back to E2 `waiting-for-input` (U6) after `/done`; the photo reaches the production URL only when `phase-e2c` is merged to `main` (D46) | User request, 17 Dec 2026 (D96 prepared the one-line swap); crop chosen by eye at full size and at 192 x 240 on a scratch build, browser-checked at 375px and desktop |
 | D103 | E2d fixes J2-02: `generateMetadata` in `app/lab/[slug]/page.tsx` returns `{ title: 'Page not found' }` for an unknown slug (the template makes it "Page not found · Stats Playground", as `/nope`); J1's `ensureStatic = 'navigation'` and the 404 status unchanged. Measured: under J1 the unknown-slug 404 is served as an error shell with no HTML `<title>` (before and after), the title comes from the React payload, so the brief checks it in the payload and with `document.title`, not with a `<title>` grep | User's choice, 17 Dec 2026 (J2 left it to the user) |
+| D104 | Plan change of 18 Dec 2026 (user): redesign the home page, then split the personal site out. Phase L (home page) and phase M (personal site), lettered L and M because step K1 is the domain step (D97). Phase L runs on `phase-l`, cut from `main` at ecd731b, and merges to `main` only on the user's word (D46). The user's decisions: footer "Created by Dhruv Tantia" linking to the personal site, `[PLACEHOLDER]` until they give the URL; the personal site is a new repo and a new Vercel project, neither created until they say so; `/lab` stays the topic-grouped index and the home page gets a directory of the eight tools; the hero canvas is flat (no glow, shadow or gradient), has a visible pause button, pauses off screen and in a hidden tab, is still under reduced motion, uses a seeded generator and no new dependency, never lets the text block clicks or scrolling, and works on touch; About and Projects are copied out first and removed (then redirected) only after the personal site is live; hero, directory, nav and footer first, the split after. Their original prompt was taken as a guide: "glowing" particles became flat dots (their decision), and "cards" became ruled rows (D107) | The user's instruction; phase L does not depend on the personal site, so it can ship first |
+| D105 | Hero model (L1, section 4.10): a Galton board, 12 peg rows, bins 0-12 = Binomial(12, p); tilt p 0.3-0.7 from the pointer's x across the hero, easing with time constant 0.3 s and returning to 0.5 when the pointer leaves or a finger lifts; 60 balls a second falling 8 rows a second; the pile decays with τ = 6 s so it re-settles after a tilt; an Ink line shows the expected pile 360 P(K = k) for the current tilt (theory beside simulation, PRODUCT.md); one `createRng(12345)` stream (D28), one `rng.next()` per peg; `stepBoard` mutates in place (no allocation per frame), steps clamped to 0.1 s. MATH step under D24: the brief's test file is copied byte for byte | A Galton board is a probability distribution being sampled, so the hero teaches as well as decorates; the binomial gives exact reference values; prototyped at briefing in a scratch copy (21 tests pass; a model that ignores p after the first peg fails 3 of them) |
+| D106 | Hero UI (L2): client component `components/home/Hero.tsx` wraps the server-rendered text; a canvas covers the whole section (`pointer-events: none`, `aria-hidden`); the board sits in a slot, right column from 768px (text 5 : board 6), under the text on phones; the section is `calc(100svh − 45px)` tall, clamped to 30-48rem; pointer listeners sit on the section with `touch-action: pan-y`, so links work, vertical scrolling works and a horizontal drag tilts the board; Graphite balls and pile dots (radius 1.5-3px), Hairline pegs, one 1.5px Ink line, Paper ground; DPR capped at 2. One requestAnimationFrame chain runs only while playing and the section intersects the viewport (`IntersectionObserver`) and `document.visibilityState` is visible. Button "Pause animation" / "Play animation", the DESIGN.md Surface button (not Control Blue: in the hero the chrome recedes), bottom right of the hero. Reduced motion (`usePrefersReducedMotion`): the settled pile 360 P(K = k) at p = 0.5, still, and "Play animation"; the board is made on the first animation frame, so a run cancelled during hydration leaves the settled picture. `components/home/HomeFigure.tsx` is deleted; DESIGN.md "Overview" and "Layout" updated (the hero replaces the interval figure as the one motion that starts by itself). Copy: h1 "Stats Playground"; "An interactive playground for statistics and probability. Change a number, watch the picture respond, then read what you saw."; "Open the lab" and "See every tool" (to `#tools`); caption "Each ball bounces off 12 pegs, left or right, and the pile takes the shape of a binomial distribution. Move across the board, or drag on a phone, to tilt it." | Prototyped at briefing on a scratch production build in the built-in browser: animates, tilts with the pointer, at 375 x 667 the button ends at 291px and the pause button at 655px, no horizontal scroll. WCAG 2.2.2 is met by the pause button, since the motion does not stop by itself |
+| D107 | Tool directory (L2): `ToolEntry` gains `name` (short, sentence case, no "?") and `blurb` (one sentence ending in ".", at most 64 characters), tested in `lib/registry.test.ts`; `components/home/ToolDirectory.tsx` lists every tool in registry order as ruled rows (name, blurb, arrow), two columns from 768px, one on phones, under the heading "Tools" at `#tools`, with a line pointing to the lab for the topic grouping. The prompt's "cards" are not used: DESIGN.md "Lists" and "Don't" forbid a grid of identical cards; two columns of ruled rows give the multi-column layout without them | Keeps the closed design rules while giving the quick directory the user asked for; `/lab` is unchanged |
+| D108 | Nav and footer (L3): the main nav lists Lab only; the footer reads "Created by Dhruv Tantia", the name linking to `MAKER.url` in `lib/site.ts` (one line, `[PLACEHOLDER]` until Q18; while it is the placeholder the name is plain text, never a dead link, D62), tested in `lib/site.test.ts`; the footer keeps Lab, Projects and About links until M3, so About, the portrait and the resume stay reachable until the personal site is live. `about.homeLine` is no longer shown (kept in `content/about.ts` for the personal site) | "Remove personal navigation from the main flow" without orphaning pages that are still live |
+| D109 | Phase M (briefed after phase L merges): M1 makes the personal site in a new repo, only on the user's word, with About (portrait, resume) and Projects copied from this repo and a link back to Stats Playground; M2 a new Vercel project for it, only on the user's word, and records its production URL; M3, only once that URL answers 200 and the user agrees, sets `MAKER.url`, deletes `/about` and `/projects` (and `content/about.ts`, `content/projects.ts`, `public/portrait.*`, `public/resume.pdf` if nothing else uses them), adds permanent redirects in `next.config.ts`, and updates the sitemap, `scripts/smoke.sh`, tests and PRODUCT.md | The user's rule: copy out first, remove only after the personal site is live, then redirect |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -839,3 +896,5 @@ Answers needed before the step shown. Recommendation first.
 | Q15 | ~~Content you need to supply~~ Answered: the user supplied it before E2b; both launch-ready flags are true (D97). | | |
 | Q16 | ~~Histogram bar fill contrast (C6 review finding F3): the bar fill is lighter than the 3:1 non-text contrast a reader may expect against the paper background. Keep the current fill, or darken it (a token change in `app/globals.css`)?~~ Answered: D66 | E2 launch gate (U4, D65) | Decide after looking at the preview on a real phone. A token change affects both tools, so it needs your word. |
 | Q17 | ~~Hover states (C6 review finding F4): controls have focus and active styles but no hover styles. Add a subtle hover state to buttons, segmented options and links, or keep the site hover-free?~~ Answered: D67 | E2 launch gate (U5, D65) | Add a subtle hover (border or ink shift, no motion), as a small token step in phase E. |
+| Q18 | The personal site's URL, for the footer link (`MAKER.url`) and the redirects | M3 (until then the footer shows the name as plain text) | Use the new Vercel project's production URL from M2, then a domain if you buy one (as K1) |
+| Q19 | The personal site's repo name and whether it reuses this site's stack (Next.js, Tailwind, the same tokens and fonts) | M1 | Same stack and tokens, so About and Projects move without a rewrite; a name such as `dhruvtantia-site` |

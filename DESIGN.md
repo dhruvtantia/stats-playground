@@ -76,7 +76,7 @@ Recorded by Impeccable `document` (scan mode) from `app/globals.css`, `app/layou
 
 Every page is built around one figure drawn like a plate in a good statistics textbook: thin axes, direct labels on the data, a true value drawn in ink, and nothing decorative. The figure is the only bold thing on the page. Chrome recedes: a cool paper ground, hairline rules, plain sans-serif controls, and a serif reading column for the explanation that follows the figure.
 
-Colour carries meaning, not brand. Teal means an interval captured the truth, red means it missed, blue means "you can move this". No other hue appears. Motion answers input; the one exception is the home figure, which starts raining intervals on load.
+Colour carries meaning, not brand. Teal means an interval captured the truth, red means it missed, blue means "you can move this". No other hue appears. Motion answers input; the one exception is the home hero's Galton board, which starts dropping balls on load, can always be paused, and stays still under reduced motion (PROJECT.md D106).
 
 Rejected looks: a warm bone or cream ground with a serif display and one muted accent; grids of identical cards; uppercase tracked labels and pill tags; scroll-reveal animation on every section; heavy shadows.
 
@@ -142,7 +142,7 @@ A cool, near-neutral ground with three meaningful hues and two pale callout fill
 Left-aligned. Prose sits in one column of 62ch; the figure runs wider than the prose.
 
 - **Tool page order:** title (a question, not a textbook heading), one sentence on what you will see, controls strip, figure, readouts under the axes (simulated beside theoretical), then "What you are seeing", the two callouts side by side, the math, and three "Try this" prompts.
-- **Home:** the live interval figure full width, the title and one-line promise with "Open the lab", then a ruled index of tools, one row per tool.
+- **Home:** a hero with the title, the one-line promise and "Open the lab" beside a flat Galton board drawn on the Paper ground (Graphite balls and pile, Hairline pegs, one Ink line for the expected pile), then the tool directory: one ruled row per tool (name, one line), two columns from 768px, one on phones (PROJECT.md D106, D107).
 - **Lists:** tools, projects and courses use the same ruled row (name, one descriptor, a status or action), never a card grid.
 - **Mobile first:** sliders usable by thumb, touch targets at least 44px tall. On a phone the controls strip keeps n, level and Play visible and moves the rest into a collapsible "Assumptions" panel (PROJECT.md D26).
 - **Spacing:** no spacing tokens yet; Tailwind's default spacing scale is in use.
@@ -180,7 +180,7 @@ Built so far: layout and nav (A5), the Lab ruled list (A6), controls (A7), figur
 - **Do** outline every input and slider track in Graphite (#5B6670).
 - **Do** set live numbers in Plex Sans with `tabular-nums`.
 - **Do** keep reading prose at 1.125rem Newsreader, line-height 1.65, 62ch.
-- **Do** move only in response to a click or drag, except the home figure's opening rain.
+- **Do** move only in response to a click or drag, except the home hero's Galton board (with its pause button).
 - **Do** honour `prefers-reduced-motion`: show the end state and a Play button.
 - **Do** write buttons as the action they perform, in sentence case.
 

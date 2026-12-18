@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-17 23:20
-note: E2 approved (launch gate passed). Next work is the home-page redesign and site split (phase K/L), not yet briefed; note D97's "step K1" (attach a bought domain) is a different step and needs renaming.
+updated: 2026-12-18 11:45
+note: Briefs batch 13 (L1-L4, home page redesign) written on branch phase-l (D104-D108). Next: L1. Phase M (personal site split, D109) waits for phase L's merge and the user's go (Q18, Q19).
