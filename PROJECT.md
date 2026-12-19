@@ -137,7 +137,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **L1** `lib/home/galton.ts`: seeded Galton board for the hero (14 peg rows, balls that bounce in arcs and stack in walled columns, fill-hold-drain cycles, tilt), tested against exact binomial values (section 4.10). MATH `S`
 - [x] **L2** Home page: hero with the Galton board canvas (pause button, off-screen and hidden-tab pause, reduced-motion still, pointer and touch tilt), tool directory (registry `name` and `blurb`); the confidence interval figure leaves the home page `S`
 - [x] **L3** Nav and footer: main nav is Lab only; footer "Created by Dhruv Tantia" (link to the personal site from `MAKER.url`, `[PLACEHOLDER]` until Q18); Projects and About stay in the footer until phase M `S`
-- [ ] **L4** Phase L review pass (critique, audit, guidelines), 375px and desktop, keyboard, motion; loop stops for the merge decision (D46) `S`
+- [x] **L4** Phase L review pass (critique, audit, guidelines), 375px and desktop, keyboard, motion; loop stops for the merge decision (D46) `S`
 
 ### Phase M: personal site split (D109; needs the user's go before M1)
 - [ ] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
@@ -873,6 +873,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in J3 (17 Dec 2026):** `scripts/smoke.sh` (`npm run smoke`) passes against production, 18 checks; fails as expected with a wrong host or path. Reviewer verdict PASS, no findings; the brief's prose miscounted the FAIL lines for the wrong-path case (measured 4 failed), which does not matter.
 
 **Recorded in E2d (17 Dec 2026):** `/about` shows the maker's photo, `public/portrait.jpg` (800 x 1000, 121,502 bytes, SHA-256 158667fd..., no GPS or camera metadata), cropped from the user's graduation photo at x 290-770, y 305-905; `public/portrait.svg` kept for `scripts/smoke.sh`. J2-02 fixed: `/lab/<unknown>` has the title 'Page not found · Stats Playground' (404 and noindex unchanged). Live on the production URL only after `phase-e2c` is merged to `main` (D46). E2 still waits for U6. Reviewer verdict PASS, no blocking findings; the reviewer did not verify browser checks 6 and 7 or the look of the crop (the backdrop shows 'ALUM' at the top; the user may ask for a different crop via /fix).
+
+**Recorded in L4 (18 Dec 2026):** phase L review (critique, audit, guidelines) on a single context (delegated read-only run, no separate reviewer): 8 findings, 0 fixed, 8 not fixed (decisions in `docs/steps/L4.md`; the one real gap is the missing skip link, F2, site-wide, outside L4's files). Detector clean on source and on `/` at 390 and 1280 widths. Frame loop measured on the dev server with the pane shown: 301 frames in 5 s, longest gap 18 ms, no long task. `phase-l` preview: two Vercel statuses `success` for head 03431a8 (projects `stats-playground` and `stats-playground-gko3`; the second looks like an accidental duplicate project, for the user to check); preview address is on the Vercel dashboard page the status links to. `origin/main` still ecd731b. Lighthouse on `/`: [unverified] (pending, run by the user).
 
 ---
 
