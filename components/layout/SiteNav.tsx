@@ -1,11 +1,8 @@
 import Link from 'next/link'
 
-// Only routes that exist (D44). Order: Lab, Projects, About (D34).
-export const siteLinks = [
-  { href: '/lab', label: 'Lab' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/about', label: 'About' },
-] as const
+// Main navigation: the tools only (D108). About and Projects stay reachable from the footer until the
+// personal site is live (phase M), then they leave this site.
+export const mainLinks = [{ href: '/lab', label: 'Lab' }] as const
 
 export function SiteNav() {
   return (
@@ -15,7 +12,7 @@ export function SiteNav() {
           Stats Playground
         </Link>
         <ul className="flex items-center gap-1">
-          {siteLinks.map((l) => (
+          {mainLinks.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="inline-flex min-h-11 items-center rounded-control px-2 text-ui text-graphite hover:text-ink">
                 {l.label}
