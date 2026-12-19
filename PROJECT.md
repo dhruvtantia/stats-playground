@@ -140,7 +140,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **L4** Phase L review pass (critique, audit, guidelines), 375px and desktop, keyboard, motion; loop stops for the merge decision (D46) `S`
 
 ### Phase M: personal site split (D109; needs the user's go before M1)
-- [ ] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
+- [x] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
 - [ ] **M2** Personal site on a new Vercel project, created only on the user's word; production URL recorded (Q18) `S`
 - [ ] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
 
@@ -876,6 +876,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in E2d (17 Dec 2026):** `/about` shows the maker's photo, `public/portrait.jpg` (800 x 1000, 121,502 bytes, SHA-256 158667fd..., no GPS or camera metadata), cropped from the user's graduation photo at x 290-770, y 305-905; `public/portrait.svg` kept for `scripts/smoke.sh`. J2-02 fixed: `/lab/<unknown>` has the title 'Page not found · Stats Playground' (404 and noindex unchanged). Live on the production URL only after `phase-e2c` is merged to `main` (D46). E2 still waits for U6. Reviewer verdict PASS, no blocking findings; the reviewer did not verify browser checks 6 and 7 or the look of the crop (the backdrop shows 'ALUM' at the top; the user may ask for a different crop via /fix).
 
 **Recorded in L4 (18 Dec 2026):** phase L review (critique, audit, guidelines) on a single context (delegated read-only run, no separate reviewer): 8 findings, 0 fixed, 8 not fixed (decisions in `docs/steps/L4.md`; the one real gap is the missing skip link, F2, site-wide, outside L4's files). Detector clean on source and on `/` at 390 and 1280 widths. Frame loop measured on the dev server with the pane shown: 301 frames in 5 s, longest gap 18 ms, no long task. `phase-l` preview: two Vercel statuses `success` for head 03431a8 (projects `stats-playground` and `stats-playground-gko3`; the second looks like an accidental duplicate project, for the user to check); preview address is on the Vercel dashboard page the status links to. `origin/main` still ecd731b. Lighthouse on `/`: [unverified] (pending, run by the user).
+
+**Recorded in M1 (19 Dec 2026):** personal site repo `https://github.com/dhruvtantia/personal-site` (public, renamed by the user from `peronal-website`, then `peronal-site`, before the build), local `~/Documents/personal-site`, first commit `47a8dc1` on `main`, pushed. Checks: 11 of 11 passed (2 test files, 18 tests; build `/`, `/_not-found`, `/icon.svg`). The preview server landed on port 3012 because a leftover scratch server held 3011 (stopped). Nothing removed from Stats Playground.
 
 ---
 
