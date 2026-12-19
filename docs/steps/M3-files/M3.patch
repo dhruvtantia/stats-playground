@@ -1,0 +1,262 @@
+--- a/lib/site.ts
++++ b/lib/site.ts
+@@ -2,7 +2,7 @@
+ export const SITE_URL = 'https://stats-playground-woad.vercel.app'
+ 
+ /**
+- * The maker, for the footer line "Created by <name>" (D108). `url` is the personal site: '[PLACEHOLDER]' until the
+- * user gives it (the name then shows as plain text, never a dead link), then a full https:// URL on this one line.
++ * The maker, for the footer line "Created by <name>" (D108). `url` is the personal site (M2, Q18): the footer links
++ * there, and next.config.ts redirects /about, /projects and /resume.pdf there (M3). Full https:// URL, no trailing slash.
+  */
+-export const MAKER = { name: 'Dhruv Tantia', url: '[PLACEHOLDER]' } as const
++export const MAKER = { name: 'Dhruv Tantia', url: '<PERSONAL_URL>' } as const
+--- a/lib/site.test.ts
++++ b/lib/site.test.ts
+@@ -1,13 +1,12 @@
+ import { describe, expect, it } from 'vitest'
+-import { PLACEHOLDER } from '@/content/placeholder'
+ import { MAKER } from '@/lib/site'
+ 
+-describe('MAKER (footer attribution, D108)', () => {
++describe('MAKER (footer attribution, D108; redirect target, M3)', () => {
+   it('has a name', () => {
+     expect(MAKER.name.trim().length).toBeGreaterThan(0)
+   })
+ 
+-  it('url is the placeholder or a full https:// URL with no trailing slash', () => {
+-    if (MAKER.url !== PLACEHOLDER) expect(MAKER.url).toMatch(/^https:\/\/[^\s/]+(\/\S*[^/])?$/)
++  it('url is a full https:// origin with no path and no trailing slash (the redirects append to it)', () => {
++    expect(MAKER.url).toMatch(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/)
+   })
+ })
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -1,5 +1,6 @@
+ import type { NextConfig } from "next";
+ import createMDX from "@next/mdx";
++import { MAKER } from "./lib/site";
+ 
+ const nextConfig: NextConfig = {
+   cacheComponents: true,
+@@ -17,6 +18,15 @@
+       },
+     },
+   },
++  // About, Projects and the resume moved to the personal site (M3, D109): permanent (308) redirects, so old links
++  // and search results follow them there.
++  async redirects() {
++    return [
++      { source: "/about", destination: `${MAKER.url}/`, permanent: true },
++      { source: "/projects", destination: `${MAKER.url}/#projects`, permanent: true },
++      { source: "/resume.pdf", destination: `${MAKER.url}/resume.pdf`, permanent: true },
++    ];
++  },
+ };
+ 
+ // No remark/rehype plugins: math is written with <MathBlock> and <InlineMath> (see docs/steps/A9.md).
+--- a/components/layout/Footer.tsx
++++ b/components/layout/Footer.tsx
+@@ -1,14 +1,9 @@
+ import Link from 'next/link'
+-import { PLACEHOLDER } from '@/content/placeholder'
+ import { MAKER } from '@/lib/site'
+ 
+-// Footer (D108): "Created by <name>", the name linking to the personal site once its URL is set in lib/site.ts.
+-// Projects and About are listed here, out of the main navigation, until phase M moves them to the personal site.
+-export const footerLinks = [
+-  { href: '/lab', label: 'Lab' },
+-  { href: '/projects', label: 'Projects' },
+-  { href: '/about', label: 'About' },
+-] as const
++// Footer (D108): "Created by <name>", the name linking to the personal site (MAKER.url in lib/site.ts), where About,
++// Projects and the resume now live (M3, D109).
++export const footerLinks = [{ href: '/lab', label: 'Lab' }] as const
+ 
+ export function Footer() {
+   return (
+@@ -16,13 +11,9 @@
+       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-small text-graphite sm:px-6">
+         <p data-testid="footer-maker">
+           Created by{' '}
+-          {MAKER.url === PLACEHOLDER ? (
+-            MAKER.name
+-          ) : (
+-            <a href={MAKER.url} className="text-ink underline underline-offset-2">
+-              {MAKER.name}
+-            </a>
+-          )}
++          <a href={MAKER.url} className="text-ink underline underline-offset-2">
++            {MAKER.name}
++          </a>
+         </p>
+         <nav aria-label="Footer">
+           <ul className="flex items-center gap-1">
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -6,8 +6,6 @@
+   return [
+     { url: `${SITE_URL}/` },
+     { url: `${SITE_URL}/lab` },
+-    { url: `${SITE_URL}/projects` },
+-    { url: `${SITE_URL}/about` },
+     ...tools.map((t) => ({ url: `${SITE_URL}/lab/${t.slug}`, lastModified: t.date })),
+   ]
+ }
+--- a/lib/registry.test.ts
++++ b/lib/registry.test.ts
+@@ -74,12 +74,12 @@
+     expect(SITE_URL).toBe('https://stats-playground-woad.vercel.app')
+   })
+ 
+-  it('sitemap lists home, the lab, every tool and every content page, once each, on SITE_URL, and no /dev pages', () => {
++  it('sitemap lists home, the lab and every tool, once each, on SITE_URL, and no /dev, /about or /projects pages', () => {
+     const urls = sitemap().map((e) => e.url)
+     expect(urls).toContain(`${SITE_URL}/`)
+     expect(urls).toContain(`${SITE_URL}/lab`)
+-    expect(urls).toContain(`${SITE_URL}/projects`)
+-    expect(urls).toContain(`${SITE_URL}/about`)
++    expect(urls).not.toContain(`${SITE_URL}/projects`)
++    expect(urls).not.toContain(`${SITE_URL}/about`)
+     for (const t of tools) expect(urls).toContain(`${SITE_URL}/lab/${t.slug}`)
+     expect(urls.every((u) => u.startsWith(SITE_URL))).toBe(true)
+     expect(urls.some((u) => u.includes('/dev'))).toBe(false)
+--- a/scripts/smoke.sh
++++ b/scripts/smoke.sh
+@@ -3,12 +3,14 @@
+ # Usage: scripts/smoke.sh [base-url] [sitemap-host]
+ #   base-url      where requests go (default: the production URL)
+ #   sitemap-host  the origin every sitemap URL, og:image and the robots Sitemap line must use (default: the production URL)
+-# Checks every page in /sitemap.xml (status 200, <title>, meta description, og:image), robots.txt,
+-# /resume.pdf, /portrait.svg, and that an unknown tool and an unknown page answer 404.
++# Checks every page in /sitemap.xml (status 200, <title>, meta description, og:image), robots.txt, the
++# permanent redirects of /about, /projects and /resume.pdf to the personal site (M3), and that an unknown tool
++# and an unknown page answer 404.
+ # Prints one line per check and exits 1 if any check fails.
+ set -u
+ 
+ PROD='https://stats-playground-woad.vercel.app'
++PERSONAL='<PERSONAL_URL>'
+ BASE="${1:-$PROD}"
+ BASE="${BASE%/}"
+ HOST="${2:-$PROD}"
+@@ -34,6 +36,15 @@
+   if [ "$code" = "$2" ]; then pass "$1: $code"; else fail "$1: status $code, expected $2"; fi
+ }
+ 
++# expect_redirect PATH LOCATION: a permanent redirect (308) to exactly LOCATION.
++expect_redirect() {
++  local out code loc
++  out=$(curl -s -o /dev/null --max-time 20 -w '%{http_code} %{redirect_url}' "$BASE$1") || out='000 '
++  code="${out%% *}"
++  loc="${out#* }"
++  if [ "$code" = 308 ] && [ "$loc" = "$2" ]; then pass "$1: 308 to $2"; else fail "$1: $code to '$loc', expected 308 to $2"; fi
++}
++
+ # check_page PATH: 200, a non-empty <title>, a meta description and an og:image on HOST.
+ check_page() {
+   local problems=''
+@@ -45,7 +56,7 @@
+   if [ -z "$problems" ]; then pass "$1: 200, title, description, og:image"; else fail "$1: 200${problems}"; fi
+ }
+ 
+-# Sitemap: every URL on HOST, and the four fixed pages present.
++# Sitemap: every URL on HOST, and the two fixed pages present.
+ PATHS=''
+ fetch /sitemap.xml
+ if [ "$CODE" != 200 ]; then
+@@ -62,7 +73,7 @@
+     esac
+   done
+   missing=''
+-  for p in / /lab /projects /about; do
++  for p in / /lab; do
+     case "$PATHS " in *" $p "*) ;; *) missing="$missing $p" ;; esac
+   done
+   if [ "$count" -eq 0 ]; then fail '/sitemap.xml: no <loc> entries'
+@@ -79,8 +90,9 @@
+ else fail "/robots.txt: no line Sitemap: $HOST/sitemap.xml"
+ fi
+ 
+-expect_status /resume.pdf 200
+-expect_status /portrait.svg 200
++expect_redirect /about "$PERSONAL/"
++expect_redirect /projects "$PERSONAL/#projects"
++expect_redirect /resume.pdf "$PERSONAL/resume.pdf"
+ expect_status /lab/no-such-tool 404
+ expect_status /no-such-page 404
+ 
+--- a/PRODUCT.md
++++ b/PRODUCT.md
+@@ -9,11 +9,11 @@
+ ## Users
+ 
+ - **Primary: students and self-learners** who know the statistics vocabulary (sample, interval, distribution) but have never seen the idea move. They usually find a tool themselves, by search or a link, while studying at a laptop; a phone is a secondary but fully supported scene. Their job: make one idea click.
+-- **Secondary: recruiters and employers** reading the site as the maker's portfolio. Their job: judge, quickly, whether the maker can build working software and explain statistics clearly. They reach Projects, About and the resume, and often open one tool to see it work.
++- **Secondary: recruiters and employers** reading the site as the maker's portfolio. Their job: judge, quickly, whether the maker can build working software and explain statistics clearly. They follow the footer's "Created by Dhruv Tantia" to the maker's personal site (About, Projects, the resume), and often open one tool to see it work.
+ 
+ ## Product Purpose
+ 
+-Stats Playground is a set of interactive statistics and probability tools. Each tool lets the visitor change a number and watch the picture respond, then explains what they just saw. Success for a learner: they can state the correct reading of the idea (for example, what "95% confidence" promises) and recognise the common misreading. Success for a hiring reader: within a minute they have seen a tool work, read one project, and found the resume.
++Stats Playground is a set of interactive statistics and probability tools. Each tool lets the visitor change a number and watch the picture respond, then explains what they just saw. Success for a learner: they can state the correct reading of the idea (for example, what "95% confidence" promises) and recognise the common misreading. Success for a hiring reader: within a minute they have seen a tool work and reached the maker's personal site.
+ 
+ ## Positioning
+ 
+@@ -31,7 +31,7 @@
+ ## Capabilities and Constraints
+ 
+ - v1 tools: confidence intervals and the central limit theorem. Later: hypothesis tests, gradient descent, a Papers section.
+-- Pages: Home (live figure and tool index), Lab (tool index and one page per tool), Projects, About. Papers is out of scope for v1.
++- Pages: Home (Galton board hero and tool directory), Lab (tool index and one page per tool). About and Projects live on the maker's personal site (phase M); `/about`, `/projects` and `/resume.pdf` redirect there permanently.
+ - Static site: no backend, no accounts, no database. Next.js on Vercel; every page pre-rendered.
+ - Statistics logic lives in tested pure TypeScript (`lib/stats`), separate from the UI.
+ - Terminology is fixed: a sample is a sample, an interval is an interval, used the same way everywhere.
+@@ -42,13 +42,11 @@
+ 
+ - Name: Stats Playground.
+ - Voice: plain and specific. Buttons say what they do ("Add 1,000 samples", "Reset"). No marketing words ("Elevate", "Seamless", "Unleash"). Sentence case. No emoji.
+-- About is first person, in the maker's own words.
+-- Maker's name and one-line description: [PLACEHOLDER] (Q15).
++- The footer credits the maker by name, "Created by Dhruv Tantia", linking to the personal site.
+ 
+ ## Evidence on Hand
+ 
+-- Projects to list: p-insight, a sports analytics engine, a strategy backtesting engine (status: building). Blurbs and links: [PLACEHOLDER] (Q15).
+-- About intro, courses, reading list, resume PDF, LinkedIn, GitHub and email: [PLACEHOLDER] (Q15). Launch is blocked until they are supplied.
++- The maker's About text, projects, courses, reading, resume and links are in the personal site's repo (github.com/dhruvtantia/personal-site), not here.
+ - No testimonials, usage numbers, press or photos exist. Do not invent any.
+ 
+ ## Product Principles
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@ -121,7 +121,7 @@
+ ## Typography
+ 
+ **Interface font:** IBM Plex Sans (weights 400, 500, 600), fallback ui-sans-serif, system-ui, sans-serif. Set on `body`; used for headings, controls, labels and every live number.
+-**Reading font:** Newsreader (normal and italic), fallback Georgia, Times New Roman, serif. Used for explanations, Papers and About.
++**Reading font:** Newsreader (normal and italic), fallback Georgia, Times New Roman, serif. Used for explanations.
+ **Math:** KaTeX 0.19.1, rendered on the server through `<MathBlock>` and `<InlineMath>` (A9, D43).
+ 
+ ### Hierarchy
+@@ -168,7 +168,7 @@
+ - **Slider and number field.** Hand-built (no shadcn/ui, D26). Track and outline in Graphite; thumb, filled track and selected state in Control Blue. Always labelled, value shown in tabular figures.
+ - **Readout.** Label in Small Graphite, value in tabular figures, the theoretical value beside the simulated one ("94.8% vs promised 95%").
+ - **Callouts.** "Common misreading" on Misreading Fill and "Correct reading" on Correct Fill, Ink text, square corners, no border, side by side on wide screens.
+-- **Ruled row.** One line per item between Hairline rules: name, descriptor, status or link. Shared by the Lab index, Projects and About.
++- **Ruled row.** One line per item between Hairline rules: name, descriptor, status or link. Used by the Lab index.
+ - **Interval figure (signature).** On the Surface panel. True mean as an Ink line. Captured intervals as thin Captured Teal strokes; missed intervals as heavier Missed Red strokes with an end cap. Thin Graphite axes, direct labels on the data, no legend where a label will do.
+ - **Icons.** Phosphor, bold weight. No Lucide.
+ 
+--- /dev/null
++++ b/content/placeholder.test.ts
+@@ -0,0 +1,10 @@
++import { describe, expect, it } from 'vitest'
++import { containsPlaceholder, PLACEHOLDER } from '@/content/placeholder'
++
++describe('placeholder marker', () => {
++  it('is the literal [PLACEHOLDER] and is found at any depth', () => {
++    expect(PLACEHOLDER).toBe('[PLACEHOLDER]')
++    expect(containsPlaceholder({ a: [{ b: 'x [PLACEHOLDER] y' }] })).toBe(true)
++    expect(containsPlaceholder({ a: ['done'] })).toBe(false)
++  })
++})

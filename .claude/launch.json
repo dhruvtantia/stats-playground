@@ -6,6 +6,12 @@
       "runtimeExecutable": "/opt/homebrew/bin/fnm",
       "runtimeArgs": ["exec", "--using=26", "--", "npm", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "personal",
+      "runtimeExecutable": "/opt/homebrew/bin/fnm",
+      "runtimeArgs": ["exec", "--using=26", "--", "npm", "--prefix", "/Users/dhruvtantia/Documents/personal-site", "run", "start", "--", "-p", "3011"],
+      "port": 3011
     }
   ]
 }

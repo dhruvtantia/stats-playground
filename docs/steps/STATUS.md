@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-18 16:50
-note: L4 approved. Phase L is complete on branch phase-l; merging into main waits for the user. Phase M (personal site) waits for the user go and Q18, Q19.
+updated: 2026-12-19 00:05
+note: Batch 14 briefs written (M1-M3, D111). Next: M1, which asks the user to create github.com/dhruvtantia/personal-site.
