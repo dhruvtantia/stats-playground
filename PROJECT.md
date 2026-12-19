@@ -134,7 +134,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **E2d** The maker's photo on About (`public/portrait.jpg` from the user's graduation photo, no metadata; `portrait.svg` kept for the smoke script) and a "Page not found" title for an unknown `/lab/<slug>` (J2-02) (D102, D103) `S`
 
 ### Phase L: home page redesign (D104-D108; branch `phase-l`)
-- [ ] **L1** `lib/home/galton.ts`: seeded Galton board for the hero (14 peg rows, balls that bounce in arcs and stack in walled columns, fill-hold-drain cycles, tilt), tested against exact binomial values (section 4.10). MATH `S`
+- [x] **L1** `lib/home/galton.ts`: seeded Galton board for the hero (14 peg rows, balls that bounce in arcs and stack in walled columns, fill-hold-drain cycles, tilt), tested against exact binomial values (section 4.10). MATH `S`
 - [ ] **L2** Home page: hero with the Galton board canvas (pause button, off-screen and hidden-tab pause, reduced-motion still, pointer and touch tilt), tool directory (registry `name` and `blurb`); the confidence interval figure leaves the home page `S`
 - [ ] **L3** Nav and footer: main nav is Lab only; footer "Created by Dhruv Tantia" (link to the personal site from `MAKER.url`, `[PLACEHOLDER]` until Q18); Projects and About stay in the footer until phase M `S`
 - [ ] **L4** Phase L review pass (critique, audit, guidelines), 375px and desktop, keyboard, motion; loop stops for the merge decision (D46) `S`
