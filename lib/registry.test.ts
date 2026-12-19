@@ -28,6 +28,22 @@ describe('tool registry', () => {
     expect(typeof t.load).toBe('function')
   })
 
+  it.each(tools.map((t) => [t.slug, t] as const))('%s: directory name and blurb (D107)', (_slug, t) => {
+    expect(t.name.trim()).toBe(t.name)
+    expect(t.name.length).toBeGreaterThan(0)
+    expect(t.name.endsWith('?')).toBe(false)
+    expect(t.name[0]).toBe(t.name[0].toUpperCase()) // sentence case starts with a capital
+    expect(t.blurb.trim()).toBe(t.blurb)
+    expect(t.blurb.endsWith('.')).toBe(true)
+    expect(t.blurb.length).toBeLessThanOrEqual(64)
+    expect(t.blurb[0]).toBe(t.blurb[0].toUpperCase())
+  })
+
+  it('directory names and blurbs are unique', () => {
+    expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length)
+    expect(new Set(tools.map((t) => t.blurb)).size).toBe(tools.length)
+  })
+
   it('categoryOrder lists every category exactly once', () => {
     expect([...categoryOrder].sort()).toEqual(Object.keys(categoryLabels).sort())
   })
