@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-20 10:40
-note: M2 approved; personal site live at https://personal-site-omega-six-40.vercel.app (Q18). The user's redesign feedback goes to /go-opus before M3.
+updated: 2026-12-20 22:45
+note: Briefs batch 15 written (M2b, M2c: personal site redesign, D112) before M3. Next: M2b, a Sonnet build; type /go.
