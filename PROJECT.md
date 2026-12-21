@@ -141,7 +141,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase M: personal site split (D109; needs the user's go before M1)
 - [x] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
-- [ ] **M2** Personal site on a new Vercel project, created only on the user's word; production URL recorded (Q18) `S`
+- [x] **M2** Personal site on a new Vercel project, created only on the user's word; production URL recorded (Q18) `S`
 - [ ] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
 
 ### Later (not scheduled)
@@ -878,6 +878,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in L4 (18 Dec 2026):** phase L review (critique, audit, guidelines) on a single context (delegated read-only run, no separate reviewer): 8 findings, 0 fixed, 8 not fixed (decisions in `docs/steps/L4.md`; the one real gap is the missing skip link, F2, site-wide, outside L4's files). Detector clean on source and on `/` at 390 and 1280 widths. Frame loop measured on the dev server with the pane shown: 301 frames in 5 s, longest gap 18 ms, no long task. `phase-l` preview: two Vercel statuses `success` for head 03431a8 (projects `stats-playground` and `stats-playground-gko3`; the second looks like an accidental duplicate project, for the user to check); preview address is on the Vercel dashboard page the status links to. `origin/main` still ecd731b. Lighthouse on `/`: [unverified] (pending, run by the user).
 
 **Recorded in M1 (19 Dec 2026):** personal site repo `https://github.com/dhruvtantia/personal-site` (public, renamed by the user from `peronal-website`, then `peronal-site`, before the build), local `~/Documents/personal-site`, first commit `47a8dc1` on `main`, pushed. Checks: 11 of 11 passed (2 test files, 18 tests; build `/`, `/_not-found`, `/icon.svg`). The preview server landed on port 3012 because a leftover scratch server held 3011 (stopped). Nothing removed from Stats Playground.
+
+**Recorded in M2 (20 Dec 2026):** Personal site production URL: `https://personal-site-omega-six-40.vercel.app` (Q18; Vercel project `personal-site`, imported from `dhruvtantia/personal-site`, deployed by the user in 28 s). The URL was read from the Visit link in the user's screenshot, not typed with `/go`. Checks 1-7 passed (200, same content and file hashes as M1, `/nope` 404, `#projects` scrolls, 375 px no overflow, console clean). The user has feedback that changes the personal site's design (palette, courses, new-tab links, resume download, layout); it goes to `/go-opus` as new steps before M3. The address may change if the user renames the project; M3 reads the URL from this record, so tell `/go-opus` before M3 if it does.
 
 ---
 

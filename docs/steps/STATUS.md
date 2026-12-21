@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-19 01:25
-note: M1 approved; personal site pushed to github.com/dhruvtantia/personal-site (47a8dc1). Next: M2, which asks the user to create the Vercel project.
+updated: 2026-12-20 10:40
+note: M2 approved; personal site live at https://personal-site-omega-six-40.vercel.app (Q18). The user's redesign feedback goes to /go-opus before M3.
