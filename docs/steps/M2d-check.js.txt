@@ -1,0 +1,22 @@
+// Run in the page (M2d checks 5 and 6). Scrolls to the bottom, lists the marked sections in order, then clicks each link.
+// 1.2 s per stop because the browser pane draws only a couple of frames a second. About 25 s on desktop, 35 s on a phone.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const navs = [...document.querySelectorAll('nav[aria-label="Sections"]')].filter((n) => n.getClientRects().length)
+const marked = () => navs[0].querySelector('[aria-current="location"]')?.textContent ?? 'none'
+const small = [...document.querySelectorAll('main a, main summary, nav a')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => e.textContent)
+const seen = []
+const clicked = []
+const max = document.documentElement.scrollHeight - innerHeight
+for (let y = 0; ; y = Math.min(max, y + 150)) {
+  window.scrollTo({ top: y, behavior: 'instant' })
+  await wait(1200)
+  if (seen.at(-1) !== marked()) seen.push(marked())
+  if (y === max) break
+}
+for (const a of navs[0].querySelectorAll('a')) {
+  a.click()
+  await wait(1200)
+  clicked.push(marked())
+}
+const out = { navs: navs.length, seen, clicked, small, overflow: document.documentElement.scrollWidth - innerWidth, navTop: Math.round(navs[0].getBoundingClientRect().top) }
+out

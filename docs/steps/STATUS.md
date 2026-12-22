@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-21 10:45
-note: M2c approved. The user wants a light layout like yasern.ca instead of the dark redesign: /go-opus with that feedback before M3.
+updated: 2026-12-21 11:45
+note: Brief M2d written (light layout for the personal site, D113). Next: /go builds M2d; M3 after it.
