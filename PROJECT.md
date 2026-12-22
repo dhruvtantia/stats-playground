@@ -143,7 +143,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **M1** New repo for the personal site, created only on the user's word (Q19): About and Projects copied out of this repo, built and checked locally `S`
 - [x] **M2** Personal site on a new Vercel project, created only on the user's word; production URL recorded (Q18) `S`
 - [x] **M2b** Personal site redesign (D112): dark navy palette with cyan accents and checked contrast, sticky left column with a section nav that follows the scroll (a sticky bar on phones), left-aligned About, distinctive buttons, GitHub, LinkedIn and email in a new tab, the resume downloads, Courses slots for specific courses (placeholders, hidden until filled); built and checked locally, pushed to `main` (production) at approval `S`
-- [ ] **M2c** Personal site review pass (critique, audit, guidelines) and the live check on the production URL, at 375 px and desktop, keyboard and reduced motion `S`
+- [x] **M2c** Personal site review pass (critique, audit, guidelines) and the live check on the production URL, at 375 px and desktop, keyboard and reduced motion `S`
 - [ ] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
 
 ### Later (not scheduled)
@@ -887,6 +887,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in M2 (20 Dec 2026):** Personal site production URL: `https://personal-site-omega-six-40.vercel.app` (Q18; Vercel project `personal-site`, imported from `dhruvtantia/personal-site`, deployed by the user in 28 s). The URL was read from the Visit link in the user's screenshot, not typed with `/go`. Checks 1-7 passed (200, same content and file hashes as M1, `/nope` 404, `#projects` scrolls, 375 px no overflow, console clean). The user has feedback that changes the personal site's design (palette, courses, new-tab links, resume download, layout); it goes to `/go-opus` as new steps before M3. The address may change if the user renames the project; M3 reads the URL from this record, so tell `/go-opus` before M3 if it does.
 
 **Recorded in M2b (20 Dec 2026):** personal site redesign commit `6a71043` on `main` of `dhruvtantia/personal-site` (pushed; Vercel deploys it to production at https://personal-site-omega-six-40.vercel.app). Checks: 9 of 9 passed (6 test files, 45 tests; build `/`, `/_not-found`, `/icon.svg`; desktop and 375 px section nav marks every section; links open as D112 says). The Courses slots for STAT 442, STAT 443, advanced regression and logistic regression are still `[PLACEHOLDER]` and hidden until the user fills in their codes and names in `content/about.ts`. Unverified: the live production page (M2c checks it).
+
+**Recorded in M2c (21 Dec 2026):** personal site redesign review and live check. Reviewer: none (approved by the user with /done; review was a single-context, delegated read-only run). 1 finding fixed (`touch-action: manipulation` on links and summaries), 7 not fixed (decisions in `docs/steps/M2c.md`), 1 not a finding. Production checked at `6a71043`; the fix was pushed as `a6423b0` on `main` of `dhruvtantia/personal-site` and was not re-checked on production. Lighthouse on the personal site: [unverified] (pending, run by the user). The user then said the dark redesign looks worse than before and wants a light layout like yasern.ca; that goes to `/go-opus` as a new step before M3.
 
 ---
 

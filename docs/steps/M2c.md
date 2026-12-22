@@ -75,3 +75,54 @@ At `/done`, under "Recorded in M2c (<date>)": the reviewer verdict, findings fix
 
 ## Commit message
 `M2c: personal site redesign reviewed (critique, audit, guidelines) and checked on production at 375 px and desktop, keyboard and links`
+
+## Report (step M2c, 2026-12-21)
+
+⚠️ DEGRADED: single-context (delegated read-only run). Assessment A is my own reading of the source and the live page; Assessment B is `impeccable detect --json`. Mode: Read (a personal page), with the section nav as the one piece of Operate. Production checked: `https://personal-site-omega-six-40.vercel.app` at commit `6a71043` (CI `success`, Vercel status `success`).
+
+### Assessment B: detector evidence
+- `impeccable detect --json` on `~/Documents/personal-site/app`, `components`, `lib`: `[]`.
+- On the live page at `--viewport 390x844`: one warning, `edge-flush-cards`: the last chip of the phone section bar is cut off at the right edge at rest (17 px past the edge). At `--viewport 1280x800`: one advisory, `straggler`: "Life." alone on the last line of the first About paragraph.
+
+### Assessment A: critique and audit (0-4, for the live page)
+| Dimension | Score | Why |
+|---|---|---|
+| Accessibility | 4 | Skip link, one `h1` then `h2` sections, `aria-current="location"` on the marked section, link notes read after the link text ("opens in a new tab", "downloads a PDF"), focus ring in cyan on every control, nothing is colour alone (the marked section also has a longer line, the status has a word). Contrast measured on the live page: body 16.23, muted text 6.96 on the page and 5.71 on the raised panels, cyan 9.88 on the page and 8.09 on panels, the Resume button 9.88, all above 4.5. |
+| Performance | 4 | Static page, one stylesheet, three fonts through `next/font`, no images but the portrait (`width` and `height` set). The scroll handler is passive and runs once per animation frame. |
+| Responsive | 4 | At 375 px: no horizontal scroll, one section bar (62 px) stuck at the top, every link at least 44 px tall, the marked chip always inside the window, the row returns to the start at the top of the page. From 1024 px: the column stays at the top, `top` 0. |
+| Theming | n/a | Dark only, by the user's choice (D112). |
+| Anti-patterns | 4 | No gradients, shadows, emoji, uppercase labels or icon library; one filled button, three outlined; the layout follows the written D112. |
+Critique: the hierarchy is clear (name, then buttons, then the section list; sections each open with a short cyan rule that repeats the nav's marker line), the About text and portrait both start at the top, and the Courses block reads as one list. Open points, none of which break a written rule: the nav says "Links" while the section is headed "Resume and links" (decided in D112); the project names are plain text, not headings, so a screen reader's heading list shows only the sections.
+
+### Guidelines review (`.claude/skills/web-design-guidelines/references/command.md`)
+app/globals.css:55 - no `touch-action: manipulation` on links and summaries (fixed, F3)
+app/globals.css - `transition` lists properties explicitly, none is `all`; reduced motion handled: pass
+app/layout.tsx - skip link, `color-scheme` dark, `theme-color` equal to the page: pass
+components/SectionNav.tsx:25 - layout reads (`getBoundingClientRect`) happen in a scroll handler once per frame, not in render: pass
+components/Icons.tsx - decorative icons carry `aria-hidden`: pass
+components/ProjectList.tsx, LinkButtons.tsx, RuledList.tsx - every link has a hover state; no `outline-none`: pass
+
+### Findings and decisions
+| Id | Source | `file:line` | Finding | Decision | Rule or reason |
+|---|---|---|---|---|---|
+| F1 | detector (390 px) | `components/SectionNav.tsx` (bar `ul`) | the last chip is cut off at the right edge at rest | not fixed | the cut-off chip is what tells a reader the row scrolls; no written rule asks for equal insets, and the row has a visible 20 px left inset |
+| F2 | detector (1280 px) | `content/about.ts` (first intro paragraph) | "Life." alone on the last line | not fixed | advisory only; the text is the maker's words and no written rule covers widows in body text |
+| F3 | guidelines | `app/globals.css:55` | no `touch-action: manipulation` | **fixed** | web interface guidelines, Touch & Interaction; 4 lines added in `@layer base` (`a, summary`), no colour, text or dependency touched |
+| F4 | guidelines | headings, buttons | "Title Case for headings/buttons" | not fixed | the house rule is sentence case (DESIGN.md, CLAUDE.md); DESIGN.md wins |
+| F5 | guidelines | `content/about.ts` | "second person, avoid first person" | not fixed | the About text is the maker's own words in the first person (CLAUDE.md placeholder and content rules) |
+| F6 | audit | `lib/sections.ts` | nav label "Links" against the heading "Resume and links" | not fixed | decided in D112 |
+| F7 | audit | `components/ProjectList.tsx` | project names are not headings | not fixed | no written rule; changing it changes the page outline, which D112 fixed |
+| F8 | audit | `app/page.tsx` | the footer name sits inside `main`, so there is no `contentinfo` landmark | not fixed | no written rule; a one-word footer |
+| F9 | keyboard, phone | live page | could a focused control sit under the sticky bar (WCAG 2.2, 2.4.11)? | no finding | Tab order walked on the live page at 375 px: every focused control ends at `top` 216 or lower, the bar's bottom is 62 |
+7 findings and checks not fixed, 1 fixed, 1 not a finding.
+
+### Checks run
+- Before: CI `success`, Vercel status `success` for `6a71043`, local check 45 tests, build 3 routes.
+- Check 1: `200`; `0` placeholders; `content="#0F172A"`; 9 new-tab links; 2 downloads; 1 `id="projects"`. Check 2: resume SHA-256 `0a03dcf1...8c45`; `/resume.pdf 200 application/pdf`, `/portrait.jpg 200 image/jpeg`, `/icon.svg 200 image/svg+xml`, `/nope 404`.
+- Check 3 (desktop, production): About, Projects, Courses, Reading, Links marked in turn; sidebar `top` 0; About at the top; 1440 = 1440; no link under 44 px; no console errors; the portrait top-aligned with the text. Check 4 (375 px, production): one nav, bar `top` 0, each chip marked and inside the window, `scrollLeft` 0 and nothing marked at the top, 375 = 375, nothing under 44 px.
+- Check 5: Resume has `download="Dhruv-Tantia-resume.pdf"` and no `target`; LinkedIn, GitHub, Email and both project links are `_blank` with `noopener noreferrer`. Tab order on desktop: Skip to content, Resume, LinkedIn, GitHub, Email, About, Projects, Courses, Reading, Links, the Stats Playground and p-insight summaries, then the four buttons of "Resume and links", every `outlineStyle` `solid`.
+- Check 6: `URL/#projects` scrolled 659 px and Projects is the marked section. Check 7: lede 6.96, project summary line 5.71, area detail 6.96, Resume button 9.88, marked nav link 9.88, project link 8.09, body text 16.23.
+- The live CSS holds `@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}` and the reduced-motion rule (`scroll-behavior:auto`, durations 0.01 ms).
+- After F3 (local build, port 3011): `npm run check` 45 tests; build 3 routes; `touch-action: manipulation` on `a` and `summary`; desktop and 375 px sections, bar, buttons and overflow as before; no console errors.
+- The fix is in `~/Documents/personal-site/app/globals.css`, not yet committed or pushed: `/done` commits and pushes it, and production shows it after that. Checks 3-7 above describe production before the fix.
+- Not run, by design (D60): Lighthouse.
