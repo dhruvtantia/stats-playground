@@ -121,7 +121,7 @@ A cool, near-neutral ground with three meaningful hues and two pale callout fill
 ## Typography
 
 **Interface font:** IBM Plex Sans (weights 400, 500, 600), fallback ui-sans-serif, system-ui, sans-serif. Set on `body`; used for headings, controls, labels and every live number.
-**Reading font:** Newsreader (normal and italic), fallback Georgia, Times New Roman, serif. Used for explanations, Papers and About.
+**Reading font:** Newsreader (normal and italic), fallback Georgia, Times New Roman, serif. Used for explanations.
 **Math:** KaTeX 0.19.1, rendered on the server through `<MathBlock>` and `<InlineMath>` (A9, D43).
 
 ### Hierarchy
@@ -168,7 +168,7 @@ Built so far: layout and nav (A5), the Lab ruled list (A6), controls (A7), figur
 - **Slider and number field.** Hand-built (no shadcn/ui, D26). Track and outline in Graphite; thumb, filled track and selected state in Control Blue. Always labelled, value shown in tabular figures.
 - **Readout.** Label in Small Graphite, value in tabular figures, the theoretical value beside the simulated one ("94.8% vs promised 95%").
 - **Callouts.** "Common misreading" on Misreading Fill and "Correct reading" on Correct Fill, Ink text, square corners, no border, side by side on wide screens.
-- **Ruled row.** One line per item between Hairline rules: name, descriptor, status or link. Shared by the Lab index, Projects and About.
+- **Ruled row.** One line per item between Hairline rules: name, descriptor, status or link. Used by the Lab index.
 - **Interval figure (signature).** On the Surface panel. True mean as an Ink line. Captured intervals as thin Captured Teal strokes; missed intervals as heavier Missed Red strokes with an end cap. Thin Graphite axes, direct labels on the data, no legend where a label will do.
 - **Icons.** Phosphor, bold weight. No Lucide.
 

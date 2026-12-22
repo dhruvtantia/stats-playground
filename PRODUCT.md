@@ -9,11 +9,11 @@ web
 ## Users
 
 - **Primary: students and self-learners** who know the statistics vocabulary (sample, interval, distribution) but have never seen the idea move. They usually find a tool themselves, by search or a link, while studying at a laptop; a phone is a secondary but fully supported scene. Their job: make one idea click.
-- **Secondary: recruiters and employers** reading the site as the maker's portfolio. Their job: judge, quickly, whether the maker can build working software and explain statistics clearly. They reach Projects, About and the resume, and often open one tool to see it work.
+- **Secondary: recruiters and employers** reading the site as the maker's portfolio. Their job: judge, quickly, whether the maker can build working software and explain statistics clearly. They follow the footer's "Created by Dhruv Tantia" to the maker's personal site (About, Projects, the resume), and often open one tool to see it work.
 
 ## Product Purpose
 
-Stats Playground is a set of interactive statistics and probability tools. Each tool lets the visitor change a number and watch the picture respond, then explains what they just saw. Success for a learner: they can state the correct reading of the idea (for example, what "95% confidence" promises) and recognise the common misreading. Success for a hiring reader: within a minute they have seen a tool work, read one project, and found the resume.
+Stats Playground is a set of interactive statistics and probability tools. Each tool lets the visitor change a number and watch the picture respond, then explains what they just saw. Success for a learner: they can state the correct reading of the idea (for example, what "95% confidence" promises) and recognise the common misreading. Success for a hiring reader: within a minute they have seen a tool work and reached the maker's personal site.
 
 ## Positioning
 
@@ -31,7 +31,7 @@ Stats Playground is a set of interactive statistics and probability tools. Each 
 ## Capabilities and Constraints
 
 - v1 tools: confidence intervals and the central limit theorem. Later: hypothesis tests, gradient descent, a Papers section.
-- Pages: Home (live figure and tool index), Lab (tool index and one page per tool), Projects, About. Papers is out of scope for v1.
+- Pages: Home (Galton board hero and tool directory), Lab (tool index and one page per tool). About and Projects live on the maker's personal site (phase M); `/about`, `/projects` and `/resume.pdf` redirect there permanently.
 - Static site: no backend, no accounts, no database. Next.js on Vercel; every page pre-rendered.
 - Statistics logic lives in tested pure TypeScript (`lib/stats`), separate from the UI.
 - Terminology is fixed: a sample is a sample, an interval is an interval, used the same way everywhere.
@@ -42,13 +42,11 @@ Stats Playground is a set of interactive statistics and probability tools. Each 
 
 - Name: Stats Playground.
 - Voice: plain and specific. Buttons say what they do ("Add 1,000 samples", "Reset"). No marketing words ("Elevate", "Seamless", "Unleash"). Sentence case. No emoji.
-- About is first person, in the maker's own words.
-- Maker's name and one-line description: [PLACEHOLDER] (Q15).
+- The footer credits the maker by name, "Created by Dhruv Tantia", linking to the personal site.
 
 ## Evidence on Hand
 
-- Projects to list: p-insight, a sports analytics engine, a strategy backtesting engine (status: building). Blurbs and links: [PLACEHOLDER] (Q15).
-- About intro, courses, reading list, resume PDF, LinkedIn, GitHub and email: [PLACEHOLDER] (Q15). Launch is blocked until they are supplied.
+- The maker's About text, projects, courses, reading, resume and links are in the personal site's repo (github.com/dhruvtantia/personal-site), not here.
 - No testimonials, usage numbers, press or photos exist. Do not invent any.
 
 ## Product Principles

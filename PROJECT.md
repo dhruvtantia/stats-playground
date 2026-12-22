@@ -145,7 +145,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **M2b** Personal site redesign (D112): dark navy palette with cyan accents and checked contrast, sticky left column with a section nav that follows the scroll (a sticky bar on phones), left-aligned About, distinctive buttons, GitHub, LinkedIn and email in a new tab, the resume downloads, Courses slots for specific courses (placeholders, hidden until filled); built and checked locally, pushed to `main` (production) at approval `S`
 - [x] **M2c** Personal site review pass (critique, audit, guidelines) and the live check on the production URL, at 375 px and desktop, keyboard and reduced motion `S`
 - [x] **M2d** Personal site light card layout (D113, replaces the dark look of D112): white cards on light gray, round photo, icon links, slim section menu, Berkshire and Amazon letters plus empty reading slots; built and checked locally, pushed to production at `/done` `S`
-- [ ] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
+- [x] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).

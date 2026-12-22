@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { MAKER } from "./lib/site";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -16,6 +17,15 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // About, Projects and the resume moved to the personal site (M3, D109): permanent (308) redirects, so old links
+  // and search results follow them there.
+  async redirects() {
+    return [
+      { source: "/about", destination: `${MAKER.url}/`, permanent: true },
+      { source: "/projects", destination: `${MAKER.url}/#projects`, permanent: true },
+      { source: "/resume.pdf", destination: `${MAKER.url}/resume.pdf`, permanent: true },
+    ];
   },
 };
 
