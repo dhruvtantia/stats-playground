@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-21 11:45
-note: Brief M2d written (light layout for the personal site, D113). Next: /go builds M2d; M3 after it.
+updated: 2026-12-22 09:30
+note: M2d approved; light layout live on the personal site (84b34a4). Next: M3 (asks the user for /go yes before removing anything here).
