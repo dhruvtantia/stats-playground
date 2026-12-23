@@ -1,0 +1,106 @@
+// Step N2: drives a separate headless Chrome (empty temporary profile) over the built personal site, under a minute.
+// node N2-check.mjs <url> <folder for screenshots> <path of docs/steps/M2d-check.js.txt>
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const [url, out, navCheck] = process.argv.slice(2)
+const port = 9333
+const profile = mkdtempSync(join(tmpdir(), 'n2-chrome-'))
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' })
+let failed = 0
+const finish = async (code) => {
+  chrome.kill()
+  await sleep(500)
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5 }) } catch {}
+  process.exit(code)
+}
+setTimeout(() => { console.log('FAIL time limit (100 s)'); finish(1) }, 100_000)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const check = (name, ok, value) => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, JSON.stringify(value)) }
+
+let page
+for (let i = 0; i < 40 && !page; i++) {
+  await sleep(250)
+  try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page') } catch {}
+}
+const ws = new WebSocket(page.webSocketDebuggerUrl)
+await new Promise((r) => (ws.onopen = r))
+let id = 0
+const waiting = new Map()
+const errors = []
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data)
+  if (d.id) waiting.get(d.id)?.(d.result ?? d.error)
+  if (d.method === 'Runtime.exceptionThrown' || (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error')) errors.push(JSON.stringify(d.params).slice(0, 300))
+}
+const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
+const run = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, replMode: true })
+  return r.exceptionDetails ? { error: r.exceptionDetails.exception?.description } : r.result.value
+}
+await send('Runtime.enable')
+await send('Page.enable')
+const load = async (width, height, deviceScaleFactor, motion = 'no-preference') => {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: width < 700 })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion }] })
+  await send('Page.navigate', { url })
+  await sleep(1300)
+}
+const scrollTo = async (share) => { await run(`void scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * ${share}, behavior: 'instant' })`); await sleep(300) }
+const mouse = async (x, y) => { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await sleep(1500) }
+const snap = async (name) => { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 }); writeFileSync(join(out, `${name}.jpg`), Buffer.from(r.data, 'base64')) }
+const sky = () => run(`(() => { const k = document.querySelector('[data-testid=sky]').children; const m = k[2].style.clipPath.match(/circle\\(([\\d.]+)px/); return { radius: m ? Math.round(+m[1]) : null, edge: k[3].style.opacity, stars: k[2].querySelectorAll('canvas')[2].style.transform } })()`)
+const smooth = `await (async () => { const max = document.documentElement.scrollHeight - innerHeight; const d = []; let p = performance.now(); const t0 = p; await new Promise((r) => { const f = (n) => { d.push(n - p); p = n; const t = (n - t0) / 3000; if (t >= 1) return r(); scrollTo({ top: max * t, behavior: 'instant' }); requestAnimationFrame(f) }; requestAnimationFrame(f) }); d.shift(); d.sort((a, b) => a - b); return { frames: d.length, median: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), longest: Math.round(d.at(-1)) } })()`
+
+const names = 'About,Projects,Courses,Reading,Links'
+const checkNav = (name, r) => check(name, r.navs === 1 && r.seen?.join() === `none,${names}` && r.clicked.join() === names && r.small.length === 0 && r.overflow <= 0, r)
+
+// Desktop
+await load(1440, 900, 1)
+for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+  await scrollTo(share)
+  await snap(`desktop-${share * 100}`)
+  if (share === 0) check('top: no night yet', (await sky()).radius === 0, await sky())
+  if (share === 0.5) check('half scrolled: radius 909 (half of a 1440 x 900 window)', (await sky()).radius === 909, await sky())
+  if (share === 1) check('bottom: whole window covered, edge gone', (await sky()).radius === 1698 && (await sky()).edge === '0', await sky())
+}
+await scrollTo(0.5)
+await mouse(1300, 100)
+const right = (await sky()).stars
+await mouse(100, 800)
+const left = (await sky()).stars
+check('stars drift with the pointer', right.startsWith('translate3d(-') && left.startsWith('translate3d(') && !left.startsWith('translate3d(-'), { right, left })
+const idle = await run(`await (async () => { let n = 0; new MutationObserver(() => n++).observe(document.querySelector('[data-testid=sky]'), { attributes: true, subtree: true }); await new Promise((r) => setTimeout(r, 1500)); return n })()`)
+check('nothing moves while idle', idle === 0, idle)
+// The stored check waits 1.2 s per stop for the slow browser pane; Chrome here draws at full speed.
+const nav = readFileSync(navCheck, 'utf8').replaceAll('wait(1200)', 'wait(250)')
+checkNav('section menu, desktop', await run(nav))
+await load(1440, 900, 2)
+await run(smooth)
+let s = await run(smooth)
+check('desktop scroll: 95% of frames within 20 ms', s.p95 <= 20, s)
+
+// Phone
+await load(375, 812, 3)
+await snap('phone-0')
+checkNav('section menu, phone', await run(nav))
+await scrollTo(0.5)
+await snap('phone-50')
+await load(375, 812, 3)
+await run(smooth)
+s = await run(smooth)
+check('phone scroll: 95% of frames within 20 ms', s.p95 <= 20, s)
+
+// Reduced motion
+await load(1440, 900, 1, 'reduce')
+await scrollTo(0.5)
+await mouse(1300, 100)
+await snap('reduced-50')
+const still = await sky()
+check('reduced motion: still sunset', still.radius === null && still.stars === '' && (await run(`getComputedStyle(document.querySelector('[data-testid=sky]').children[2]).display`)) === 'none', still)
+
+check('no console errors', errors.length === 0, errors)
+console.log(failed ? `${failed} failed` : 'all passed')
+await finish(failed ? 1 : 0)
