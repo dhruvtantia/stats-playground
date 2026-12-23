@@ -148,7 +148,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **M3** This site: footer links to the personal site; `/about` and `/projects` removed and permanently redirected there; sitemap, smoke script, tests and PRODUCT.md updated `S`
 
 ### Phase N: personal site courses and sky, guard tests (D114; branch `phase-n` in both repos)
-- [ ] **N1** Personal site: 16 courses by area, link-preview image, test that `resume.pdf` and Projects stay; here: test that no tool imports another; both on `phase-n`, nothing live `S`
+- [x] **N1** Personal site: 16 courses by area, link-preview image, test that `resume.pdf` and Projects stay; here: test that no tool imports another; both on `phase-n`, nothing live `S`
 - [ ] **N2** Personal site: sunset-to-night backdrop that spreads from the top left behind a round edge as the reader scrolls, headings inside the cards, still with reduced motion; Vercel preview, nothing live `S`
 - [ ] **N3** Publish to the live personal site only after the user has seen the preview and said yes; live checks `S`
 
@@ -907,6 +907,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in M2c (21 Dec 2026):** personal site redesign review and live check. Reviewer: none (approved by the user with /done; review was a single-context, delegated read-only run). 1 finding fixed (`touch-action: manipulation` on links and summaries), 7 not fixed (decisions in `docs/steps/M2c.md`), 1 not a finding. Production checked at `6a71043`; the fix was pushed as `a6423b0` on `main` of `dhruvtantia/personal-site` and was not re-checked on production. Lighthouse on the personal site: [unverified] (pending, run by the user). The user then said the dark redesign looks worse than before and wants a light layout like yasern.ca; that goes to `/go-opus` as a new step before M3.
 
 **Recorded in M2d (22 Dec 2026):** personal site light layout (D113) commit `84b34a4` on `main` of `dhruvtantia/personal-site`, pushed after the user looked at it locally and said it looked right; CI `success`, Vercel `success`. Checks: 8 of 8 passed (6 test files, 42 tests; build `/`, `/_not-found`, `/icon.svg`; the section menu marks every section at 1440 px and 375 px, each link clicked is marked, no link under 44 px, no sideways scroll). Live check at https://personal-site-omega-six-40.vercel.app: 200, `theme-color` `#F4F4F4`, 0 placeholders, 1 `id="projects"`, 10 new-tab links, 2 downloads, the Berkshire row present, `/resume.pdf` SHA-256 `0a03dcf1...8c45`, `/portrait.jpg` 200, `/icon.svg` 200, `/nope` 404. The Amazon letters row has no link yet, and the Courses and extra reading slots are still `[PLACEHOLDER]` (the user fills them). Lighthouse on the personal site: [unverified] (pending, run by the user).
+
+**Recorded in N1 (22 Dec 2026):** personal site `phase-n` commit `0414fe4` (pushed; `main`, the live site, stays at `84b34a4`). Checks: 7 of 7 passed (personal site 7 test files, 44 tests, build `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`; this repo 37 test files, 1144 tests; the guard test failed on a deliberate cross-import and passed after it was removed). The local build warns that the preview image address points to `localhost`; N3 check 3 verifies it on the live site. The brief's `git rev-parse --short` with two commits fails in git; run without `--short`.
 
 ---
 
