@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-23
-note: N3 approved. Personal site live at 2e56156; phase-n merged into main. Phase N done.
+updated: 2026-12-24
+note: Briefs for phase P (P1, P2: personal site in Google search) written on phase-p. Next: P1, a Sonnet build.
