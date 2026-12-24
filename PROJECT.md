@@ -150,7 +150,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 ### Phase N: personal site courses and sky, guard tests (D114; branch `phase-n` in both repos)
 - [x] **N1** Personal site: 16 courses by area, link-preview image, test that `resume.pdf` and Projects stay; here: test that no tool imports another; both on `phase-n`, nothing live `S`
 - [x] **N2** Personal site: sunset-to-night backdrop that spreads from the top left behind a round edge as the reader scrolls, headings inside the cards, still with reduced motion; Vercel preview, nothing live `S`
-- [ ] **N3** Publish to the live personal site only after the user has seen the preview and said yes; live checks `S`
+- [x] **N3** Publish to the live personal site only after the user has seen the preview and said yes; live checks `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
@@ -911,6 +911,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in N1 (22 Dec 2026):** personal site `phase-n` commit `0414fe4` (pushed; `main`, the live site, stays at `84b34a4`). Checks: 7 of 7 passed (personal site 7 test files, 44 tests, build `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`; this repo 37 test files, 1144 tests; the guard test failed on a deliberate cross-import and passed after it was removed). The local build warns that the preview image address points to `localhost`; N3 check 3 verifies it on the live site. The brief's `git rev-parse --short` with two commits fails in git; run without `--short`.
 
 **Recorded in N2 (23 Dec 2026):** personal site `phase-n` commit `2e56156` (pushed; `main`, the live site, stays at `84b34a4` and has no backdrop). Preview: https://personal-site-git-phase-n-tantiadhruv02-9902s-projects.vercel.app (Vercel status `success`; asks for a Vercel sign-in, so its content was not fetched by a script). GitHub's deployments list was empty for this commit, so the address is Vercel's branch address, confirmed by a 302 to sign-in where a made-up branch gives 404. Checks: 7 of 7 passed (8 test files, 51 tests; four static routes; browser check 11 of 11 on AC power). Frame times scrolling the whole page: desktop and phone median 16.7 ms, 95% within 16.7 and 16.8 ms. On 18% battery Chrome drew every page, an empty one too, at 30 fps, which failed 3 lines until the charger was connected.
+
+**Recorded in N3 (23 Dec 2026):** published after the user's "Yes, publish both". Personal site `main` fast-forwarded from `84b34a4` to `2e56156` and pushed. Live at https://personal-site-omega-six-40.vercel.app: 200, 1 sky, 4 course groups, 1 `id="projects"`, 0 placeholders; `/resume.pdf` SHA-256 starts `0a03dcf1`; `og:image` on the live address, `200 image/png`; the tools site's `/about`, `/projects` and `/resume.pdf` give 308 to the personal site; browser check 11 of 11. This repo's `phase-n` merged into `main` at approval.
 
 ---
 
