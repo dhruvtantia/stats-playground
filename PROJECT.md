@@ -149,7 +149,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase N: personal site courses and sky, guard tests (D114; branch `phase-n` in both repos)
 - [x] **N1** Personal site: 16 courses by area, link-preview image, test that `resume.pdf` and Projects stay; here: test that no tool imports another; both on `phase-n`, nothing live `S`
-- [ ] **N2** Personal site: sunset-to-night backdrop that spreads from the top left behind a round edge as the reader scrolls, headings inside the cards, still with reduced motion; Vercel preview, nothing live `S`
+- [x] **N2** Personal site: sunset-to-night backdrop that spreads from the top left behind a round edge as the reader scrolls, headings inside the cards, still with reduced motion; Vercel preview, nothing live `S`
 - [ ] **N3** Publish to the live personal site only after the user has seen the preview and said yes; live checks `S`
 
 ### Later (not scheduled)
@@ -909,6 +909,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in M2d (22 Dec 2026):** personal site light layout (D113) commit `84b34a4` on `main` of `dhruvtantia/personal-site`, pushed after the user looked at it locally and said it looked right; CI `success`, Vercel `success`. Checks: 8 of 8 passed (6 test files, 42 tests; build `/`, `/_not-found`, `/icon.svg`; the section menu marks every section at 1440 px and 375 px, each link clicked is marked, no link under 44 px, no sideways scroll). Live check at https://personal-site-omega-six-40.vercel.app: 200, `theme-color` `#F4F4F4`, 0 placeholders, 1 `id="projects"`, 10 new-tab links, 2 downloads, the Berkshire row present, `/resume.pdf` SHA-256 `0a03dcf1...8c45`, `/portrait.jpg` 200, `/icon.svg` 200, `/nope` 404. The Amazon letters row has no link yet, and the Courses and extra reading slots are still `[PLACEHOLDER]` (the user fills them). Lighthouse on the personal site: [unverified] (pending, run by the user).
 
 **Recorded in N1 (22 Dec 2026):** personal site `phase-n` commit `0414fe4` (pushed; `main`, the live site, stays at `84b34a4`). Checks: 7 of 7 passed (personal site 7 test files, 44 tests, build `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`; this repo 37 test files, 1144 tests; the guard test failed on a deliberate cross-import and passed after it was removed). The local build warns that the preview image address points to `localhost`; N3 check 3 verifies it on the live site. The brief's `git rev-parse --short` with two commits fails in git; run without `--short`.
+
+**Recorded in N2 (23 Dec 2026):** personal site `phase-n` commit `2e56156` (pushed; `main`, the live site, stays at `84b34a4` and has no backdrop). Preview: https://personal-site-git-phase-n-tantiadhruv02-9902s-projects.vercel.app (Vercel status `success`; asks for a Vercel sign-in, so its content was not fetched by a script). GitHub's deployments list was empty for this commit, so the address is Vercel's branch address, confirmed by a 302 to sign-in where a made-up branch gives 404. Checks: 7 of 7 passed (8 test files, 51 tests; four static routes; browser check 11 of 11 on AC power). Frame times scrolling the whole page: desktop and phone median 16.7 ms, 95% within 16.7 and 16.8 ms. On 18% battery Chrome drew every page, an empty one too, at 30 fps, which failed 3 lines until the charger was connected.
 
 ---
 
