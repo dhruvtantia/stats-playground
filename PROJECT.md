@@ -153,7 +153,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **N3** Publish to the live personal site only after the user has seen the preview and said yes; live checks `S`
 
 ### Phase P: personal site in Google search (D115; branch `phase-p` in both repos)
-- [ ] **P1** Personal site: sitemap, robots, canonical link, structured data about the maker, resume PDF kept out of results, slot for the Google code; on `phase-p`, nothing live `S`
+- [x] **P1** Personal site: sitemap, robots, canonical link, structured data about the maker, resume PDF kept out of results, slot for the Google code; on `phase-p`, nothing live `S`
 - [ ] **P2** Add the user's Search Console code, publish only on the user's yes, live checks; the user verifies ownership and submits the sitemap `S`
 
 ### Later (not scheduled)
@@ -924,6 +924,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in N2 (23 Dec 2026):** personal site `phase-n` commit `2e56156` (pushed; `main`, the live site, stays at `84b34a4` and has no backdrop). Preview: https://personal-site-git-phase-n-tantiadhruv02-9902s-projects.vercel.app (Vercel status `success`; asks for a Vercel sign-in, so its content was not fetched by a script). GitHub's deployments list was empty for this commit, so the address is Vercel's branch address, confirmed by a 302 to sign-in where a made-up branch gives 404. Checks: 7 of 7 passed (8 test files, 51 tests; four static routes; browser check 11 of 11 on AC power). Frame times scrolling the whole page: desktop and phone median 16.7 ms, 95% within 16.7 and 16.8 ms. On 18% battery Chrome drew every page, an empty one too, at 30 fps, which failed 3 lines until the charger was connected.
 
 **Recorded in N3 (23 Dec 2026):** published after the user's "Yes, publish both". Personal site `main` fast-forwarded from `84b34a4` to `2e56156` and pushed. Live at https://personal-site-omega-six-40.vercel.app: 200, 1 sky, 4 course groups, 1 `id="projects"`, 0 placeholders; `/resume.pdf` SHA-256 starts `0a03dcf1`; `og:image` on the live address, `200 image/png`; the tools site's `/about`, `/projects` and `/resume.pdf` give 308 to the personal site; browser check 11 of 11. This repo's `phase-n` merged into `main` at approval.
+
+**Recorded in P1 (24 Dec 2026):** personal site `phase-p` commit `e7644bf` (pushed; `main`, the live site, stays at `2e56156`). Checks: 6 of 6 passed (9 test files, 57 tests; routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`; resume `noindex`; page unchanged at 1440 and 375 px).
 
 ---
 
