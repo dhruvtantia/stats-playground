@@ -1,0 +1,92 @@
+/*
+ * The home page's backdrop: a sunset, and a night sky that spreads over it from the top-left corner behind a round,
+ * glowing edge, then a moon (Stats Playground steps N2 and R1). Decoration only: no text ever sits on it. Its colours live here, not in
+ * the palette. Components/Sky.tsx moves it; without JavaScript or with reduced motion it is the still sunset.
+ */
+.sky {
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* The tallest the window gets, so a phone's address bar sliding away does not resize the sky. */
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(162deg, #a82a80 0%, #dd3f70 22%, #f5634a 45%, #fb8b3c 64%, #fdb04a 82%, #ffd56b 100%);
+}
+
+/* Long, soft bands of lit cloud. */
+.clouds {
+  position: absolute;
+  inset: -5%;
+  background:
+    radial-gradient(60% 5% at 22% 58%, rgb(255 214 150 / 0.5), transparent),
+    radial-gradient(46% 3.5% at 74% 47%, rgb(255 196 150 / 0.55), transparent),
+    radial-gradient(52% 4% at 60% 30%, rgb(255 150 150 / 0.45), transparent),
+    radial-gradient(40% 3% at 20% 36%, rgb(255 160 170 / 0.4), transparent),
+    radial-gradient(70% 6% at 50% 84%, rgb(255 240 190 / 0.5), transparent);
+}
+
+/* The sun, low on the right: the last thing the night reaches. */
+.sun {
+  position: absolute;
+  left: 86%;
+  top: 76%;
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  background: radial-gradient(closest-side, #fffbe6 0 7.4%, rgb(255 236 170 / 0.85) 8.2%, rgb(255 208 110 / 0.5) 18%, rgb(255 160 80 / 0.22) 42%, transparent 100%);
+}
+
+/* Where cards fill the width, only the glow: a slice of the disc beside a card looks like a mistake. */
+@media (max-width: 63.99rem) {
+  .sun {
+    background: radial-gradient(closest-side, rgb(255 236 170 / 0.8) 0, rgb(255 208 110 / 0.5) 18%, rgb(255 160 80 / 0.22) 42%, transparent 100%);
+  }
+}
+
+/* The night, its stars and its glowing edge, drawn by Sky.tsx. */
+.night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The moon, top left, in the middle of the space beside the cards: a square of violet light with the disc at its
+ * centre. Sky.tsx fades it in around 70% of the scroll.
+ */
+.moon {
+  --size: clamp(6.5rem, 11vw, 12rem);
+  position: absolute;
+  left: min(25vw - 11.25rem, 13rem);
+  top: max(6.25rem, 17vh);
+  width: calc(var(--size) * 3.4);
+  height: calc(var(--size) * 3.4);
+  margin: calc(var(--size) * -1.7) 0 0 calc(var(--size) * -1.7);
+  opacity: 0;
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgb(190 170 255 / 0.55) 26%, rgb(140 120 250 / 0.3) 36%, rgb(110 100 230 / 0.12) 60%, transparent);
+}
+
+.disc {
+  position: absolute;
+  left: calc(var(--size) * 1.2);
+  top: calc(var(--size) * 1.2);
+  width: var(--size);
+  height: var(--size);
+}
+
+/* As with the sun, only the glow where there is no room for the whole disc beside the cards and above the menu. */
+@media (max-width: 63.99rem), (max-height: 37.49rem) {
+  .moon {
+    left: 12%;
+    background: radial-gradient(closest-side, rgb(180 160 255 / 0.42), rgb(140 120 250 / 0.2) 40%, transparent);
+  }
+  .disc { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night, .moon { display: none; }
+}

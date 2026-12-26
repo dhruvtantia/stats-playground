@@ -156,6 +156,10 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **P1** Personal site: sitemap, robots, canonical link, structured data about the maker, resume PDF kept out of results, slot for the Google code; on `phase-p`, nothing live `S`
 - [x] **P2** Add the user's Search Console code, publish only on the user's yes, live checks; the user verifies ownership and submits the sitemap `S`
 
+### Phase R: personal site sky, smoother edge and a moon (D116; branch `phase-r` in both repos)
+- [ ] **R1** Personal site: the night's edge keeps up with the scroll (one canvas, no repainting of the window), a cratered moon at the top left from about 70% of the scroll; on `phase-r`, nothing live `S`
+- [ ] **R2** Publish only on the user's yes, live checks `S`
+
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
 
@@ -333,6 +337,11 @@ All six sub-steps follow D24 (Opus tests in the brief, Sonnet code, Opus review)
 - **Builds:** P1 copies 8 files from `docs/steps/P1-files/` to the personal site (`app/robots.ts`, `app/sitemap.ts`, `lib/site.ts`, `lib/person.ts`, a test, and edits to the page, config and README); P2 adds the code Google gives the user and publishes. No code changes here.
 - **Order rule:** the personal site's `main` (its live site) does not move before the user's yes in P2.
 - **Done when:** the briefs' checks (`docs/steps/P1.md`, `P2.md`; batch 18, written 24 Dec 2026).
+
+### R1-R2. Personal site sky: smoother edge and a moon (D116)
+- **Builds:** R1 copies 6 files from `docs/steps/R1-files/` to the personal site (`components/Sky.tsx`, `lib/sky-art.ts` and the files around them); R2 publishes. No code changes here.
+- **Order rule:** the personal site's `main` (its live site) does not move before the user's yes in R2.
+- **Done when:** the briefs' checks (`docs/steps/R1.md`, `R2.md`; batch 19, written 26 Dec 2026).
 
 ---
 
@@ -692,7 +701,7 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3, L1-L4, M1-M3, M2b, M2c, M2d, N1-N3, P1-P2 |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3, L1-L4, M1-M3, M2b, M2c, M2d, N1-N3, P1-P2, R1-R2 |
 | Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps (L1 included) and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
@@ -728,6 +737,7 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 16 | M2d | Personal site light layout from the user's feedback after M2c, before M3 (brief written 21 Dec 2026, D113) |
 | 17 | N1 to N3 | Personal site courses, link-preview image and sunset-to-night backdrop, guard tests in both repos, publish on the user's yes (briefs written 22 Dec 2026, D114) |
 | 18 | P1, P2 | Personal site in Google search: sitemap, robots, canonical link, structured data, Search Console (briefs written 24 Dec 2026, D115) |
+| 19 | R1, R2 | Personal site sky: night edge without the scroll lag, a moon from 70% of the scroll, publish on the user's yes (briefs written 26 Dec 2026, D116) |
 
 ---
 
@@ -858,6 +868,7 @@ Format: ID, decision, why. Update as we go.
 | D113 | Personal site light layout, the user's feedback of 21 Dec 2026 ("the dark redesign looks worse"), as step M2d before M3; replaces D112's palette, layout and buttons. One centred 45rem column of white rounded cards on `#F4F4F4`, in the style of yasern.ca; round photo, one filled Resume button, LinkedIn, GitHub and email as icons; a slim section menu fixed beside the column from 1024 px, a sticky row below that. Navy `#0F172A` text; `#64748B` on cards only (4.76:1 there, 4.33:1 on the page); cyan `#22D3EE` only as the current-section bar and text selection (1.81:1 on white, never text). No monospace type. Reading adds the Berkshire Hathaway and Amazon shareholder letters and three hidden `[PLACEHOLDER]` slots. Kept from D112: link behaviour, resume download, Courses slots, left alignment, reduced motion. The user judges the look locally before `/done` puts it live. | The user's words; the dark version passed every check and still missed on looks, so this one was prototyped and viewed at desktop and phone sizes first, and the user sees it before it is live |
 | D114 | Phase N, the user's request of 22 Dec 2026. (1) Personal site courses: the user's 16 courses in four areas (Statistics, Finance and risk, Accounting and tax, Mathematics); the broad rows regression, probability and portfolio risk and the empty slots go; the degree and CFA Program rows stay; STAT 442 left out. (2) A link-preview image drawn from the site's own content. (3) Guard tests: here, no tool imports another and shared code imports no tool; there, `/resume.pdf` and `#projects` must exist because this site redirects to them. (4) Backdrop: a sunset that a night sky covers from the top-left corner to the bottom-right behind a round edge; the share of the window covered equals the share of the page scrolled (solved from the circle's area, tested). Headings move into the cards and no text sits on the sky; the stars drift with a mouse; nothing moves on its own; reduced motion shows a still sunset. D113's text colours and cards stay; its light gray page remains only on the 404 page. (5) Both repos work on `phase-n`; the live personal site changes only in N3, after the user's yes. | The user's words, which replace the bottom-left start in the same message; "do not touch the live site until I approve." Prototyped first because D112 passed every check and still looked worse to the user |
 | D115 | Phase P, the user's request of 24 Dec 2026: "add Google search setup to the personal site". Replaces D111's "no sitemap, robots" there. (1) `lib/site.ts` holds the live address, used by `robots.txt` (allow all), a one-entry sitemap and the canonical link; to be changed there if a domain is bought. (2) One `ProfilePage` block of structured data, built from `content/about.ts`, email left out. (3) Search Console by "URL prefix" and "HTML tag", because a "Domain" property needs DNS records and vercel.app is not ours; the code is `[PLACEHOLDER]`, with no tag written, until the user gives it. (4) `/resume.pdf` gets `X-Robots-Tag: noindex`, because it shows a phone number; links and downloads are unaffected. The user can reverse this. (5) No analytics. Phase letter O skipped: it reads as zero and is the Opus key. | The user's words; Google's ProfilePage and ownership-verification pages read at briefing; prototyped on a clone, 57 tests pass |
+| D116 | Phase R, the user's request of 26 Dec 2026: "fix the lag of the night edge when scrolling, and add a cosmic moon at the top left that appears at about 70% of the scroll". Changes how D114's sky is drawn, not how it looks. (1) The night and its edge are one canvas; the night and star pictures are drawn once per window size, and a frame only copies them and draws the edge's ring, instead of repainting a full-window `clip-path` and gradient. (2) A violet cratered moon, lit from the sun's side, comes in between 65% and 75% of the scroll, beside the cards and above the menu. (3) Under 1024 px wide or 600 px tall only its glow shows, as with the sun. (4) Reduced motion: still sunset, no moon. (5) Live only in R2, after the user's yes. Phase letter Q skipped: it is used for questions. | The user's words. Measured before and after on a clone: longest stall about halved, painting about five times less, GPU time about halved on a slowed processor (`docs/steps/R1.md`). N2's own check had passed, so the user also compares old and new in their own browser before `/done` |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
