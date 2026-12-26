@@ -154,7 +154,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase P: personal site in Google search (D115; branch `phase-p` in both repos)
 - [x] **P1** Personal site: sitemap, robots, canonical link, structured data about the maker, resume PDF kept out of results, slot for the Google code; on `phase-p`, nothing live `S`
-- [ ] **P2** Add the user's Search Console code, publish only on the user's yes, live checks; the user verifies ownership and submits the sitemap `S`
+- [x] **P2** Add the user's Search Console code, publish only on the user's yes, live checks; the user verifies ownership and submits the sitemap `S`
 
 ### Later (not scheduled)
 Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
@@ -926,6 +926,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in N3 (23 Dec 2026):** published after the user's "Yes, publish both". Personal site `main` fast-forwarded from `84b34a4` to `2e56156` and pushed. Live at https://personal-site-omega-six-40.vercel.app: 200, 1 sky, 4 course groups, 1 `id="projects"`, 0 placeholders; `/resume.pdf` SHA-256 starts `0a03dcf1`; `og:image` on the live address, `200 image/png`; the tools site's `/about`, `/projects` and `/resume.pdf` give 308 to the personal site; browser check 11 of 11. This repo's `phase-n` merged into `main` at approval.
 
 **Recorded in P1 (24 Dec 2026):** personal site `phase-p` commit `e7644bf` (pushed; `main`, the live site, stays at `2e56156`). Checks: 6 of 6 passed (9 test files, 57 tests; routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`; resume `noindex`; page unchanged at 1440 and 375 px).
+
+**Recorded in P2:** personal site commit `87a09e8` published (`main` = `phase-p`; previous live commit `2e56156`). Live checks: 4 of 4 passed, re-run 25 Dec 2026 (four URLs `200`; sitemap and robots correct; verification tag, canonical link and structured data present; home indexable, resume `noindex` and unchanged; link picture `200 image/png`). The user verified ownership (HTML tag method) on 24 Dec 2026 and Search Console reported the sitemap submitted successfully. URL inspection then showed "Discovered - currently not indexed"; "Request indexing" hit Google's daily quota (optional). This repo's `phase-p` was merged into `main` on the user's yes.
 
 ---
 
