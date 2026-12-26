@@ -157,7 +157,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **P2** Add the user's Search Console code, publish only on the user's yes, live checks; the user verifies ownership and submits the sitemap `S`
 
 ### Phase R: personal site sky, smoother edge and a moon (D116; branch `phase-r` in both repos)
-- [ ] **R1** Personal site: the night's edge keeps up with the scroll (one canvas, no repainting of the window), a cratered moon at the top left from about 70% of the scroll; on `phase-r`, nothing live `S`
+- [x] **R1** Personal site: the night's edge keeps up with the scroll (one canvas, no repainting of the window), a cratered moon at the top left from about 70% of the scroll; on `phase-r`, nothing live `S`
 - [ ] **R2** Publish only on the user's yes, live checks `S`
 
 ### Later (not scheduled)
@@ -939,6 +939,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in P1 (24 Dec 2026):** personal site `phase-p` commit `e7644bf` (pushed; `main`, the live site, stays at `2e56156`). Checks: 6 of 6 passed (9 test files, 57 tests; routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`; resume `noindex`; page unchanged at 1440 and 375 px).
 
 **Recorded in P2:** personal site commit `87a09e8` published (`main` = `phase-p`; previous live commit `2e56156`). Live checks: 4 of 4 passed, re-run 25 Dec 2026 (four URLs `200`; sitemap and robots correct; verification tag, canonical link and structured data present; home indexable, resume `noindex` and unchanged; link picture `200 image/png`). The user verified ownership (HTML tag method) on 24 Dec 2026 and Search Console reported the sitemap submitted successfully. URL inspection then showed "Discovered - currently not indexed"; "Request indexing" hit Google's daily quota (optional). This repo's `phase-p` was merged into `main` on the user's yes.
+
+**Recorded in R1 (26 Dec 2026):** personal site `phase-r` commit `3127aa2` (pushed; `main`, the live site, stays at `87a09e8`). Checks: 6 of 6 passed (9 test files, 58 tests; six static routes; browser check 15 of 15). Frame times in headless Chrome: desktop 180 frames, median 16.7 ms, 95% within 16.7 ms, longest 17 ms; phone 180 frames, median 16.7 ms, 95% within 16.8 ms, longest 17 ms. The user approved with `/done` and said nothing about the lag, so it is not confirmed gone on their screen.
 
 ---
 
