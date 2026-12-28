@@ -10,7 +10,7 @@ export type ToolLayoutProps = {
   controls: ReactNode
   /** Second row: population, replacement, interval type, seed. Collapsible on phone. Omit if the tool has none. */
   assumptions?: ReactNode
-  /** The figure. Placed on the white surface panel. */
+  /** The figure. Placed on the surface panel. */
   figure: ReactNode
   /** Live numbers under the axes. */
   readouts: ReactNode

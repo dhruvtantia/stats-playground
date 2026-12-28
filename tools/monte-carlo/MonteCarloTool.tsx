@@ -46,7 +46,7 @@ const STYLES: readonly PointStyle[] = [
 const LOG_TICKS = [0, 1, 2, 3, 4, 5]
 const BOARD_HEIGHT = 260
 const SECONDARY =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 
 const fmt = (v: number) => v.toLocaleString('en-US')
 const f4 = (v: number | null) => (v === null ? '–' : v.toFixed(4))

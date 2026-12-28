@@ -37,7 +37,7 @@ const ALTERNATIVE_OPTIONS: { value: Alternative; label: string }[] = [
 const ALPHA_OPTIONS = ALPHAS.map((a) => ({ value: a, label: a.toFixed(2) }))
 const TARGET_OPTIONS = TARGETS.map((t) => ({ value: t, label: `${t * 100}%` }))
 const SECONDARY =
-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 
 const fmt = (v: number) => v.toLocaleString('en-US')
 const pct = (p: number) => `${(p * 100).toFixed(1)}%`

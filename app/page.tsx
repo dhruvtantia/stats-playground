@@ -4,7 +4,7 @@ import { Hero } from '@/components/home/Hero'
 import { ToolDirectory } from '@/components/home/ToolDirectory'
 
 const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 
 // Home (DESIGN.md "Layout", D106, D107): the hero (title, promise, "Open the lab", the Galton board), then the
 // tool directory. The confidence interval figure no longer runs here.

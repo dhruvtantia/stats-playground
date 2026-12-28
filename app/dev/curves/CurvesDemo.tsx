@@ -12,7 +12,7 @@ import { createRng } from '@/lib/stats/rng'
 const XS = Array.from({ length: 401 }, (_, i) => -6 + (12 * i) / 400)
 const frame = 'mt-4 border border-hairline bg-surface p-2 sm:p-4'
 const BUTTON =
-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper'
+  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised'
 const STYLES: readonly PointStyle[] = [
   { tone: 'ink', shape: 'dot', size: 1.5 },
   { tone: 'graphite', shape: 'cross', size: 2 },

@@ -47,7 +47,7 @@ const HEAD_START = 6
 const DRAIN_ACCEL = 14
 
 const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 
 type View = { width: number; height: number; scale: number; ox: number; oy: number }
 

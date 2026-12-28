@@ -33,7 +33,7 @@ const ERROR_HEIGHT = 180
 const TOP = 8
 const BOTTOM = 44
 const SECONDARY =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 
 const f3 = (v: number) => v.toFixed(3)
 const f4 = (v: number) => v.toFixed(4)

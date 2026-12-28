@@ -2,19 +2,20 @@
 
 /* Primitives: the only place hex values appear. Mirrored in lib/design/tokens.ts (tested). */
 :root {
-  --paper: #F2F4F3;
-  --surface: #FFFFFF;
-  --ink: #15191C;
-  --graphite: #5B6670;
-  --hairline: #DCE1E0;
-  --captured: #0E7C74;
-  --missed: #CF3F2A;
-  --missed-text: #C23B27;
-  --control: #2F5BEA;
-  --control-hover: #2449C4;
-  --bar: #848D94;
-  --misreading-fill: #FDEBEC;
-  --correct-fill: #EDF3EC;
+  --paper: #0E1216;
+  --surface: #161C22;
+  --raised: #212A33;
+  --ink: #E6EAED;
+  --graphite: #9AA6B0;
+  --hairline: #2A343E;
+  --captured: #3FBFB2;
+  --missed: #FF7A66;
+  --missed-text: #FF9483;
+  --control: #7C9CFF;
+  --control-hover: #9DB5FF;
+  --bar: #6B7884;
+  --misreading-fill: #2B1D1E;
+  --correct-fill: #14292A;
 }
 
 /* Switch off Tailwind's default palette: only our tokens exist. */
@@ -26,6 +27,7 @@
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-graphite: var(--graphite);
   --color-hairline: var(--hairline);
@@ -37,7 +39,7 @@
   --color-bar: var(--bar);
   --color-misreading-fill: var(--misreading-fill);
   --color-correct-fill: var(--correct-fill);
-  --color-control-border: var(--graphite); /* inputs and slider tracks: 5.3:1, not hairline */
+  --color-control-border: var(--bar); /* inputs and buttons: 4.2:1 on paper, 3.8:1 on surface, not hairline */
 
   --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
@@ -50,10 +52,12 @@
   --text-display: 3.5rem;   --text-display--line-height: 1.05;
 
   --radius-control: 6px;
+  --radius-panel: 12px;
 }
 
 @layer base {
   html {
+    color-scheme: dark; /* native select, checkbox, slider and scrollbars */
     background-color: var(--paper);
     color: var(--ink);
   }

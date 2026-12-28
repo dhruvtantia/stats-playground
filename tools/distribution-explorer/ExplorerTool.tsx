@@ -29,7 +29,7 @@ const REGION_OPTIONS: { value: RegionKind; label: string }[] = [
 ]
 const LEVELS = [0.9, 0.95, 0.99] as const
 const SECONDARY =
-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
 const STANDARD_NORMAL = normalDist(0, 1)
 
 const p4 = (v: number) => v.toFixed(4)

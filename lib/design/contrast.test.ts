@@ -22,18 +22,20 @@ describe('contrastRatio', () => {
   })
 
   const reference: ReadonlyArray<[string, string, number]> = [
-    ['ink', 'paper', 16.0056],
-    ['graphite', 'paper', 5.311],
-    ['control', 'paper', 4.9955],
-    ['captured', 'surface', 5.0555],
-    ['captured', 'paper', 4.5764],
-    ['missed', 'surface', 4.7754],
-    ['missed', 'paper', 4.3229],
-    ['missedText', 'paper', 4.8142],
-    ['missedText', 'surface', 5.3181],
-    ['missedText', 'misreadingFill', 4.6271],
-    ['hairline', 'paper', 1.1964],
-    ['surface', 'control', 5.5185],
+    ['ink', 'paper', 15.5417],
+    ['ink', 'raised', 12.0227],
+    ['graphite', 'paper', 7.5712],
+    ['graphite', 'surface', 6.9119],
+    ['control', 'paper', 7.214],
+    ['captured', 'surface', 7.6076],
+    ['captured', 'paper', 8.3334],
+    ['missed', 'surface', 6.7257],
+    ['missedText', 'surface', 8.0239],
+    ['missedText', 'misreadingFill', 7.5668],
+    ['hairline', 'paper', 1.4857],
+    ['bar', 'surface', 3.797],
+    ['ink', 'bar', 3.7367],
+    ['surface', 'control', 6.5857],
   ]
   it.each(reference)('%s on %s is %f', (fg, bg, expected) => {
     const f = palette[fg as keyof typeof palette]
@@ -49,7 +51,7 @@ describe('contrastRatio', () => {
     expect(contrastRatio(palette[f], palette[b])).toBeGreaterThanOrEqual(3)
   })
 
-  it('missed on paper is below 4.5 (why missedText exists)', () => {
-    expect(contrastRatio(palette.missed, palette.paper)).toBeLessThan(4.5)
+  it('captured and missed are close to each other (why missed marks are also heavier, with end caps)', () => {
+    expect(contrastRatio(palette.captured, palette.missed)).toBeLessThan(1.5)
   })
 })
