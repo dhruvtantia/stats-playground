@@ -7,6 +7,7 @@ import { NumberField } from '@/components/controls/NumberField'
 import { PlaybackBar } from '@/components/controls/PlaybackBar'
 import { Segmented } from '@/components/controls/Segmented'
 import { IntervalStack } from '@/components/figures/IntervalStack'
+import { Readouts, type ReadoutItem } from '@/components/layout/Readouts'
 import { ToolLayout } from '@/components/layout/ToolLayout'
 import { usePlayback } from '@/lib/hooks/usePlayback'
 import type { IntervalMethod } from '@/lib/stats/intervals'
@@ -44,8 +45,8 @@ const METHOD_OPTIONS: { value: IntervalMethod; label: string }[] = [
 ]
 const LEVEL_OPTIONS = LEVELS.map((l) => ({ value: l, label: levelLabel(l) }))
 const SAMPLING_OPTIONS = [
-  { value: 'without', label: 'Without replacement' },
-  { value: 'with', label: 'With replacement' },
+  { value: 'without', label: 'No replacement' },
+  { value: 'with', label: 'Replacement' },
 ] as const
 
 const SECONDARY =
@@ -106,30 +107,31 @@ export function CiTool({ title, summary, explainer }: { title: string; summary: 
         checked={!finite}
         onChange={(v) => set({ type: 'set', key: 'popMode', value: v ? 'infinite' : 'finite' })}
       />
-      <NumberField
-        label="Population size N"
-        value={s.N}
-        min={N_MIN}
-        max={N_MAX}
-        disabled={!finite}
-        onChange={(v) => set({ type: 'set', key: 'N', value: v })}
-        description={`Whole number from ${fmt(N_MIN)} to ${fmt(N_MAX)}.`}
-      />
-      <Segmented
-        label="Sampling"
-        options={SAMPLING_OPTIONS}
-        value={s.replace ? 'with' : 'without'}
-        onChange={(v) => set({ type: 'set', key: 'replace', value: v === 'with' })}
-        disabled={!finite}
-        disabledReason="Only matters when the population is finite."
-      />
-      <Checkbox
-        label="Finite population correction"
-        checked={s.fpc}
-        onChange={(v) => set({ type: 'set', key: 'fpc', value: v })}
-        disabled={!finite || s.replace}
-        reason={!finite ? 'Only applies to a finite population.' : 'Only applies when sampling without replacement.'}
-      />
+      {finite ? (
+        <>
+          <NumberField
+            label="Population size N"
+            value={s.N}
+            min={N_MIN}
+            max={N_MAX}
+            onChange={(v) => set({ type: 'set', key: 'N', value: v })}
+            description={`Whole number from ${fmt(N_MIN)} to ${fmt(N_MAX)}.`}
+          />
+          <Segmented
+            label="Sampling"
+            options={SAMPLING_OPTIONS}
+            value={s.replace ? 'with' : 'without'}
+            onChange={(v) => set({ type: 'set', key: 'replace', value: v === 'with' })}
+          />
+          <Checkbox
+            label="Finite population correction"
+            checked={s.fpc}
+            onChange={(v) => set({ type: 'set', key: 'fpc', value: v })}
+            disabled={s.replace}
+            reason="Only applies when sampling without replacement."
+          />
+        </>
+      ) : null}
       <Segmented<IntervalMethod>
         label="Interval type"
         options={METHOD_OPTIONS}
@@ -181,17 +183,19 @@ export function CiTool({ title, summary, explainer }: { title: string; summary: 
   )
 
   const dash = '–'
-  const readoutItems: [string, string, string?][] = [
-    ['Captured', `${fmt(r.captured)} of ${fmt(r.m)}`],
-    ['Missed', fmt(r.missed), 'text-missed-text'],
-    ['Observed', r.observed === null ? dash : pct(r.observed, 1)],
-    ['Promised', levelLabel(r.promised)],
-    ['Simulation error band', r.bandHalfWidth === null ? dash : `± ${(r.bandHalfWidth * 100).toFixed(1)} points`],
-    ['Mean width', r.meanWidth === null ? dash : r.meanWidth.toFixed(2)],
-    ['Expected width', r.expectedWidth.toFixed(2)],
-    ['True mean', r.truth.toFixed(2)],
+  const headline: ReadoutItem[] = [
+    { label: 'Observed', value: r.observed === null ? dash : pct(r.observed, 1) },
+    { label: 'Promised', value: levelLabel(r.promised) },
   ]
-  if (r.theoryCoverage !== null) readoutItems.push(['Theory for this method', pct(r.theoryCoverage, 1)])
+  const readoutItems: ReadoutItem[] = [
+    { label: 'Captured', value: `${fmt(r.captured)} of ${fmt(r.m)}` },
+    { label: 'Missed', value: fmt(r.missed), className: 'text-missed-text' },
+    { label: 'Simulation error band', value: r.bandHalfWidth === null ? dash : `± ${(r.bandHalfWidth * 100).toFixed(1)} points` },
+    { label: 'Mean width', value: r.meanWidth === null ? dash : r.meanWidth.toFixed(2) },
+    { label: 'Expected width', value: r.expectedWidth.toFixed(2) },
+    { label: 'True mean', value: r.truth.toFixed(2) },
+  ]
+  if (r.theoryCoverage !== null) readoutItems.push({ label: 'Theory for this method', value: pct(r.theoryCoverage, 1) })
 
   const verdict =
     r.m === 0 || r.observed === null || r.bandHalfWidth === null
@@ -216,14 +220,7 @@ export function CiTool({ title, summary, explainer }: { title: string; summary: 
 
   const readoutsNode = (
     <>
-      <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
-        {readoutItems.map(([label, value, cls]) => (
-          <div key={label} data-readout={label}>
-            <dt className="text-small text-graphite">{label}</dt>
-            <dd className={`text-ui font-medium tabular-nums ${cls ?? 'text-ink'}`}>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Readouts headline={headline} items={readoutItems} />
       <p
         role="status"
         aria-live={playback.playing ? 'off' : 'polite'}
