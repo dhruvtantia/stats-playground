@@ -162,7 +162,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 
 ### Phase S: dark foundation (D118, D119; branch `phase-s`)
 - [x] **S1** Dark palette everywhere: tokens, contrast tests, icon, hover fills, colour words in the copy `S`
-- [ ] **S2** Tool page layout: controls beside the figure from 1024 px, figure on the first screen, wider page, shared `Readouts` component `S`
+- [x] **S2** Tool page layout: controls beside the figure from 1024 px, figure on the first screen, wider page, shared `Readouts` component `S`
 - [ ] **S3** Confidence interval page as the finished sample: headline numbers, finite-population controls only when they apply `S`
 - [ ] **S4** Phase S review and the user's look at the dark site; stops for approval and the merge decision; then `DESIGN.md` updated `S`
 

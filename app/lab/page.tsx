@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Lab', description: 'Every interactiv
 
 export default function LabPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="font-sans text-h2 font-semibold">Lab</h1>
       <p className="prose-read mt-3 text-graphite">Every tool on the site, grouped by topic. Each one lets you change a number and watch the picture respond.</p>
       {toolsByCategory().map((g) => (

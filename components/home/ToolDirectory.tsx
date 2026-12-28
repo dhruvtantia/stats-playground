@@ -6,7 +6,7 @@ import { tools } from '@/tools/registry'
 // Two columns of ruled rows from md, one column on a phone. Ruled rows, not cards (DESIGN.md "Lists").
 export function ToolDirectory() {
   return (
-    <section id="tools" aria-labelledby="tools-title" className="mx-auto w-full max-w-6xl scroll-mt-4 px-4 pt-12 sm:px-6">
+    <section id="tools" aria-labelledby="tools-title" className="mx-auto w-full max-w-7xl scroll-mt-4 px-4 pt-12 sm:px-6">
       <h2 id="tools-title" className="font-sans text-h3 font-semibold">
         Tools
       </h2>

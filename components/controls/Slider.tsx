@@ -28,7 +28,7 @@ export function Slider({
   const id = useId()
   const descId = `${id}-desc`
   return (
-    <div className="flex w-full min-w-48 flex-col gap-1 sm:w-64">
+    <div className="flex w-full min-w-48 flex-col gap-1 sm:w-64 lg:w-full">
       <div className="flex items-baseline justify-between gap-4">
         <label htmlFor={id} className="text-small text-graphite">
           {label}

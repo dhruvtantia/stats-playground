@@ -8,7 +8,7 @@ export const footerLinks = [{ href: '/lab', label: 'Lab' }] as const
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-hairline">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-small text-graphite sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-small text-graphite sm:px-6">
         <p data-testid="footer-maker">
           Created by{' '}
           <a href={MAKER.url} className="inline-flex min-h-11 items-center text-ink underline underline-offset-2">

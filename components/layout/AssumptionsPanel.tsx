@@ -11,7 +11,7 @@ export function AssumptionsPanel({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   return (
-    <div className="mt-4 border-t border-hairline pt-4 md:flex md:items-start md:gap-6">
+    <div className="mt-4 border-t border-hairline pt-4 md:flex md:items-start md:gap-6 lg:block">
       <button
         type="button"
         aria-expanded={open}
@@ -31,7 +31,7 @@ export function AssumptionsPanel({ children }: { children: ReactNode }) {
         role="group"
         aria-label="Assumptions"
         data-slot="assumptions"
-        className={`${open ? 'flex' : 'hidden'} mt-2 flex-wrap items-end gap-x-6 gap-y-4 md:mt-0 md:flex`}
+        className={`${open ? 'flex' : 'hidden'} mt-2 flex-wrap items-end gap-x-6 gap-y-4 md:mt-0 md:flex lg:flex-col lg:items-stretch`}
       >
         {children}
       </div>

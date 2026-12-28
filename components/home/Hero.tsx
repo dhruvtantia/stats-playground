@@ -273,11 +273,11 @@ export function Hero({ children }: { children: ReactNode }) {
       onPointerLeave={release}
     >
       <canvas ref={canvasRef} aria-hidden="true" data-testid="hero-canvas" className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div className="relative mx-auto grid h-[calc(100svh-2.8125rem)] min-h-[30rem] max-h-[48rem] max-w-6xl grid-rows-[auto_minmax(12rem,1fr)] gap-3 px-4 pb-[4.5rem] pt-8 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-1 md:items-center md:gap-10 md:pt-10">
+      <div className="relative mx-auto grid h-[calc(100svh-2.8125rem)] min-h-[30rem] max-h-[48rem] max-w-7xl grid-rows-[auto_minmax(12rem,1fr)] gap-3 px-4 pb-[4.5rem] pt-8 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-1 md:items-center md:gap-10 md:pt-10">
         <div className="relative z-10">{children}</div>
         <div ref={slotRef} aria-hidden="true" data-testid="hero-board" className="relative h-full min-h-48 md:min-h-[28rem]" />
       </div>
-      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <p aria-hidden="true" className="text-small text-graphite">
           Right at each peg: <span ref={tiltRef} className="font-medium text-ink tabular-nums">50%</span>
         </p>
