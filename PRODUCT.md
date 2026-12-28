@@ -35,7 +35,7 @@ Stats Playground is a set of interactive statistics and probability tools. Each 
 - Static site: no backend, no accounts, no database. Next.js on Vercel; every page pre-rendered.
 - Statistics logic lives in tested pure TypeScript (`lib/stats`), separate from the UI.
 - Terminology is fixed: a sample is a sample, an interval is an interval, used the same way everywhere.
-- Out of scope for v1: URL-shared state, analytics, custom domain, dark mode, accounts.
+- Out of scope for v1: URL-shared state, analytics, custom domain, a light theme (the site is dark only), accounts.
 - Undecided: domain name (Q11; the `vercel.app` URL is used until then).
 
 ## Brand Commitments

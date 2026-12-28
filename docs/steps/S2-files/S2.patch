@@ -1,0 +1,217 @@
+diff --git a/app/lab/[slug]/page.tsx b/app/lab/[slug]/page.tsx
+index 047b118..5df1c84 100644
+--- a/app/lab/[slug]/page.tsx
++++ b/app/lab/[slug]/page.tsx
+@@ -22,7 +22,7 @@ export default async function ToolPage({ params }: PageProps<'/lab/[slug]'>) {
+   if (!tool) notFound()
+   const { default: Tool } = await tool.load()
+   return (
+-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
++    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+       <Tool title={tool.title} summary={tool.summary} />
+     </main>
+   )
+diff --git a/app/lab/page.tsx b/app/lab/page.tsx
+index 19c1a84..2a8f64e 100644
+--- a/app/lab/page.tsx
++++ b/app/lab/page.tsx
+@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Lab', description: 'Every interactiv
+ 
+ export default function LabPage() {
+   return (
+-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
++    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+       <h1 className="font-sans text-h2 font-semibold">Lab</h1>
+       <p className="prose-read mt-3 text-graphite">Every tool on the site, grouped by topic. Each one lets you change a number and watch the picture respond.</p>
+       {toolsByCategory().map((g) => (
+diff --git a/app/not-found.tsx b/app/not-found.tsx
+index 6db3610..b05d627 100644
+--- a/app/not-found.tsx
++++ b/app/not-found.tsx
+@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Page not found' }
+ 
+ export default function NotFound() {
+   return (
+-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
++    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+       <h1 className="font-sans text-h2 font-semibold">Page not found</h1>
+       <p className="prose-read mt-3 text-graphite">There is no page at this address. It may have moved, or the link may have a typo.</p>
+       <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-ui">
+diff --git a/components/controls/Slider.tsx b/components/controls/Slider.tsx
+index 6e0cbad..b53e4b3 100644
+--- a/components/controls/Slider.tsx
++++ b/components/controls/Slider.tsx
+@@ -28,7 +28,7 @@ export function Slider({
+   const id = useId()
+   const descId = `${id}-desc`
+   return (
+-    <div className="flex w-full min-w-48 flex-col gap-1 sm:w-64">
++    <div className="flex w-full min-w-48 flex-col gap-1 sm:w-64 lg:w-full">
+       <div className="flex items-baseline justify-between gap-4">
+         <label htmlFor={id} className="text-small text-graphite">
+           {label}
+diff --git a/components/home/Hero.tsx b/components/home/Hero.tsx
+index 7191d23..481ff3b 100644
+--- a/components/home/Hero.tsx
++++ b/components/home/Hero.tsx
+@@ -273,11 +273,11 @@ export function Hero({ children }: { children: ReactNode }) {
+       onPointerLeave={release}
+     >
+       <canvas ref={canvasRef} aria-hidden="true" data-testid="hero-canvas" className="pointer-events-none absolute inset-0 h-full w-full" />
+-      <div className="relative mx-auto grid h-[calc(100svh-2.8125rem)] min-h-[30rem] max-h-[48rem] max-w-6xl grid-rows-[auto_minmax(12rem,1fr)] gap-3 px-4 pb-[4.5rem] pt-8 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-1 md:items-center md:gap-10 md:pt-10">
++      <div className="relative mx-auto grid h-[calc(100svh-2.8125rem)] min-h-[30rem] max-h-[48rem] max-w-7xl grid-rows-[auto_minmax(12rem,1fr)] gap-3 px-4 pb-[4.5rem] pt-8 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-1 md:items-center md:gap-10 md:pt-10">
+         <div className="relative z-10">{children}</div>
+         <div ref={slotRef} aria-hidden="true" data-testid="hero-board" className="relative h-full min-h-48 md:min-h-[28rem]" />
+       </div>
+-      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
++      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+         <p aria-hidden="true" className="text-small text-graphite">
+           Right at each peg: <span ref={tiltRef} className="font-medium text-ink tabular-nums">50%</span>
+         </p>
+diff --git a/components/home/ToolDirectory.tsx b/components/home/ToolDirectory.tsx
+index adcae83..a4467c6 100644
+--- a/components/home/ToolDirectory.tsx
++++ b/components/home/ToolDirectory.tsx
+@@ -6,7 +6,7 @@ import { tools } from '@/tools/registry'
+ // Two columns of ruled rows from md, one column on a phone. Ruled rows, not cards (DESIGN.md "Lists").
+ export function ToolDirectory() {
+   return (
+-    <section id="tools" aria-labelledby="tools-title" className="mx-auto w-full max-w-6xl scroll-mt-4 px-4 pt-12 sm:px-6">
++    <section id="tools" aria-labelledby="tools-title" className="mx-auto w-full max-w-7xl scroll-mt-4 px-4 pt-12 sm:px-6">
+       <h2 id="tools-title" className="font-sans text-h3 font-semibold">
+         Tools
+       </h2>
+diff --git a/components/layout/AssumptionsPanel.tsx b/components/layout/AssumptionsPanel.tsx
+index f296fd7..5ac87b6 100644
+--- a/components/layout/AssumptionsPanel.tsx
++++ b/components/layout/AssumptionsPanel.tsx
+@@ -11,7 +11,7 @@ export function AssumptionsPanel({ children }: { children: ReactNode }) {
+   const [open, setOpen] = useState(false)
+   const panelId = useId()
+   return (
+-    <div className="mt-4 border-t border-hairline pt-4 md:flex md:items-start md:gap-6">
++    <div className="mt-4 border-t border-hairline pt-4 md:flex md:items-start md:gap-6 lg:block">
+       <button
+         type="button"
+         aria-expanded={open}
+@@ -31,7 +31,7 @@ export function AssumptionsPanel({ children }: { children: ReactNode }) {
+         role="group"
+         aria-label="Assumptions"
+         data-slot="assumptions"
+-        className={`${open ? 'flex' : 'hidden'} mt-2 flex-wrap items-end gap-x-6 gap-y-4 md:mt-0 md:flex`}
++        className={`${open ? 'flex' : 'hidden'} mt-2 flex-wrap items-end gap-x-6 gap-y-4 md:mt-0 md:flex lg:flex-col lg:items-stretch`}
+       >
+         {children}
+       </div>
+diff --git a/components/layout/Footer.tsx b/components/layout/Footer.tsx
+index 9b4e45c..b7c6a8a 100644
+--- a/components/layout/Footer.tsx
++++ b/components/layout/Footer.tsx
+@@ -8,7 +8,7 @@ export const footerLinks = [{ href: '/lab', label: 'Lab' }] as const
+ export function Footer() {
+   return (
+     <footer className="mt-24 border-t border-hairline">
+-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-small text-graphite sm:px-6">
++      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-small text-graphite sm:px-6">
+         <p data-testid="footer-maker">
+           Created by{' '}
+           <a href={MAKER.url} className="inline-flex min-h-11 items-center text-ink underline underline-offset-2">
+diff --git a/components/layout/Readouts.tsx b/components/layout/Readouts.tsx
+new file mode 100644
+index 0000000..863f524
+--- /dev/null
++++ b/components/layout/Readouts.tsx
+@@ -0,0 +1,34 @@
++export type ReadoutItem = { label: string; value: string; className?: string }
++
++export type ReadoutsProps = {
++  /** The one or two numbers the page is about: large, side by side. */
++  headline?: readonly ReadoutItem[]
++  /** Everything else: a quiet grid. */
++  items: readonly ReadoutItem[]
++}
++
++/** Live numbers under a figure (S2, D119). Every value keeps its `data-readout` hook and tabular figures. */
++export function Readouts({ headline = [], items }: ReadoutsProps) {
++  return (
++    <div className="flex w-full flex-col gap-4">
++      {headline.length > 0 ? (
++        <dl data-slot="headline" className="flex flex-wrap gap-x-10 gap-y-3">
++          {headline.map((r) => (
++            <div key={r.label} data-readout={r.label}>
++              <dt className="text-small text-graphite">{r.label}</dt>
++              <dd className={`text-h3 font-semibold tabular-nums ${r.className ?? 'text-ink'}`}>{r.value}</dd>
++            </div>
++          ))}
++        </dl>
++      ) : null}
++      <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-3">
++        {items.map((r) => (
++          <div key={r.label} data-readout={r.label}>
++            <dt className="text-small text-graphite">{r.label}</dt>
++            <dd className={`text-ui font-medium tabular-nums ${r.className ?? 'text-ink'}`}>{r.value}</dd>
++          </div>
++        ))}
++      </dl>
++    </div>
++  )
++}
+diff --git a/components/layout/SiteNav.tsx b/components/layout/SiteNav.tsx
+index 2a498c9..f0e4748 100644
+--- a/components/layout/SiteNav.tsx
++++ b/components/layout/SiteNav.tsx
+@@ -7,7 +7,7 @@ export const mainLinks = [{ href: '/lab', label: 'Lab' }] as const
+ export function SiteNav() {
+   return (
+     <header className="border-b border-hairline">
+-      <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6">
++      <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6">
+         <Link href="/" className="-mx-2 inline-flex min-h-11 items-center rounded-control px-2 text-ui font-semibold">
+           Stats Playground
+         </Link>
+diff --git a/components/layout/ToolLayout.tsx b/components/layout/ToolLayout.tsx
+index 6c80c14..a0910d4 100644
+--- a/components/layout/ToolLayout.tsx
++++ b/components/layout/ToolLayout.tsx
+@@ -35,25 +35,29 @@ export function ToolLayout({
+ }: ToolLayoutProps) {
+   return (
+     <article className="flex flex-col">
+-      <header className="max-w-[62ch]">
++      <header>
+         <h1 data-slot="title" className="font-sans text-h3 font-semibold sm:text-h2">
+           {title}
+         </h1>
+-        <p data-slot="promise" className="prose-read mt-3 text-graphite">
++        <p data-slot="promise" className="mt-2 max-w-[80ch] text-ui text-graphite">
+           {promise}
+         </p>
+       </header>
+-      <section aria-label="Controls" className="mt-8 border-y border-hairline py-4">
+-        <div data-slot="controls" className="flex flex-wrap items-end gap-x-6 gap-y-4">
+-          {controls}
++      <div className="mt-6 grid gap-6 lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-8">
++        <section aria-label="Controls">
++          <div data-slot="controls" className="flex flex-wrap items-end gap-x-6 gap-y-4 lg:flex-col lg:items-stretch">
++            {controls}
++          </div>
++          {assumptions ? <AssumptionsPanel>{assumptions}</AssumptionsPanel> : null}
++        </section>
++        <div className="min-w-0">
++          <figure data-slot="figure" className="rounded-panel border border-hairline bg-surface p-2 sm:p-4">
++            {figure}
++          </figure>
++          <div data-slot="readouts" className="mt-4 flex flex-wrap gap-x-8 gap-y-3 font-sans tabular-nums">
++            {readouts}
++          </div>
+         </div>
+-        {assumptions ? <AssumptionsPanel>{assumptions}</AssumptionsPanel> : null}
+-      </section>
+-      <figure data-slot="figure" className="mt-6 border border-hairline bg-surface p-2 sm:p-4">
+-        {figure}
+-      </figure>
+-      <div data-slot="readouts" className="mt-4 flex flex-wrap gap-x-8 gap-y-3 font-sans tabular-nums">
+-        {readouts}
+       </div>
+       <div className="mt-16 flex flex-col gap-12">
+         {prose ? (

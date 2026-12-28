@@ -1,0 +1,371 @@
+diff --git a/app/dev/curves/CurvesDemo.tsx b/app/dev/curves/CurvesDemo.tsx
+index b3fa317..896a5b6 100644
+--- a/app/dev/curves/CurvesDemo.tsx
++++ b/app/dev/curves/CurvesDemo.tsx
+@@ -12,7 +12,7 @@ import { createRng } from '@/lib/stats/rng'
+ const XS = Array.from({ length: 401 }, (_, i) => -6 + (12 * i) / 400)
+ const frame = 'mt-4 border border-hairline bg-surface p-2 sm:p-4'
+ const BUTTON =
+-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper'
++  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised'
+ const STYLES: readonly PointStyle[] = [
+   { tone: 'ink', shape: 'dot', size: 1.5 },
+   { tone: 'graphite', shape: 'cross', size: 2 },
+diff --git a/app/globals.css b/app/globals.css
+index a310c8a..3e16181 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -2,19 +2,20 @@
+ 
+ /* Primitives: the only place hex values appear. Mirrored in lib/design/tokens.ts (tested). */
+ :root {
+-  --paper: #F2F4F3;
+-  --surface: #FFFFFF;
+-  --ink: #15191C;
+-  --graphite: #5B6670;
+-  --hairline: #DCE1E0;
+-  --captured: #0E7C74;
+-  --missed: #CF3F2A;
+-  --missed-text: #C23B27;
+-  --control: #2F5BEA;
+-  --control-hover: #2449C4;
+-  --bar: #848D94;
+-  --misreading-fill: #FDEBEC;
+-  --correct-fill: #EDF3EC;
++  --paper: #0E1216;
++  --surface: #161C22;
++  --raised: #212A33;
++  --ink: #E6EAED;
++  --graphite: #9AA6B0;
++  --hairline: #2A343E;
++  --captured: #3FBFB2;
++  --missed: #FF7A66;
++  --missed-text: #FF9483;
++  --control: #7C9CFF;
++  --control-hover: #9DB5FF;
++  --bar: #6B7884;
++  --misreading-fill: #2B1D1E;
++  --correct-fill: #14292A;
+ }
+ 
+ /* Switch off Tailwind's default palette: only our tokens exist. */
+@@ -26,6 +27,7 @@
+ @theme inline {
+   --color-paper: var(--paper);
+   --color-surface: var(--surface);
++  --color-raised: var(--raised);
+   --color-ink: var(--ink);
+   --color-graphite: var(--graphite);
+   --color-hairline: var(--hairline);
+@@ -37,7 +39,7 @@
+   --color-bar: var(--bar);
+   --color-misreading-fill: var(--misreading-fill);
+   --color-correct-fill: var(--correct-fill);
+-  --color-control-border: var(--graphite); /* inputs and slider tracks: 5.3:1, not hairline */
++  --color-control-border: var(--bar); /* inputs and buttons: 4.2:1 on paper, 3.8:1 on surface, not hairline */
+ 
+   --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+@@ -50,10 +52,12 @@
+   --text-display: 3.5rem;   --text-display--line-height: 1.05;
+ 
+   --radius-control: 6px;
++  --radius-panel: 12px;
+ }
+ 
+ @layer base {
+   html {
++    color-scheme: dark; /* native select, checkbox, slider and scrollbars */
+     background-color: var(--paper);
+     color: var(--ink);
+   }
+diff --git a/app/icon.svg b/app/icon.svg
+index 10a82a9..0ff5df9 100644
+--- a/app/icon.svg
++++ b/app/icon.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#F2F4F3"/><line x1="15" y1="4" x2="15" y2="28" stroke="#15191C" stroke-width="2"/><line x1="6" y1="9" x2="24" y2="9" stroke="#0E7C74" stroke-width="2.5"/><line x1="9" y1="15" x2="27" y2="15" stroke="#0E7C74" stroke-width="2.5"/><line x1="18" y1="22" x2="29" y2="22" stroke="#CF3F2A" stroke-width="4"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0E1216"/><line x1="15" y1="4" x2="15" y2="28" stroke="#E6EAED" stroke-width="2"/><line x1="6" y1="9" x2="24" y2="9" stroke="#3FBFB2" stroke-width="2.5"/><line x1="9" y1="15" x2="27" y2="15" stroke="#3FBFB2" stroke-width="2.5"/><line x1="18" y1="22" x2="29" y2="22" stroke="#FF7A66" stroke-width="4"/></svg>
+diff --git a/app/page.tsx b/app/page.tsx
+index de02ecd..e29c902 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -4,7 +4,7 @@ import { Hero } from '@/components/home/Hero'
+ import { ToolDirectory } from '@/components/home/ToolDirectory'
+ 
+ const BUTTON =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ // Home (DESIGN.md "Layout", D106, D107): the hero (title, promise, "Open the lab", the Galton board), then the
+ // tool directory. The confidence interval figure no longer runs here.
+diff --git a/components/controls/PlaybackBar.tsx b/components/controls/PlaybackBar.tsx
+index 6487276..c23603d 100644
+--- a/components/controls/PlaybackBar.tsx
++++ b/components/controls/PlaybackBar.tsx
+@@ -20,7 +20,7 @@ export function stepLabel(k: number, unit: readonly [string, string] = ['sample'
+ const BASE =
+   'inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-ui font-medium disabled:cursor-not-allowed disabled:opacity-50'
+ const PRIMARY = `${BASE} bg-control text-surface enabled:hover:bg-control-hover motion-safe:transition-colors motion-safe:duration-150`
+-const SECONDARY = `${BASE} border border-control-border bg-surface text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150`
++const SECONDARY = `${BASE} border border-control-border bg-surface text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150`
+ 
+ export function PlaybackBar({ playing, onPlayPause, onStep, onReset, steps = [1, 1000], unit, disabled }: PlaybackBarProps) {
+   return (
+diff --git a/components/controls/Segmented.tsx b/components/controls/Segmented.tsx
+index eedc5ce..b9f892d 100644
+--- a/components/controls/Segmented.tsx
++++ b/components/controls/Segmented.tsx
+@@ -32,7 +32,7 @@ export function Segmented<T extends string | number>({
+         {options.map((o) => (
+           <label
+             key={String(o.value)}
+-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] px-3 text-ui text-ink has-[:checked]:bg-control has-[:checked]:font-semibold has-[:checked]:text-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-control has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 not-has-[:checked]:not-has-[:disabled]:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150"
++            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[4px] px-3 text-ui text-ink has-[:checked]:bg-control has-[:checked]:font-semibold has-[:checked]:text-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-control has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 not-has-[:checked]:not-has-[:disabled]:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150"
+           >
+             <input
+               type="radio"
+diff --git a/components/home/Hero.tsx b/components/home/Hero.tsx
+index 80ece20..7191d23 100644
+--- a/components/home/Hero.tsx
++++ b/components/home/Hero.tsx
+@@ -47,7 +47,7 @@ const HEAD_START = 6
+ const DRAIN_ACCEL = 14
+ 
+ const BUTTON =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink hover:border-ink hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ type View = { width: number; height: number; scale: number; ox: number; oy: number }
+ 
+diff --git a/components/layout/ToolLayout.tsx b/components/layout/ToolLayout.tsx
+index 9d7804b..6c80c14 100644
+--- a/components/layout/ToolLayout.tsx
++++ b/components/layout/ToolLayout.tsx
+@@ -10,7 +10,7 @@ export type ToolLayoutProps = {
+   controls: ReactNode
+   /** Second row: population, replacement, interval type, seed. Collapsible on phone. Omit if the tool has none. */
+   assumptions?: ReactNode
+-  /** The figure. Placed on the white surface panel. */
++  /** The figure. Placed on the surface panel. */
+   figure: ReactNode
+   /** Live numbers under the axes. */
+   readouts: ReactNode
+diff --git a/lib/design/contrast.test.ts b/lib/design/contrast.test.ts
+index de384fc..47fc511 100644
+--- a/lib/design/contrast.test.ts
++++ b/lib/design/contrast.test.ts
+@@ -22,18 +22,20 @@ describe('contrastRatio', () => {
+   })
+ 
+   const reference: ReadonlyArray<[string, string, number]> = [
+-    ['ink', 'paper', 16.0056],
+-    ['graphite', 'paper', 5.311],
+-    ['control', 'paper', 4.9955],
+-    ['captured', 'surface', 5.0555],
+-    ['captured', 'paper', 4.5764],
+-    ['missed', 'surface', 4.7754],
+-    ['missed', 'paper', 4.3229],
+-    ['missedText', 'paper', 4.8142],
+-    ['missedText', 'surface', 5.3181],
+-    ['missedText', 'misreadingFill', 4.6271],
+-    ['hairline', 'paper', 1.1964],
+-    ['surface', 'control', 5.5185],
++    ['ink', 'paper', 15.5417],
++    ['ink', 'raised', 12.0227],
++    ['graphite', 'paper', 7.5712],
++    ['graphite', 'surface', 6.9119],
++    ['control', 'paper', 7.214],
++    ['captured', 'surface', 7.6076],
++    ['captured', 'paper', 8.3334],
++    ['missed', 'surface', 6.7257],
++    ['missedText', 'surface', 8.0239],
++    ['missedText', 'misreadingFill', 7.5668],
++    ['hairline', 'paper', 1.4857],
++    ['bar', 'surface', 3.797],
++    ['ink', 'bar', 3.7367],
++    ['surface', 'control', 6.5857],
+   ]
+   it.each(reference)('%s on %s is %f', (fg, bg, expected) => {
+     const f = palette[fg as keyof typeof palette]
+@@ -49,7 +51,7 @@ describe('contrastRatio', () => {
+     expect(contrastRatio(palette[f], palette[b])).toBeGreaterThanOrEqual(3)
+   })
+ 
+-  it('missed on paper is below 4.5 (why missedText exists)', () => {
+-    expect(contrastRatio(palette.missed, palette.paper)).toBeLessThan(4.5)
++  it('captured and missed are close to each other (why missed marks are also heavier, with end caps)', () => {
++    expect(contrastRatio(palette.captured, palette.missed)).toBeLessThan(1.5)
+   })
+ })
+diff --git a/lib/design/tokens.ts b/lib/design/tokens.ts
+index 5e2e535..e331d46 100644
+--- a/lib/design/tokens.ts
++++ b/lib/design/tokens.ts
+@@ -1,27 +1,30 @@
+ export const palette = {
+-  paper: '#F2F4F3', // page ground
+-  surface: '#FFFFFF', // figure panel
+-  ink: '#15191C', // text, true-mean line
+-  graphite: '#5B6670', // secondary text, axes, control outlines
+-  hairline: '#DCE1E0', // decorative rules only (1.2:1, never a control border)
+-  captured: '#0E7C74', // data that captured the truth
+-  missed: '#CF3F2A', // data that missed: marks on surface only
+-  missedText: '#C23B27', // missed, as text on paper or callouts (missed on paper is 4.32:1, fails)
+-  control: '#2F5BEA', // sliders, focus ring, selected state; the only blue
+-  misreadingFill: '#FDEBEC', // "common misreading" callout
+-  correctFill: '#EDF3EC', // "correct reading" callout
++  paper: '#0E1216', // page ground (dark only, D118; the names keep their meaning from the light theme)
++  surface: '#161C22', // figure panel, control fills
++  raised: '#212A33', // hover fill of a control or a card
++  ink: '#E6EAED', // text, true-mean line
++  graphite: '#9AA6B0', // secondary text, axes
++  hairline: '#2A343E', // decorative rules only (1.5:1, never a control border)
++  bar: '#6B7884', // histogram bars, control borders
++  captured: '#3FBFB2', // data that captured the truth
++  missed: '#FF7A66', // data that missed: marks
++  missedText: '#FF9483', // missed, as text
++  control: '#7C9CFF', // sliders, focus ring, selected state; the only blue
++  controlHover: '#9DB5FF', // a filled control under the pointer
++  misreadingFill: '#2B1D1E', // "common misreading" callout
++  correctFill: '#14292A', // "correct reading" callout
+ } as const
+ 
+ export type PaletteName = keyof typeof palette
+ 
+ /** Pairs used as text: WCAG AA needs 4.5:1. [foreground, background] */
+ export const textPairs: ReadonlyArray<readonly [PaletteName, PaletteName]> = [
+-  ['ink', 'paper'], ['ink', 'surface'], ['ink', 'misreadingFill'], ['ink', 'correctFill'],
+-  ['graphite', 'paper'], ['graphite', 'surface'], ['graphite', 'misreadingFill'], ['graphite', 'correctFill'],
++  ['ink', 'paper'], ['ink', 'surface'], ['ink', 'raised'], ['ink', 'misreadingFill'], ['ink', 'correctFill'],
++  ['graphite', 'paper'], ['graphite', 'surface'], ['graphite', 'raised'], ['graphite', 'misreadingFill'], ['graphite', 'correctFill'],
+   ['captured', 'paper'], ['captured', 'surface'],
+   ['missedText', 'paper'], ['missedText', 'surface'], ['missedText', 'misreadingFill'],
+   ['control', 'paper'], ['control', 'surface'],
+-  ['surface', 'control'],
++  ['surface', 'control'], ['surface', 'controlHover'],
+ ]
+ 
+ /** Pairs used as UI boundaries or data marks: 3:1. */
+@@ -29,4 +32,6 @@ export const uiPairs: ReadonlyArray<readonly [PaletteName, PaletteName]> = [
+   ['graphite', 'paper'], ['graphite', 'surface'],
+   ['control', 'paper'], ['control', 'surface'],
+   ['captured', 'surface'], ['missed', 'surface'],
++  ['bar', 'paper'], ['bar', 'surface'], ['bar', 'raised'], ['ink', 'bar'],
++  ['captured', 'correctFill'], ['missedText', 'misreadingFill'],
+ ]
+diff --git a/tools/bias-variance/BiasVarianceTool.tsx b/tools/bias-variance/BiasVarianceTool.tsx
+index 94122a1..c28196f 100644
+--- a/tools/bias-variance/BiasVarianceTool.tsx
++++ b/tools/bias-variance/BiasVarianceTool.tsx
+@@ -33,7 +33,7 @@ const ERROR_HEIGHT = 180
+ const TOP = 8
+ const BOTTOM = 44
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ const f3 = (v: number) => v.toFixed(3)
+ const f4 = (v: number) => v.toFixed(4)
+diff --git a/tools/central-limit-theorem/CltTool.tsx b/tools/central-limit-theorem/CltTool.tsx
+index b48c6bb..ab1a1fb 100644
+--- a/tools/central-limit-theorem/CltTool.tsx
++++ b/tools/central-limit-theorem/CltTool.tsx
+@@ -46,7 +46,7 @@ const SAMPLING_OPTIONS = [
+ ] as const
+ 
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ export function CltTool({ title, summary, explainer }: { title: string; summary: string; explainer: ReactNode }) {
+   const [state, dispatch] = useReducer(cltReducer, undefined, () => createInitialState())
+diff --git a/tools/central-limit-theorem/explainer.mdx b/tools/central-limit-theorem/explainer.mdx
+index ac2fda5..0350a43 100644
+--- a/tools/central-limit-theorem/explainer.mdx
++++ b/tools/central-limit-theorem/explainer.mdx
+@@ -1,6 +1,6 @@
+ ## What you are seeing
+ 
+-The top panel is the population that samples are drawn from. For an infinite population it shows the exact probability of each bar; for a finite one, a histogram of the <InlineMath tex="N" /> values the tool drew once and kept. The bottom panel is built one sample at a time: draw <InlineMath tex="n" /> values from the population, take their mean <InlineMath tex="\bar{x}" />, and add that mean to the histogram. The ink curve is the normal distribution the central limit theorem predicts for those means: centred on the population mean <InlineMath tex="\mu" />, with standard deviation <InlineMath tex="\sigma/\sqrt{n}" />, or less when sampling without replacement from a finite population (see the math below).
++The top panel is the population that samples are drawn from. For an infinite population it shows the exact probability of each bar; for a finite one, a histogram of the <InlineMath tex="N" /> values the tool drew once and kept. The bottom panel is built one sample at a time: draw <InlineMath tex="n" /> values from the population, take their mean <InlineMath tex="\bar{x}" />, and add that mean to the histogram. The solid curve is the normal distribution the central limit theorem predicts for those means: centred on the population mean <InlineMath tex="\mu" />, with standard deviation <InlineMath tex="\sigma/\sqrt{n}" />, or less when sampling without replacement from a finite population (see the math below).
+ 
+ The population never changes. Only the bottom panel does: as n grows, the means crowd closer to μ and their histogram comes closer to the curve. That is all the central limit theorem claims. It is about the distribution of the sample mean, not about the data.
+ 
+diff --git a/tools/confidence-intervals/CiTool.tsx b/tools/confidence-intervals/CiTool.tsx
+index 36f0d2c..b9374d2 100644
+--- a/tools/confidence-intervals/CiTool.tsx
++++ b/tools/confidence-intervals/CiTool.tsx
+@@ -49,7 +49,7 @@ const SAMPLING_OPTIONS = [
+ ] as const
+ 
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ export function CiTool({ title, summary, explainer }: { title: string; summary: string; explainer: ReactNode }) {
+   const [state, dispatch] = useReducer(ciReducer, undefined, () => createInitialState())
+diff --git a/tools/confidence-intervals/explainer.mdx b/tools/confidence-intervals/explainer.mdx
+index 967adf3..178308e 100644
+--- a/tools/confidence-intervals/explainer.mdx
++++ b/tools/confidence-intervals/explainer.mdx
+@@ -1,6 +1,6 @@
+ ## What you are seeing
+ 
+-Each horizontal line in the figure is one confidence interval, built from one sample of <InlineMath tex="n" /> values drawn from the population. The vertical ink line is the true mean, the number every interval is trying to capture. A thin teal line captured it. A thicker red line with an end cap on each side missed it. The newest interval is at the top, and the figure keeps the last 100.
++Each horizontal line in the figure is one confidence interval, built from one sample of <InlineMath tex="n" /> values drawn from the population. The vertical line is the true mean, the number every interval is trying to capture. A thin teal line captured it. A thicker red line with an end cap on each side missed it. The newest interval is at the top, and the figure keeps the last 100.
+ 
+ The true mean never moves. The intervals do: every sample has its own mean <InlineMath tex="\bar{x}" /> and its own standard deviation <InlineMath tex="s" />, so every interval lands somewhere new. A confidence level is a statement about this whole stream of intervals. At 95%, when the method's assumptions hold, 95% of intervals capture the mean in the long run.
+ 
+diff --git a/tools/distribution-explorer/ExplorerTool.tsx b/tools/distribution-explorer/ExplorerTool.tsx
+index 2501296..24bd5c7 100644
+--- a/tools/distribution-explorer/ExplorerTool.tsx
++++ b/tools/distribution-explorer/ExplorerTool.tsx
+@@ -29,7 +29,7 @@ const REGION_OPTIONS: { value: RegionKind; label: string }[] = [
+ ]
+ const LEVELS = [0.9, 0.95, 0.99] as const
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ const STANDARD_NORMAL = normalDist(0, 1)
+ 
+ const p4 = (v: number) => v.toFixed(4)
+diff --git a/tools/mcmc/McmcTool.tsx b/tools/mcmc/McmcTool.tsx
+index c274152..bd7411c 100644
+--- a/tools/mcmc/McmcTool.tsx
++++ b/tools/mcmc/McmcTool.tsx
+@@ -40,7 +40,7 @@ const TARGET_TEXT: Record<Target2DId, string> = {
+ const PLOT_HEIGHT = 300
+ const TRACE_HEIGHT = 110
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ const fmt = (v: number) => v.toLocaleString('en-US')
+ const f2 = (v: number) => v.toFixed(2)
+diff --git a/tools/monte-carlo/MonteCarloTool.tsx b/tools/monte-carlo/MonteCarloTool.tsx
+index 778cc1e..2314f4c 100644
+--- a/tools/monte-carlo/MonteCarloTool.tsx
++++ b/tools/monte-carlo/MonteCarloTool.tsx
+@@ -46,7 +46,7 @@ const STYLES: readonly PointStyle[] = [
+ const LOG_TICKS = [0, 1, 2, 3, 4, 5]
+ const BOARD_HEIGHT = 260
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ const fmt = (v: number) => v.toLocaleString('en-US')
+ const f4 = (v: number | null) => (v === null ? '–' : v.toFixed(4))
+diff --git a/tools/power-and-sample-size/PowerTool.tsx b/tools/power-and-sample-size/PowerTool.tsx
+index 71b404c..48190b6 100644
+--- a/tools/power-and-sample-size/PowerTool.tsx
++++ b/tools/power-and-sample-size/PowerTool.tsx
+@@ -37,7 +37,7 @@ const ALTERNATIVE_OPTIONS: { value: Alternative; label: string }[] = [
+ const ALPHA_OPTIONS = ALPHAS.map((a) => ({ value: a, label: a.toFixed(2) }))
+ const TARGET_OPTIONS = TARGETS.map((t) => ({ value: t, label: `${t * 100}%` }))
+ const SECONDARY =
+-  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-paper motion-safe:transition-colors motion-safe:duration-150'
++  'inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 text-ui font-medium text-ink enabled:hover:border-ink enabled:hover:bg-raised motion-safe:transition-colors motion-safe:duration-150'
+ 
+ const fmt = (v: number) => v.toLocaleString('en-US')
+ const pct = (p: number) => `${(p * 100).toFixed(1)}%`

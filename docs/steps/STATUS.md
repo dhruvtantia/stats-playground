@@ -1,5 +1,5 @@
 step: none
 state: none
 executor: -
-updated: 2026-12-27
-note: R2 approved. No unticked steps left; new work starts with /go-opus <what you want>.
+updated: 2026-12-27 20:07
+note: Briefs written for phase S (S1-S4), the dark foundation, on branch phase-s. Next: S1 with /go.

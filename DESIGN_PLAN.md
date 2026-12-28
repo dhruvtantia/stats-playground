@@ -3,6 +3,8 @@
 Claude Code should read it before touching any UI.
 
 > **Status, 14 Dec 2026.** This is the original design brief. Where it differs from what is built, `PROJECT.md` section 7 wins, in particular: no Papers page or nav item yet (D34, D44: nav shows only pages that exist); `document`, not `init`, wrote `DESIGN.md` (D18); Minimalist UI and frontend-design are not used (D16); a text-safe red `missedText #C23B27` was added (D21). The built design record is `DESIGN.md`.
+>
+> **27 Dec 2026.** The site is dark only (D118), tool pages put controls beside the figure (D119), and the home page gets tool cards (D121). The light tokens, the "ruled index" home page and the square figure frame below are history.
 
 
 ## Brief

@@ -160,8 +160,42 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **R1** Personal site: the night's edge keeps up with the scroll (one canvas, no repainting of the window), a cratered moon at the top left from about 70% of the scroll; on `phase-r`, nothing live `S`
 - [x] **R2** Publish only on the user's yes, live checks `S`
 
+### Phase S: dark foundation (D118, D119; branch `phase-s`)
+- [ ] **S1** Dark palette everywhere: tokens, contrast tests, icon, hover fills, colour words in the copy `S`
+- [ ] **S2** Tool page layout: controls beside the figure from 1024 px, figure on the first screen, wider page, shared `Readouts` component `S`
+- [ ] **S3** Confidence interval page as the finished sample: headline numbers, finite-population controls only when they apply `S`
+- [ ] **S4** Phase S review and the user's look at the dark site; stops for approval and the merge decision; then `DESIGN.md` updated `S`
+
+### Phase T: confidence intervals from your own data (D120; branch `phase-t`)
+- [ ] **T1** `lib/stats/one-sample.ts` and `lib/data/parse-numbers.ts`: parsing, summary, interval, confidence curve, t test, shape warnings, against section 4.2.7. MATH `S`
+- [ ] **T2** Tool state: the "Your data" mode beside "Repeated samples", examples, validation messages `S`
+- [ ] **T3** `SampleFigure`: values, mean and interval, confidence curve with a draggable level, all on one axis `S`
+- [ ] **T4** Mode switch and data entry on the page; result, worked steps and reading; "repeat this study" hands the data's mean and SD to the simulation; newest sample shown in the simulation `S`
+- [ ] **T5** Explainer for the data mode: the reading, the misreadings, when not to trust it `S`
+- [ ] **T6** Phase T review, then the user's look and the merge decision `S`
+
+### Phase U: home page tool cards (D121; branch `phase-u`)
+- [ ] **U1** Eight small tool graphics: one per tool, still by default, moving with transform and opacity only `S`
+- [ ] **U2** Home page card grid, smaller hero; the Lab page uses the same cards by category `S`
+- [ ] **U3** Phase U review (smoothness measured, keyboard, touch, reduced motion), then the user's look and the merge decision `S`
+
+### Phase V: every other tool, one at a time (D122; branch `phase-v`)
+- [ ] **V1** Central limit theorem `S`
+- [ ] **V2** Distribution explorer: page and figure `S`
+- [ ] **V3** Five more distributions: uniform, geometric, negative binomial, hypergeometric, Weibull. MATH `S`
+- [ ] **V4** Distribution explorer: cumulative curve, two distributions side by side, random draws, "when it is used" notes, how families relate `S`
+- [ ] **V5** Power and sample size `S`
+- [ ] **V6** Monte Carlo `S`
+- [ ] **V7** Markov chain Monte Carlo `S`
+- [ ] **V8** Gradient descent `S`
+- [ ] **V9** Bias and variance `S`
+- [ ] **V10** Phase V review, then the user's look and the merge decision `S`
+
+### Phase W: new tools (not scheduled; the user confirms the order first, Q21)
+Recommended order: 1. hypothesis tests and p values; 2. correlation and linear regression; 3. Bayes' theorem and updating; 4. bootstrap; 5. comparing groups (two samples, ANOVA). Each becomes a math, state, UI, explainer and review set, as in phases G to I.
+
 ### Later (not scheduled)
-Papers section (MDX), hypothesis test tool, 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
+Confidence intervals for a proportion (Wilson; reference values in 4.2.7), papers section (MDX), 3D views (D69), URL-shareable state, analytics, custom domain (step K1, when the user has bought it; D97).
 
 ---
 
@@ -343,6 +377,40 @@ All six sub-steps follow D24 (Opus tests in the brief, Sonnet code, Opus review)
 - **Order rule:** the personal site's `main` (its live site) does not move before the user's yes in R2.
 - **Done when:** the briefs' checks (`docs/steps/R1.md`, `R2.md`; batch 19, written 26 Dec 2026).
 
+### S1-S4. Dark foundation (D118, D119)
+- **Builds:** S1 the palette, S2 the layout, S3 the sample page, S4 the review and the user's look. All four were prototyped on a clone at briefing; S1 to S3 apply a patch each from `docs/steps/S*-files/`.
+- **Files:** as each brief lists. No statistics code changes.
+- **Done when:** `npm run check` passes; no page scrolls sideways at 375, 768, 1024 or 1440 px; on a 1440 x 900 window every tool's figure starts above 260 px; the user has looked and said yes (S4).
+
+### T1-T6. Confidence intervals from your own data (D120)
+- **Two modes, one page.** "Repeated samples" is today's simulation and stays the default. "Your data" takes a sample and shows its interval.
+- **Input.** Paste values, or type a mean, SD and n. Values are separated by spaces, commas, semicolons, tabs or new lines, so `1,234` is two values; the page always says how many values it read. An entry that is not a number is named in an error, never dropped. 2 to 2,000 values. Examples are marked as made up.
+- **Figure, one shared axis, top to bottom.** (1) Every value as a dot. (2) The mean and the interval. The dots spread wider than the interval, which shows the interval is about the mean. (3) The confidence curve: level (0 to 99%) against the interval's two ends, a funnel that starts at the mean; a horizontal line at the chosen level can be dragged or moved with the arrow keys, and where it meets the funnel are the interval's ends. With typed summary numbers there are no dots, and the figure says so.
+- **What it must not show.** The true mean is unknown here: no true-mean line, and never the captured or missed colours. The curve is not a probability distribution for the mean, and the copy says so.
+- **Numbers.** Headline: the interval and the mean. Then n, s, SE, degrees of freedom, critical t, margin of error. Optional reference value: t, two-sided p, and whether the value is inside the interval at the chosen level. Worked steps with the visitor's own numbers.
+- **Reading, shown with the result.** "The method that made this interval captures the true mean in 95% of repeated samples. This one either did or did not, and the data cannot say which." Beside it: "This is not the range that holds 95% of the values."
+- **Bridge.** "Repeat this study" sets the simulation's population to the sample's mean and SD, labelled as a supposition ("Suppose the population looked like this"). The simulation, in turn, shows the newest sample's values above its interval.
+- **Warnings.** Fewer than 2 values; all values equal (zero width); n under 30 with strong skew or an outlier (4.2.7). Always stated: the values must be independent and from the population you mean, which the tool cannot check.
+
+### U1-U3. Home page tool cards (D121)
+- One card per tool from the registry: category (sentence case), name, one line, and a graphic in its own area below the text, never behind it. The whole card is one link.
+- **Graphics.** Intervals settling around a line (one misses); a histogram filling under a curve; a density changing shape; two overlapping curves moving apart; darts under an arc; a walk across contours; a ball descending contours; a wiggly line relaxing to a smooth one.
+- **Motion.** Still by default. Plays once on hover or keyboard focus, and once on a touch screen when the card is first mostly on screen; each run under 5 seconds, so no pause button is needed (WCAG 2.2.2). SVG shapes moved with `transform` and `opacity` only (D117). Reduced motion: always still.
+- The Galton board hero stays, shorter, so the first row of cards shows on a laptop screen.
+
+### V1-V10. The other tools (D122)
+Every tool gets: headline numbers through `Readouts`, controls hidden when they do not apply, one main figure sized to the panel, labels that never sit on a line. Seen at briefing on the prototype:
+
+| Tool | To fix or add |
+|---|---|
+| CLT | Population, one sample and the pile of means on one page as three linked panels; the newest sample's mean drops into the pile |
+| Distribution explorer | Taller figure; "Central" buttons as one segmented row; then the V3 and V4 additions |
+| Power | "No effect", "d = 0.50" and "80% target" labels sit on their curves; α, β and power named on the areas themselves |
+| Monte Carlo | The board is 324 px wide in an 864 px panel; put the running estimate beside it |
+| MCMC | The contour plot is 364 px wide; put the two traces beside it, sharing its axes |
+| Gradient descent | As MCMC: contour and loss side by side; the empty loss plot at step 0 explains itself |
+| Bias and variance | The faint fits need a contrast check on dark; training and test error labelled on their lines |
+
 ---
 
 ## 4. The math and reference values
@@ -504,6 +572,36 @@ Captured k of m; observed % = k/m; promised % (the level); a "simulation error b
 7. **"Higher confidence is just better."** The width grows with the critical value; 99% intervals at n=25 are 8.39 half-width versus 6.19 at 95% (table 4.2.3).
 8. **"Doubling n halves the width."** It takes four times n.
 9. **Wrong population:** a convenience sample, or non-independent draws, breaks the guarantee for any n. The tool cannot show this, but the explainer says it.
+
+#### 4.2.7 One sample of your own data (T1; written at briefing, D120)
+R 4.5.3, `t.test(x, conf.level = )`, `formatC(digits = 10)`. Tolerance `|actual − expected| ≤ 1e-9 · max(1, |expected|)`, except p values, which are relative 1e-8. Script: `docs/steps/T-reference.R`.
+
+Sample A (minutes, made up): 22, 25, 27, 28, 30, 31, 31, 33, 35, 36, 38, 44. n = 12, mean 31.66666667, s 6.035249989, SE 1.742226603, median 31.
+
+| Level | Critical t (11 df) | Interval |
+|---|---|---|
+| 80% | 1.363430318 | 29.2912621 to 34.04207124 |
+| 90% | 1.795884819 | 28.53782836 to 34.79550497 |
+| 95% | 2.20098516 | 27.83205177 to 35.50128156 |
+| 99% | 3.105806516 | 26.25564793 to 37.0776854 |
+
+| Reference value | t | Two-sided p |
+|---|---|---|
+| 30 | 0.9566302478 | 0.3593064195 |
+| 35 | −1.913260496 | 0.08208574712 |
+| 40 | −4.783151239 | 0.0005685265739 |
+
+**Confidence curve.** For a value v, the level whose interval ends exactly at v is 1 − p(v), p from the two-sided one-sample t test of v. For v = 35: level 0.9179142529, interval 28.33333333 to 35. So v is inside the interval at level L exactly when p(v) > 1 − L; tested over a grid. The curve is drawn from the ends mean ± t(df, (1 + L)/2) · SE at each level, never as a density.
+
+Sample B (skewed, made up): 1, 1, 2, 2, 3, 3, 4, 5, 8, 31. n = 10, mean 6, s 9.030811456, SE 2.855793332, 95% interval −0.4602533416 to 12.46025334. Its lower end is below 0 although every value is positive: a sign the t interval fits this sample poorly.
+Two values, 4 and 6: SE 1, 95% interval −7.706204736 to 17.70620474 (critical t 12.70620474).
+Typed summary, mean 52.4, s 8.3, n 36: 95% interval 49.59168403 to 55.20831597; against 50, t = 1.734939759, p = 0.09155094526.
+
+**Shape warning (CHOICE).** Options: a normality test (weak at small n, where the warning matters, and over-sensitive at large n), or simple descriptive rules. Decision: rules, used only when n < 30: adjusted sample skewness |G₁| > 1 (4.2.7 A: 0.4442011896, no warning; B: 2.864851595, warning), or any value outside Tukey's fences, quartiles by R's type 7 (A: fences 16.5 to 46.5, none outside; B: −2.125 to 8.875, 31 outside). The cut-offs are conventions, and the copy calls the message a prompt to look at the dots, not a test.
+
+**Range of single values.** A 95% prediction interval for one new value of sample A is 17.84076603 to 45.4925673, against 27.83 to 35.50 for the mean. Used in the explainer for the "95% of the data" misreading; it assumes a normal population.
+
+Proportion, for later (Wilson, `prop.test(correct = FALSE)`): 12 of 40, 0.1807484523 to 0.4543001882; 0 of 20, 0 to 0.1611251581; 20 of 20, 0.8388748419 to 1.
 
 ### 4.3 Central limit theorem tool
 
@@ -701,8 +799,8 @@ Principle: use Opus where a mistake is silent (wrong statistics that still look 
 |---|---|---|
 | Write briefs (a batch at a time), including the complete test file for MATH steps | Opus 5.5 | Every step |
 | Execute a step | Opus 5.5 | A0, A2.5, A3.5, B2 (design records, reducer invariants) |
-| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3, L1-L4, M1-M3, M2b, M2c, M2d, N1-N3, P1-P2, R1-R2 |
-| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps (L1 included) and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6); Sonnet 5.5 otherwise | |
+| Execute a step | Sonnet 5.5 | All other steps, MATH steps included (D24): A1-A9 except the above, B1, B3, B4 draft, B5, C1-C6, D1, D2, E1, E2, E2b, E2c, E2d, E3, F1-I7, J1-J3, L1-L4, M1-M3, M2b, M2c, M2d, N1-N3, P1-P2, R1-R2, S1-S4, T1-T6, U1-U3, V1-V10 |
+| Review before approval (`step-reviewer`) | Opus 5.5 for MATH steps (L1 included) and the explainer fact-checks (B4, C5, G3, G6, H3, H6, I3, I6, T5); Sonnet 5.5 otherwise | |
 | Approve, commit, push (`/done`) | Sonnet 5.5 | |
 | Fix a failed check | Sonnet 5.5 first, then one Opus 5.5 diagnosis | |
 | Supervise `/auto` | Sonnet 5.5 (start `/auto` in a Sonnet session) | |
@@ -738,12 +836,18 @@ Brief batches (Opus writes one batch, Sonnet builds it, then back to Opus):
 | 17 | N1 to N3 | Personal site courses, link-preview image and sunset-to-night backdrop, guard tests in both repos, publish on the user's yes (briefs written 22 Dec 2026, D114) |
 | 18 | P1, P2 | Personal site in Google search: sitemap, robots, canonical link, structured data, Search Console (briefs written 24 Dec 2026, D115) |
 | 19 | R1, R2 | Personal site sky: night edge without the scroll lag, a moon from 70% of the scroll, publish on the user's yes (briefs written 26 Dec 2026, D116) |
+| 20 | S1 to S4 | Dark foundation, ending with the user's look (briefs written 27 Dec 2026, D118, D119) |
+| 21 | T1 to T6 | Confidence intervals from your own data; briefed after S4, on the look the user approved |
+| 22 | U1 to U3 | Home page cards |
+| 23 | V1 to V10 | The other seven tools |
 
 ---
 
 ## 6. Out of scope for v1
 
-Papers section, hypothesis test tool, gradient descent and Plotly, URL-shared state, analytics, custom domain, Web Workers, canvas rendering (only if a tool stutters), Playwright tests, dark mode, accounts or any backend.
+(Dark mode was on this list; since D118 the site is dark only.)
+
+Papers section, hypothesis test tool, gradient descent and Plotly, URL-shared state, analytics, custom domain, Web Workers, canvas rendering (only if a tool stutters), Playwright tests, accounts or any backend.
 
 ---
 
@@ -870,6 +974,11 @@ Format: ID, decision, why. Update as we go.
 | D115 | Phase P, the user's request of 24 Dec 2026: "add Google search setup to the personal site". Replaces D111's "no sitemap, robots" there. (1) `lib/site.ts` holds the live address, used by `robots.txt` (allow all), a one-entry sitemap and the canonical link; to be changed there if a domain is bought. (2) One `ProfilePage` block of structured data, built from `content/about.ts`, email left out. (3) Search Console by "URL prefix" and "HTML tag", because a "Domain" property needs DNS records and vercel.app is not ours; the code is `[PLACEHOLDER]`, with no tag written, until the user gives it. (4) `/resume.pdf` gets `X-Robots-Tag: noindex`, because it shows a phone number; links and downloads are unaffected. The user can reverse this. (5) No analytics. Phase letter O skipped: it reads as zero and is the Opus key. | The user's words; Google's ProfilePage and ownership-verification pages read at briefing; prototyped on a clone, 57 tests pass |
 | D116 | Phase R, the user's request of 26 Dec 2026: "fix the lag of the night edge when scrolling, and add a cosmic moon at the top left that appears at about 70% of the scroll". Changes how D114's sky is drawn, not how it looks. (1) The night and its edge are one canvas; the night and star pictures are drawn once per window size, and a frame only copies them and draws the edge's ring, instead of repainting a full-window `clip-path` and gradient. (2) A violet cratered moon, lit from the sun's side, comes in between 65% and 75% of the scroll, beside the cards and above the menu. (3) Under 1024 px wide or 600 px tall only its glow shows, as with the sun. (4) Reduced motion: still sunset, no moon. (5) Live only in R2, after the user's yes. Phase letter Q skipped: it is used for questions. | The user's words. Measured before and after on a clone: longest stall about halved, painting about five times less, GPU time about halved on a slowed processor (`docs/steps/R1.md`). N2's own check had passed, so the user also compares old and new in their own browser before `/done` |
 | D117 | Replaces D116 (1); the look stays the same. Nothing is drawn while scrolling: the night, each star layer and the edge at about 18 radii are painted once per window size, and a frame only sets transforms and opacity. A large round clip is scaled to the night's radius and its contents scaled back, so the stars stay still. Live as `ce9d8cb` on the user's yes (26 Dec 2026). | The user found the scroll less smooth after `3127aa2` went live, which redrew a full-window canvas every frame. Desktop graphics-process time per 6 s scroll fell from 0.54 s to about 0.3 s. Chrome's Energy Saver (20% battery or less) holds every page to 30 frames a second, whatever the site does |
+| D118 | Dark only, no light theme and no switch (the user, 27 Dec 2026: "dark only"). Replaces the light paper palette of DESIGN_PLAN and D21, D66. Token names stay (Paper is the page ground, Ink is text), so no component changes for the theme alone. Ground `#0E1216`, panel `#161C22`, text `#E6EAED` (15.5:1 on the ground). Text on a filled control is the dark panel colour (6.59:1), not white. Three tokens added to the tested palette: `raised` (hover), `bar`, `controlHover`. Control borders move from Graphite to Bar (4.2:1 on the ground, 3.8:1 on the panel; 3:1 needed). `missed` on the ground now passes 4.5:1, so that old test is replaced; `missedText` stays as the text role. The contrast reference values were recomputed outside the project's code; no threshold changed | The user's words. Captured and missed are 1.13:1 against each other, so missed marks stay heavier with end caps |
+| D119 | Tool pages: controls in a 21rem column on the left from 1024 px, figure and numbers on the right; page width 72rem to 80rem; figure panel radius 12 px (was square); the promise line in Plex Sans. A `Readouts` component gives each page one or two headline numbers. Order on a phone is unchanged | On the confidence interval page the figure started 806 px down in a 768 px window; it now starts at 198 px on a 1440 x 900 window. Prototyped and viewed first, because the user rejected an earlier dark page that had passed every check (D113) |
+| D120 | "Your data" mode on the confidence interval page, not a separate tool (section 3, T1-T6; 4.2.7). Shows values, interval and a confidence curve on one axis. No true-mean line and no captured or missed colours, because with real data nobody knows. A mean only; proportions later | The user's request of 27 Dec 2026. statisticsfundamentals.com's visualizer is the baseline for what to calculate (summary, SE, critical t, margin, optional reference value, worked steps); it does not show the values against the interval and puts its figure far down the page |
+| D121 | Home page: a grid of cards with one small graphic each. Replaces "never a card grid" (DESIGN_PLAN, D107) and "motion only answers input, except the hero", which now also allows one short run when a card first comes on screen on a touch device. No uppercase labels, no shadow, no graphic behind text | The user's request: numiqo.com/lab for the home page and its cards only, not for the tools. Ideas only; no copy, graphics or code taken |
+| D122 | Order: S, then T, U, V, W. S changes the theme of every page at once, so the live site is never half dark, and each phase can go live by itself on the user's word (D46). New tools come last. The distribution explorer already covers 11 families; its gaps are V3 and V4, not a new tool | The data mode is the user's first request, but building it on an unapproved look would mean building it twice |
 
 Recorded values to fill in during build: Vercel production URL, Node version chosen, library versions, RNG algorithm, normal/t implementation method.
 
@@ -972,3 +1081,5 @@ Answers needed before the step shown. Recommendation first.
 | Q17 | ~~Hover states (C6 review finding F4): controls have focus and active styles but no hover styles. Add a subtle hover state to buttons, segmented options and links, or keep the site hover-free?~~ Answered: D67 | E2 launch gate (U5, D65) | Add a subtle hover (border or ink shift, no motion), as a small token step in phase E. |
 | Q18 | The personal site's URL, for the footer link (`MAKER.url`) and the redirects | M3 (until then the footer shows the name as plain text) | Use the new Vercel project's production URL from M2, then a domain if you buy one (as K1) |
 | Q19 | ~~The personal site's repo name, stack, interactive parts and Spotify URL~~ Answered 19 Dec 2026: `personal-site`, Next.js with the same tokens, expandable project cards and a Spotify card, Spotify URL a placeholder for now (D111) | | |
+| Q20 | Does the dark look work, and may phase S go live? | S4 (asked there) | Look at the confidence interval page first, then the home page and one other tool |
+| Q21 | Is the order of the five new tools right? And what followed "we have to do so f..." in the request of 27 Dec 2026, if it was a deadline or a limit? | Phase W | The order in section 2; nothing before phase W waits for this |
