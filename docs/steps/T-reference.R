@@ -12,3 +12,12 @@ cat("G1",f(g(ex$commute)),f(g(ex$skew)),"\n")
 q<-quantile(ex$skew,c(.25,.75));cat("fences skew",f(q),f(q+c(-1.5,1.5)*diff(q)),"\n");q<-quantile(ex$commute,c(.25,.75));cat("fences commute",f(q),f(q+c(-1.5,1.5)*diff(q)),"\n")
 cat("prediction 95%",f(mean(x)+c(-1,1)*qt(.975,11)*sd(x)*sqrt(1+1/12)),"\n")
 for(a in list(c(12,40),c(0,20),c(20,20)))cat("wilson",a,f(prop.test(a[1],a[2],correct=FALSE)$conf.int),"\n")
+
+# Added at the T1 briefing (29 Dec 2026): extra values used in the T1 and T2 tests and in the T5 explainer.
+A<-ex$commute;B<-ex$skew
+for(x in list(A,B)){k<-length(x);cat("quartiles",f(quantile(x,c(.25,.5,.75))),"\n");for(l in c(.01,.5,.75,.975))cat("  level",l,f(mean(x)+c(-1,1)*qt((1+l)/2,k-1)*sd(x)/sqrt(k)),"\n")}
+cat("p of 5.5 for 4, 6:",f(t.test(c(4,6),mu=5.5)$p.value)," p of 100 for A:",f(t.test(A,mu=100)$p.value),"\n")
+cat("A + 1e6: s",f(sd(A+1e6)),f(t.test(A+1e6)$conf.int),"\n")
+cat("explainer: A values inside its 95% interval:",sum(A>t.test(A)$conf.int[1]&A<t.test(A)$conf.int[2]),"\n")
+for(l in c(.91,.92))cat("  A at",l,f(t.test(A,conf.level=l)$conf.int),"\n")
+cat("  B without 31:",f(t.test(B[B<31])$conf.int),"  A four times:",f(t.test(rep(A,4))$conf.int),"\n")

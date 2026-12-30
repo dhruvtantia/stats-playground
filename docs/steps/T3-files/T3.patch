@@ -1,0 +1,404 @@
+diff --git a/app/dev/sample/SampleDemo.tsx b/app/dev/sample/SampleDemo.tsx
+new file mode 100644
+index 0000000..9dabbe8
+--- /dev/null
++++ b/app/dev/sample/SampleDemo.tsx
+@@ -0,0 +1,55 @@
++'use client'
++
++import { useState } from 'react'
++import { SampleFigure } from '@/components/figures/SampleFigure'
++import { confidenceCurve, summarise, summaryFrom, tInterval, type Summary } from '@/lib/stats/one-sample'
++
++// Display fixtures only: the samples of PROJECT.md 4.2.7, a large one, and a typed summary.
++const COMMUTE = [22, 25, 27, 28, 30, 31, 31, 33, 35, 36, 38, 44]
++const WAITS = [1, 1, 2, 2, 3, 3, 4, 5, 8, 31]
++const MANY = Array.from({ length: 2000 }, (_, i) => Math.round(50 + 12 * Math.sin(i * 1.7) + 9 * Math.sin(i * 0.37) + (i % 7)))
++const PERCENTS = Array.from({ length: 100 }, (_, i) => i / 100)
++
++function Demo({ name, values, summary, reference }: { name: string; values: number[] | null; summary: Summary; reference?: number }) {
++  const [percent, setPercent] = useState(95)
++  const { lo, hi } = tInterval(summary, percent / 100)
++  const curve = confidenceCurve(summary, PERCENTS)
++  const all = [...(values ?? []), curve[99].lo, curve[99].hi, ...(reference === undefined ? [] : [reference])]
++  const low = Math.min(...all)
++  const high = Math.max(...all)
++  const pad = 0.04 * (high - low)
++  return (
++    <section className="mt-8">
++      <h2>{name}</h2>
++      <div className="rounded-panel border border-hairline bg-surface p-2 sm:p-4">
++        <SampleFigure
++          title={name}
++          domain={[low - pad, high + pad]}
++          values={values}
++          mean={summary.mean}
++          lo={lo}
++          hi={hi}
++          percent={percent}
++          percentMin={1}
++          percentMax={99}
++          onPercent={setPercent}
++          curve={curve}
++          format={(v) => v.toFixed(2)}
++          reference={reference ?? null}
++        />
++      </div>
++    </section>
++  )
++}
++
++export function SampleDemo() {
++  return (
++    <>
++      <Demo name="Twelve commutes" values={COMMUTE} summary={summarise(COMMUTE)} />
++      <Demo name="Ten skewed waits, compared with 0" values={WAITS} summary={summarise(WAITS)} reference={0} />
++      <Demo name="Two values" values={[4, 6]} summary={summarise([4, 6])} />
++      <Demo name="Two thousand values" values={MANY} summary={summarise(MANY)} />
++      <Demo name="Typed summary" values={null} summary={summaryFrom(52.4, 8.3, 36)} />
++    </>
++  )
++}
+diff --git a/app/dev/sample/page.tsx b/app/dev/sample/page.tsx
+new file mode 100644
+index 0000000..fbd1f43
+--- /dev/null
++++ b/app/dev/sample/page.tsx
+@@ -0,0 +1,13 @@
++import type { Metadata } from 'next'
++import { SampleDemo } from './SampleDemo'
++
++export const metadata: Metadata = { title: 'Sample figure' }
++
++export default function SamplePage() {
++  return (
++    <main className="mx-auto max-w-4xl px-4 py-8">
++      <h1>Sample figure</h1>
++      <SampleDemo />
++    </main>
++  )
++}
+diff --git a/components/figures/DotRow.tsx b/components/figures/DotRow.tsx
+new file mode 100644
+index 0000000..7a4b95f
+--- /dev/null
++++ b/components/figures/DotRow.tsx
+@@ -0,0 +1,27 @@
++import { dotSize, stackDots } from '@/lib/figures/dots'
++import type { LinearScale } from '@/lib/figures/scale'
++import { pct } from './Axis'
++
++export type DotRowProps = {
++  values: readonly number[]
++  /** Domain in data units, range 0 to 100 (per cent of the width). */
++  scale: LinearScale
++  /** y of the line the dots stand on. */
++  baseline: number
++  /** Room above the baseline, px. */
++  height: number
++}
++
++/** Every value as a dot on a thin line; values that would overlap are stacked. Draw inside an svg. */
++export function DotRow({ values, scale, baseline, height }: DotRowProps) {
++  const { dots, rows } = stackDots(values, scale.domain)
++  const { step, r } = dotSize(rows, height)
++  return (
++    <g data-testid="dot-row">
++      <line x1="0%" x2="100%" y1={baseline} y2={baseline} className="stroke-hairline" strokeWidth={1} />
++      {dots.map((d, i) => (
++        <circle key={i} cx={pct(scale(d.x))} cy={(baseline - 1 - r - d.row * step).toFixed(2)} r={r.toFixed(2)} className="fill-graphite" />
++      ))}
++    </g>
++  )
++}
+diff --git a/components/figures/SampleFigure.tsx b/components/figures/SampleFigure.tsx
+new file mode 100644
+index 0000000..bf39a53
+--- /dev/null
++++ b/components/figures/SampleFigure.tsx
+@@ -0,0 +1,201 @@
++'use client'
++
++import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
++import { stackDots } from '@/lib/figures/dots'
++import { niceTicks, scaleLinear } from '@/lib/figures/scale'
++import { Axis, defaultTickFormat, pct } from './Axis'
++import { DotRow } from './DotRow'
++
++export type CurvePoint = { level: number; lo: number; hi: number }
++
++export type SampleFigureProps = {
++  /** Accessible name of the figure. */
++  title: string
++  domain: readonly [number, number]
++  /** Every value entered, or null when only a summary is known: the dot row is then left out. */
++  values: readonly number[] | null
++  mean: number
++  lo: number
++  hi: number
++  /** The chosen level in whole percent. */
++  percent: number
++  percentMin: number
++  percentMax: number
++  onPercent: (percent: number) => void
++  /** The interval's ends at each level, from level 0 up. Empty when every value is equal: the curve is then left out. */
++  curve: readonly CurvePoint[]
++  /** Writes a number of the data's scale. */
++  format: (v: number) => string
++  /** A value the visitor wants to compare the mean with. */
++  reference?: number | null
++  xLabel?: string
++}
++
++const ROW = 24 // one line of text above each part
++const DOTS_MIN = 28
++const DOTS_MAX = 72
++const GAP = 28
++const INTERVAL = 28
++const CURVE = 200
++const BOTTOM = 44
++const LEVEL_TICKS = [0, 0.5, 0.8, 0.95]
++const f3 = (v: number) => v.toFixed(3)
++/** Row labels are drawn last, with a panel-coloured edge, so a line passing behind never runs through the words. */
++const LABEL = { className: 'fill-graphite stroke-surface font-sans text-small', strokeWidth: 6, strokeLinejoin: 'round', paintOrder: 'stroke' } as const
++
++/**
++ * One sample on one axis, top to bottom: every value, the mean with its interval, and the interval at every confidence
++ * level at once (D120). The level line can be dragged or moved with the arrow keys. Nothing here marks a true mean or a
++ * hit or a miss: with real data nobody knows.
++ */
++export function SampleFigure({
++  title,
++  domain,
++  values,
++  mean,
++  lo,
++  hi,
++  percent,
++  percentMin,
++  percentMax,
++  onPercent,
++  curve,
++  format,
++  reference = null,
++  xLabel = 'Value',
++}: SampleFigureProps) {
++  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
++  const svgRef = useRef<SVGSVGElement>(null)
++  const [dragging, setDragging] = useState(false)
++  const [focused, setFocused] = useState(false)
++
++  const x = scaleLinear(domain, [0, 100])
++  const top = reference === null ? 0 : ROW
++  const dotsLabel = top + 14
++  const dotsHeight = values ? Math.min(DOTS_MAX, Math.max(DOTS_MIN, stackDots(values, domain).rows * 9.5 + 4)) : 0
++  const dotsBase = top + ROW + dotsHeight
++  const intervalTop = values ? dotsBase + GAP : top
++  const intervalY = intervalTop + ROW + INTERVAL / 2
++  const curveLabel = intervalTop + ROW + INTERVAL + GAP
++  const curveTop = curveLabel + 12
++  const hasCurve = curve.length > 1
++  const axisY = hasCurve ? curveTop + CURVE + 4 : intervalTop + ROW + INTERVAL + 12
++  const H = axisY + BOTTOM - 4
++  const y = scaleLinear([0, 1], [curveTop + CURVE, curveTop])
++  const levelY = y(percent / 100)
++
++  const clamp = (p: number) => Math.min(percentMax, Math.max(percentMin, Math.round(p)))
++  const percentAt = (clientY: number) => {
++    const box = svgRef.current?.getBoundingClientRect()
++    return box ? clamp(y.invert(clientY - box.top) * 100) : percent
++  }
++  const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
++    const step = e.shiftKey ? 10 : 1
++    const next =
++      e.key === 'ArrowUp' || e.key === 'ArrowRight' ? percent + step
++      : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? percent - step
++      : e.key === 'PageUp' ? percent + 10
++      : e.key === 'PageDown' ? percent - 10
++      : e.key === 'Home' ? percentMin
++      : e.key === 'End' ? percentMax
++      : null
++    if (next === null) return
++    e.preventDefault()
++    onPercent(clamp(next))
++  }
++
++  const curveY = (level: number) => f3(CURVE * (1 - level))
++  const funnel = hasCurve
++    ? `${[...curve].reverse().map((p, i) => `${i === 0 ? 'M' : 'L'} ${f3(x(p.lo))} ${curveY(p.level)}`).join(' ')} ${curve.map((p) => `L ${f3(x(p.hi))} ${curveY(p.level)}`).join(' ')}`
++    : ''
++  const refAt = reference === null ? 0 : x(reference)
++
++  return (
++    <div className="pl-12 pr-6">
++      <svg ref={svgRef} role="group" aria-labelledby={`${uid}-title`} data-testid="sample-figure" className="block w-full overflow-visible" height={H}>
++        <title id={`${uid}-title`}>{title}</title>
++
++        {reference !== null ? (
++          <g data-testid="reference-line">
++            <line x1={pct(refAt)} x2={pct(refAt)} y1={ROW - 4} y2={axisY} className="stroke-graphite" strokeWidth={1.5} strokeDasharray="2 4" strokeLinecap="round" />
++            <text x={pct(refAt)} y={14} textAnchor={refAt < 20 ? 'start' : refAt > 80 ? 'end' : 'middle'} className="fill-ink font-sans text-small">
++              {`Compared with ${defaultTickFormat(reference)}`}
++            </text>
++          </g>
++        ) : null}
++
++        {values ? <DotRow values={values} scale={x} baseline={dotsBase} height={dotsHeight - 4} /> : null}
++
++        <g data-testid="interval" className="stroke-ink">
++          <line x1={pct(x(lo))} x2={pct(x(hi))} y1={intervalY} y2={intervalY} strokeWidth={3} />
++          {[lo, hi].map((v, i) => (
++            <line key={i} x1={pct(x(v))} x2={pct(x(v))} y1={intervalY - 8} y2={intervalY + 8} strokeWidth={2} />
++          ))}
++          <circle cx={pct(x(mean))} cy={intervalY} r={5.5} className="fill-ink stroke-surface" strokeWidth={2} />
++        </g>
++
++        {hasCurve ? (
++          <>
++            <svg x="0" y={curveTop} width="100%" height={CURVE} viewBox={`0 0 100 ${CURVE}`} preserveAspectRatio="none" overflow="hidden">
++              <path data-testid="funnel" d={funnel} className="fill-bar stroke-ink" fillOpacity={0.25} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
++            </svg>
++            <Axis orientation="left" position={0} scale={y} ticks={LEVEL_TICKS} format={(v) => `${Math.round(v * 100)}%`} />
++            {[lo, hi].map((v, i) => (
++              <line key={i} x1={pct(x(v))} x2={pct(x(v))} y1={intervalY + 8} y2={levelY} className="stroke-control" strokeWidth={1} strokeDasharray="3 4" />
++            ))}
++            <g
++              role="slider"
++              tabIndex={0}
++              aria-label="Confidence level"
++              aria-orientation="vertical"
++              aria-valuemin={percentMin}
++              aria-valuemax={percentMax}
++              aria-valuenow={percent}
++              aria-valuetext={`${percent}%, interval ${format(lo)} to ${format(hi)}`}
++              data-testid="level-line"
++              className="cursor-ns-resize outline-none"
++              style={{ touchAction: 'none' }}
++              onFocus={() => setFocused(true)}
++              onBlur={() => setFocused(false)}
++              onKeyDown={onKeyDown}
++              onPointerDown={(e: PointerEvent<SVGGElement>) => {
++                e.currentTarget.setPointerCapture(e.pointerId)
++                setDragging(true)
++                onPercent(percentAt(e.clientY))
++              }}
++              onPointerMove={(e: PointerEvent<SVGGElement>) => {
++                if (dragging) onPercent(percentAt(e.clientY))
++              }}
++              onPointerUp={() => setDragging(false)}
++              onPointerCancel={() => setDragging(false)}
++            >
++              <line x1="0%" x2="100%" y1={levelY} y2={levelY} className="stroke-control" strokeWidth={1} />
++              <line x1={pct(x(lo))} x2={pct(x(hi))} y1={levelY} y2={levelY} className="stroke-control" strokeWidth={4} />
++              <svg x="100%" y={levelY} width={1} height={1} overflow="visible">
++                <rect x={-34} y={-22} width={56} height={44} fill="transparent" />
++                <circle r={8} className="fill-control" />
++                {focused ? <circle r={12} fill="none" className="stroke-control" strokeWidth={2} /> : null}
++              </svg>
++            </g>
++          </>
++        ) : null}
++
++        {values ? (
++          <text x="0%" y={dotsLabel} {...LABEL}>
++            {`Your ${values.length.toLocaleString('en-US')} values`}
++          </text>
++        ) : null}
++        <text x="0%" y={intervalTop + 14} {...LABEL}>
++          {`Mean and ${percent}% interval`}
++        </text>
++        {hasCurve ? (
++          <text x="0%" y={curveLabel - 2} {...LABEL}>
++            The interval at every level
++          </text>
++        ) : null}
++
++        <Axis scale={x} orientation="bottom" position={axisY} ticks={niceTicks(domain[0], domain[1], 5)} format={defaultTickFormat} label={xLabel} />
++      </svg>
++    </div>
++  )
++}
+diff --git a/lib/figures/dots.test.ts b/lib/figures/dots.test.ts
+new file mode 100644
+index 0000000..a52ee50
+--- /dev/null
++++ b/lib/figures/dots.test.ts
+@@ -0,0 +1,33 @@
++import { describe, expect, it } from 'vitest'
++import { dotSize, stackDots } from './dots'
++
++describe('stackDots', () => {
++  it('keeps every value at its exact place, sorted', () => {
++    const { dots } = stackDots([3.2, 1.5, 9.9], [0, 10], 10)
++    expect(dots.map((d) => d.x)).toEqual([1.5, 3.2, 9.9])
++    expect(dots.every((d) => d.row === 0)).toBe(true)
++  })
++  it('stacks equal and close values', () => {
++    const { dots, rows } = stackDots([5, 5, 5.4, 8], [0, 10], 10)
++    expect(dots.map((d) => d.row)).toEqual([0, 1, 2, 0])
++    expect(rows).toBe(3)
++  })
++  it('handles no values, and leaves its input alone', () => {
++    expect(stackDots([], [0, 1])).toEqual({ dots: [], rows: 0 })
++    const xs = [2, 1]
++    stackDots(xs, [0, 3])
++    expect(xs).toEqual([2, 1])
++  })
++  it('refuses a domain without width', () => {
++    expect(() => stackDots([1], [1, 1])).toThrow(RangeError)
++    expect(() => stackDots([1], [0, 1], 0)).toThrow(RangeError)
++  })
++})
++
++describe('dotSize', () => {
++  it('uses full-size dots while they fit, then shrinks to the height', () => {
++    expect(dotSize(3, 72)).toEqual({ step: 9.5, r: 4.465 })
++    expect(dotSize(36, 72)).toEqual({ step: 2, r: 1 })
++    for (const rows of [1, 8, 40, 400]) expect(dotSize(rows, 72).step * rows).toBeLessThanOrEqual(72 + 1e-9)
++  })
++})
+diff --git a/lib/figures/dots.ts b/lib/figures/dots.ts
+new file mode 100644
+index 0000000..6811dc8
+--- /dev/null
++++ b/lib/figures/dots.ts
+@@ -0,0 +1,39 @@
++// Dot plot layout (T3): each value keeps its exact place on the axis and dots that would overlap are stacked.
++// Pure and independent of the drawn width, so the server and the browser draw the same thing.
++
++export interface PlacedDot {
++  x: number
++  /** 0 is the bottom row. */
++  row: number
++}
++
++export interface DotLayout {
++  dots: PlacedDot[]
++  /** Rows used by the tallest stack; 0 when there are no values. */
++  rows: number
++}
++
++/** Stacks values that fall in the same of `columns` equal slices of the domain. */
++export function stackDots(values: readonly number[], domain: readonly [number, number], columns = 80): DotLayout {
++  const [lo, hi] = domain
++  if (!(hi > lo)) throw new RangeError(`domain must have a width, got ${lo}, ${hi}`)
++  if (!(Number.isInteger(columns) && columns >= 1)) throw new RangeError(`columns must be an integer >= 1, got ${columns}`)
++  const heights = new Map<number, number>()
++  let rows = 0
++  const dots = [...values]
++    .sort((a, b) => a - b)
++    .map((x) => {
++      const column = Math.floor(((x - lo) / (hi - lo)) * columns)
++      const row = heights.get(column) ?? 0
++      heights.set(column, row + 1)
++      rows = Math.max(rows, row + 1)
++      return { x, row }
++    })
++  return { dots, rows }
++}
++
++/** Row spacing and radius in px so that `rows` rows fit in `height`. */
++export function dotSize(rows: number, height: number, largest = 4.5): { step: number; r: number } {
++  const step = Math.min(2 * largest + 0.5, height / Math.max(1, rows))
++  return { step, r: Math.max(1, Math.min(largest, step * 0.47)) }
++}

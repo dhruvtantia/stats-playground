@@ -1,0 +1,95 @@
+diff --git a/tools/confidence-intervals/explainer-data.mdx b/tools/confidence-intervals/explainer-data.mdx
+new file mode 100644
+index 0000000..6a6ea1d
+--- /dev/null
++++ b/tools/confidence-intervals/explainer-data.mdx
+@@ -0,0 +1,62 @@
++## What you are seeing
++
++The figure puts one sample on one axis. The dots at the top are your values. Under them, the round mark is their mean and the bar is the confidence interval. The dots spread wider than the bar, because the bar says where the mean of the population may lie, not where single values lie.
++
++The funnel shows the interval at every confidence level at once. It starts at the sample mean, at level 0%, and widens as the level rises. Your interval is one slice through it: the blue line marks the chosen level, and the dashed lines carry its two ends up to the bar. Asking for more confidence always costs width.
++
++There is no line for the true mean here. With real data nobody knows it, so the page cannot tell you whether this interval captured it. The other mode, repeated samples, can, because there the page sets the population itself. Use "Repeat this study 100 times" to go from one to the other.
++
++## Common misreadings
++
++The examples use the 12 made-up commutes, whose 95% interval is 27.83 to 35.50 minutes.
++
++<CalloutPair>
++  <Callout kind="misreading">There is a 95% probability that the true mean is between 27.83 and 35.50.</Callout>
++  <Callout kind="correct">The 95% belongs to the method. Over many samples, 95% of the intervals it makes capture the true mean. This interval is one of them, and it either captured the mean or it did not.</Callout>
++</CalloutPair>
++
++<CalloutPair>
++  <Callout kind="misreading">95% of commutes take between 27.83 and 35.50 minutes.</Callout>
++  <Callout kind="correct">Only 6 of the 12 values lie in that range. An interval meant to hold one new commute 95% of the time is a prediction interval. For this sample it runs from 17.84 to 45.49, if commutes are roughly normal.</Callout>
++</CalloutPair>
++
++<CalloutPair>
++  <Callout kind="misreading">The funnel shows how probable each value of the mean is.</Callout>
++  <Callout kind="correct">The funnel shows how wide the interval has to be at each level. The true mean is a fixed number, so it has no probability curve in this method. A curve like that needs a Bayesian model and a starting belief about the mean.</Callout>
++</CalloutPair>
++
++<CalloutPair>
++  <Callout kind="misreading">35 is inside the interval, so the data show that the mean is 35.</Callout>
++  <Callout kind="correct">Inside means the data do not rule 35 out at this level: the test gives p = 0.082. They do not rule out 28 or 33 either. An interval lists every mean that fits the data this well, not one answer.</Callout>
++</CalloutPair>
++
++<CalloutPair>
++  <Callout kind="misreading">A narrow interval means the estimate is right.</Callout>
++  <Callout kind="correct">A narrow interval means little random error. It says nothing about a sample that was chosen badly. A thousand commutes from one office can give a very narrow interval around the wrong mean for the city.</Callout>
++</CalloutPair>
++
++## When not to trust it
++
++- **The values depend on each other.** Repeated measurements of the same person, or days in a row, carry less information than the same number of separate values, and the interval comes out too narrow.
++- **The sample is not from the population you mean.** No formula corrects that.
++- **The sample is small and lopsided, or has an outlier.** The t interval is exact when the population is normal and close to it for large samples. With fewer than 30 values, the page asks you to look at the dots when the skewness is beyond 1 either way, or when a value lies more than 1.5 interquartile ranges outside the quartiles. These cut-offs are conventions, not a test, and no message does not mean that all is well.
++- **The mean is not what you need.** For waiting times or incomes, one long wait pulls the mean up. The median may describe a typical case better, and this interval is not about the median.
++
++## The math
++
++The standard deviation <InlineMath tex="s" /> divides by <InlineMath tex="n - 1" />, and the interval uses Student's t with <InlineMath tex="n - 1" /> degrees of freedom:
++
++<MathBlock tex="\bar{x} \pm t_{1-\alpha/2,\,n-1}\,\frac{s}{\sqrt{n}}" />
++
++The comparison with a value <InlineMath tex="\mu_0" /> is the one-sample t test:
++
++<MathBlock tex="t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}}" />
++
++Its two-sided p value is the chance of a t at least this far from 0, in either direction, if the population mean were <InlineMath tex="\mu_0" />. The test and the interval always agree: <InlineMath tex="\mu_0" /> lies inside the interval at level <InlineMath tex="1 - \alpha" /> exactly when <InlineMath tex="p > \alpha" />. So the level at which one end of the interval reaches <InlineMath tex="\mu_0" /> is <InlineMath tex="1 - p" />. For the commutes and 35, that is 91.8%.
++
++## Try this
++
++- Load the commutes and compare the mean with 35. Drag the level from 92% to 91%: the value goes from inside to outside, because its level is 91.8%.
++- Load the skewed waits, then delete the 31. The interval shrinks from −0.46 to 12.46 down to 1.51 to 4.93. One value did most of that.
++- Enter only 4 and 6. At 95% the interval runs from −7.71 to 17.71, because two values say very little about spread.
++- Paste the 12 commutes four times over. The interval narrows to 29.97 to 33.36, although you learned nothing new. The page cannot see that the values are copies. That is what "independent" is there to prevent.
+diff --git a/tools/confidence-intervals/explainer.mdx b/tools/confidence-intervals/explainer.mdx
+index 178308e..bd30449 100644
+--- a/tools/confidence-intervals/explainer.mdx
++++ b/tools/confidence-intervals/explainer.mdx
+@@ -2,6 +2,8 @@
+ 
+ Each horizontal line in the figure is one confidence interval, built from one sample of <InlineMath tex="n" /> values drawn from the population. The vertical line is the true mean, the number every interval is trying to capture. A thin teal line captured it. A thicker red line with an end cap on each side missed it. The newest interval is at the top, and the figure keeps the last 100.
+ 
++The strip above the lines shows the newest sample itself: a dot for each of its values, with its interval underneath. Its axis is wider, because single values spread much more than means do.
++
+ The true mean never moves. The intervals do: every sample has its own mean <InlineMath tex="\bar{x}" /> and its own standard deviation <InlineMath tex="s" />, so every interval lands somewhere new. A confidence level is a statement about this whole stream of intervals. At 95%, when the method's assumptions hold, 95% of intervals capture the mean in the long run.
+ 
+ The numbers under the figure count every interval since the last reset, not only the 100 on screen. Observed is the share that captured the mean; promised is the confidence level. They rarely match exactly. The simulation error band shows how far apart chance alone usually puts them: about 4.3 percentage points either side after 100 intervals, 1.4 after 1,000 and 0.4 after 10,000. Seeing 92 of 100 is not evidence that the method is broken.
+diff --git a/tools/confidence-intervals/index.tsx b/tools/confidence-intervals/index.tsx
+index 28daf3e..b3990d5 100644
+--- a/tools/confidence-intervals/index.tsx
++++ b/tools/confidence-intervals/index.tsx
+@@ -1,7 +1,8 @@
+ import type { ToolProps } from '@/tools/registry'
+ import Explainer from './explainer.mdx'
++import DataExplainer from './explainer-data.mdx'
+ import { CiTool } from './CiTool'
+ 
+ export default function ConfidenceIntervalsTool({ title, summary }: ToolProps) {
+-  return <CiTool title={title} summary={summary} explainer={<Explainer />} />
++  return <CiTool title={title} summary={summary} explainer={<Explainer />} dataExplainer={<DataExplainer />} />
+ }

@@ -1,0 +1,14 @@
+diff --git a/DESIGN.md b/DESIGN.md
+index 2df69bc..aef2c6d 100644
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@ -175,6 +175,9 @@ Built so far: layout and nav (A5), the Lab ruled list (A6), controls (A7), figur
+ - **Callouts.** "Common misreading" on Misreading Fill and "Correct reading" on Correct Fill, Ink text, square corners, no border, side by side on wide screens.
+ - **Ruled row.** One line per item between Hairline rules: name, descriptor, status or link. Used by the Lab index.
+ - **Interval figure (signature).** On the Surface panel. True mean as an Ink line. Captured intervals as thin Captured Teal strokes; missed intervals as heavier Missed Red strokes with an end cap. Thin Graphite axes, direct labels on the data, no legend where a label will do.
++- **Sample figure** (`components/figures/SampleFigure.tsx`, T3). A visitor's own sample on one axis: every value as a Graphite dot (`DotRow`), the mean and interval as a 3px Ink line with end caps, and the interval at every confidence level as a funnel (Bar at 25%, Ink outline). The Control Blue level line is a vertical slider: drag, arrows 1 point, Shift or Page keys 10, Home and End. A comparison value is a dotted Graphite line. Never a true-mean line and never the captured or missed colours: with real data nobody knows.
++- **Sample strip** (`components/figures/SampleStrip.tsx`, T4). The newest simulated sample above the interval stack, on its own wider axis, its interval drawn by the interval figure's rules.
++- **Labels inside a figure** are drawn after the lines with a 6px Surface edge, so a line passing behind never runs through the words.
+ - **Icons.** Phosphor, bold weight. No Lucide.
+ 
+ ## Do's and Don'ts
