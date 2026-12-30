@@ -164,7 +164,7 @@ Model key: **S** = Sonnet 5.5 executes, **O** = Opus 5.5 executes; Opus writes e
 - [x] **S1** Dark palette everywhere: tokens, contrast tests, icon, hover fills, colour words in the copy `S`
 - [x] **S2** Tool page layout: controls beside the figure from 1024 px, figure on the first screen, wider page, shared `Readouts` component `S`
 - [x] **S3** Confidence interval page as the finished sample: headline numbers, finite-population controls only when they apply `S`
-- [ ] **S4** Phase S review and the user's look at the dark site; stops for approval and the merge decision; then `DESIGN.md` updated `S`
+- [x] **S4** Phase S review and the user's look at the dark site; stops for approval and the merge decision; then `DESIGN.md` updated `S`
 
 ### Phase T: confidence intervals from your own data (D120; branch `phase-t`)
 - [ ] **T1** `lib/stats/one-sample.ts` and `lib/data/parse-numbers.ts`: parsing, summary, interval, confidence curve, t test, shape warnings, against section 4.2.7. MATH `S`
@@ -1053,6 +1053,8 @@ Recorded values to fill in during build: Vercel production URL, Node version cho
 **Recorded in R1 (26 Dec 2026):** personal site `phase-r` commit `3127aa2` (pushed; `main`, the live site, stays at `87a09e8`). Checks: 6 of 6 passed (9 test files, 58 tests; six static routes; browser check 15 of 15). Frame times in headless Chrome: desktop 180 frames, median 16.7 ms, 95% within 16.7 ms, longest 17 ms; phone 180 frames, median 16.7 ms, 95% within 16.8 ms, longest 17 ms. The user approved with `/done` and said nothing about the lag, so it is not confirmed gone on their screen.
 
 **Recorded in R2 (27 Dec 2026):** personal site `main` published `3127aa2` (R1's sky), then `ce9d8cb` (D117, nothing drawn while scrolling), each on the user's yes; Vercel `success`. Live checks 1-3 passed (check 3: 16 of 16, run before approval). The user reports the scroll is smooth. This repo's `phase-r` merged into `main`. Unverified: Safari.
+
+**Recorded in S4 (29 Dec 2026):** Q20: the user approved the dark look ("Looks good, wait") and kept the live site unchanged until later phases, so `phase-s` is not merged into `main`; `phase-t` created from it. Checks 1-7 passed; `DESIGN.md` updated by the S4 patch.
 
 ---
 
