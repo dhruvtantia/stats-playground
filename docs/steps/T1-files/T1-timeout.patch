@@ -1,0 +1,11 @@
+diff --git a/vitest.config.mts b/vitest.config.mts
+index 5c60ad4..9953285 100644
+--- a/vitest.config.mts
++++ b/vitest.config.mts
+@@ -9,5 +9,6 @@ export default defineConfig({
+     include: ['**/*.test.{ts,tsx}'],
+     exclude: ['node_modules/**', '.next/**', '.claude/**'],
+     environment: 'node',
++    testTimeout: 30_000, // a guard against a hung test, not a statistical threshold; some tests make a million assertions (D124)
+   },
+ })

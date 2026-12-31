@@ -9,5 +9,6 @@ export default defineConfig({
     include: ['**/*.test.{ts,tsx}'],
     exclude: ['node_modules/**', '.next/**', '.claude/**'],
     environment: 'node',
+    testTimeout: 30_000, // a guard against a hung test, not a statistical threshold; some tests make a million assertions (D124)
   },
 })
